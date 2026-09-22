@@ -32,20 +32,23 @@ class _EditServiceViewState extends State<EditServiceView> {
   final List<String> experiences = ["1", "2", "3", "5", "8", "10+"];
 
   List<String> get currentServices =>
-      ServiceCategories.getServicesByCategory(selectedCategory);
+      ServiceCategories.getServiceIdsByCategory(selectedCategory);
 
   @override
   void initState() {
     super.initState();
     selectedCategory = widget.offer.category.isNotEmpty
-        ? widget.offer.category
-        : ServiceCategories.mainCategories.first;
+        ? ServiceCategories.categoryId(widget.offer.category)
+        : ServiceCategories.mainCategoryIds.first;
 
-    final availableServices = ServiceCategories.getServicesByCategory(
+    final availableServices = ServiceCategories.getServiceIdsByCategory(
       selectedCategory,
     );
-    selectedService = availableServices.contains(widget.offer.serviceCategory)
-        ? widget.offer.serviceCategory
+    final storedServiceId = ServiceCategories.serviceId(
+      widget.offer.serviceCategory,
+    );
+    selectedService = availableServices.contains(storedServiceId)
+        ? storedServiceId
         : availableServices.first;
     selectedExperience = widget.offer.yearsOfExperience.toString().isNotEmpty
         ? widget.offer.yearsOfExperience.toString()
@@ -126,7 +129,7 @@ class _EditServiceViewState extends State<EditServiceView> {
           selectedCategory: selectedCategory,
           selectedService: selectedService,
           selectedExperience: selectedExperience,
-          categories: ServiceCategories.mainCategories,
+          categories: ServiceCategories.mainCategoryIds,
           services: currentServices,
           experiences: experiences,
           imageUrl: imageUrl,
@@ -136,7 +139,7 @@ class _EditServiceViewState extends State<EditServiceView> {
             if (value == null) return;
             setState(() {
               selectedCategory = value;
-              selectedService = ServiceCategories.getServicesByCategory(
+              selectedService = ServiceCategories.getServiceIdsByCategory(
                 value,
               ).first;
             });

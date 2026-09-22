@@ -189,10 +189,10 @@ class _RegisterFormSectionState extends State<RegisterFormSection> {
             selectedYears: widget.selectedYears,
             services: widget.selectedCategory == null
                 ? []
-                : ServiceCategories.getServicesByCategory(
+                : ServiceCategories.getServiceIdsByCategory(
                     widget.selectedCategory!,
                   ),
-            categories: ServiceCategories.mainCategories,
+            categories: ServiceCategories.mainCategoryIds,
             yearsList: widget.yearsList,
             onServiceChanged: widget.onServiceChanged,
             onCategoryChanged: widget.onCategoryChanged,

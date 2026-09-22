@@ -1337,34 +1337,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountType => 'Account type';
 
   @override
-  String get onboarding_service_title =>
-      'Your time matters to us... Choose the right order type';
+  String get onboarding_service_title => 'All Your Home Services\nin One Place';
+
+  @override
+  String get onboarding_technician_title => 'Find the Right Service Provider';
+
+  @override
+  String get onboarding_quality_title => 'More Services... More Choices';
 
   @override
   String get onboarding_service_desc =>
-      '✔ Emergency response required\n✔ Urgent, within hours\n✔ Scheduled, at your convenience';
-
-  @override
-  String get onboarding_technician_title =>
-      'Rest assured... track your order moment by moment';
+      '⭐ Discover a wide range of home services\n⭐ Explore specialized service providers\n⭐ Find the service that fits your needs';
 
   @override
   String get onboarding_technician_desc =>
-      '✔ Live tracking of order status and execution\n✔ Receive updates and photos during work\n✔ Evaluations and electronic invoice after order completion';
-
-  @override
-  String get onboarding_track_title => 'Track Your Order';
-
-  @override
-  String get onboarding_track_desc =>
-      'Follow your order status in real time from request to completion';
-
-  @override
-  String get onboarding_quality_title => 'One team... for all your home needs';
+      '⭐ Browse service providers near you\n⭐ Explore their services and ratings\n⭐ Choose the right professional for your needs';
 
   @override
   String get onboarding_quality_desc =>
-      '✔ Certified technicians\n✔ All services under one roof\n✔ Fast execution and guaranteed quality';
+      '⭐ A wide range of home services\n⭐ Specialized service providers\n⭐ Easy and direct communication';
 
   @override
   String get startNow => 'Start now';

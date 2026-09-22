@@ -1,3 +1,4 @@
+import 'package:fixgo/core/components/custom_top_message.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
@@ -19,7 +20,12 @@ class LocationService {
 
     if (!serviceEnabled) {
       if (context.mounted) {
-        _showMessage(context, enableGpsMessage);
+        CustomTopMessage.show(
+          context,
+          message: enableGpsMessage,
+          type: MessageType.warning,
+        );
+        // _showMessage(context, enableGpsMessage);
       }
       return null;
     }

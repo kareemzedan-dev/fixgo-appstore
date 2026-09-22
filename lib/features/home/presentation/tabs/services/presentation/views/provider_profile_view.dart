@@ -51,7 +51,7 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
             final isFollowing =
                 (provider["following"] as List?)?.contains(myId) ?? false;
             return Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
                   SizedBox(height: AppSizes.h(20)),

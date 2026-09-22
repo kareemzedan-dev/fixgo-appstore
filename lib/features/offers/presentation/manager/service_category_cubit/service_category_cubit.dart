@@ -2,6 +2,7 @@ library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/features/offers/domain/entities/offer_entity.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_offers_by_category_use_case.dart';
 
@@ -45,14 +46,16 @@ class ServiceCategoryCubit extends Cubit<ServiceCategoryState> {
       return;
     }
 
-    final q = query.toLowerCase();
-
     final filtered = _allOffers.where((offer) {
-      final name = (offer.userName ?? "").toLowerCase();
-      final job = (offer.profession ?? "").toLowerCase();
-      final location = (offer.neighborhood ?? "").toLowerCase();
+      final text = [
+        offer.userName,
+        offer.profession,
+        offer.serviceCategory,
+        offer.neighborhood,
+        offer.location,
+      ].whereType<String>().join(' ');
 
-      return name.contains(q) || job.contains(q) || location.contains(q);
+      return SearchHelper.smartSearch(query, text);
     }).toList();
 
     emit(ServiceCategoryLoaded(filtered));

@@ -1,3 +1,4 @@
+import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
@@ -10,130 +11,147 @@ class ProviderProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final location = [provider['district'], provider['city']]
+        .where((e) => e != null && e.toString().trim().isNotEmpty)
+        .join(AppLocalizations.of(context).addressSeparator);
 
     return Container(
-      height: 250,
-      margin: EdgeInsets.all(AppSizes.p16),
-      padding: EdgeInsets.all(AppSizes.p16),
+      margin: EdgeInsets.symmetric(vertical: AppSizes.p12),
+      padding: EdgeInsets.all(AppSizes.p12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0Xff1E1E1E) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(6),
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.grey.shade200,
-              ),
-              child: ClipOval(
-                child:
-                    provider["imageUrl"] != null &&
-                        provider["imageUrl"].toString().isNotEmpty
-                    ? Image.network(
-                        provider["imageUrl"],
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _buildFallback(),
-                      )
-                    : _buildFallback(),
+          Container(
+            width: AppSizes.w(100),
+            height: AppSizes.w(100),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colorScheme.primary.withValues(alpha: 0.12),
+              border: Border.all(
+                color: colorScheme.primary.withValues(alpha: 0.2),
               ),
             ),
+            child: ClipOval(
+              child:
+                  provider["imageUrl"] != null &&
+                      provider["imageUrl"].toString().isNotEmpty
+                  ? Image.network(
+                      provider["imageUrl"],
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildFallback(),
+                    )
+                  : _buildFallback(),
+            ),
           ),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        AssetsManager.experience,
-                        height: 16,
-                        width: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        AppLocalizations.of(
-                          context,
-                        ).yearValue(provider["yearsOfExperience"] ?? 0),
-                      ),
-                    ],
+          SizedBox(width: AppSizes.w(14)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _infoRow(
+                  context: context,
+                  icon: Image.asset(
+                    AssetsManager.experience,
+                    width: AppSizes.w(16),
+                    height: AppSizes.w(16),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppLocalizations.of(context).scientificExperience,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  value: AppLocalizations.of(
+                    context,
+                  ).yearValue(provider["yearsOfExperience"] ?? 0),
+                  label: AppLocalizations.of(context).scientificExperience,
+                ),
+                SizedBox(height: AppSizes.h(8)),
+                _infoRow(
+                  context: context,
+                  icon: Image.asset(
+                    AssetsManager.distance,
+                    width: AppSizes.w(16),
+                    height: AppSizes.w(16),
+                    color: colorScheme.primary,
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        AssetsManager.distance,
-                        height: 16,
-                        width: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        provider["neighborhood"] ??
-                            provider["location"] ??
-                            provider["district"] ??
-                            "",
-                      ),
-                    ],
+                  value: location.isNotEmpty
+                      ? location
+                      : AppLocalizations.of(context).area,
+                  label: AppLocalizations.of(context).area,
+                ),
+                SizedBox(height: AppSizes.h(8)),
+                _infoRow(
+                  context: context,
+                  icon: Icon(
+                    Icons.star_rounded,
+                    size: AppSizes.w(16),
+                    color: Colors.orange,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppLocalizations.of(context).area,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: Colors.orange),
-                      const SizedBox(width: 4),
-                      Text(
-                        (provider["averageRating"] ?? 0).toStringAsFixed(1),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppLocalizations.of(
-                      context,
-                    ).ratingsCount(provider["ratingsCount"] ?? 0),
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                ],
-              ),
-            ],
+                  value: (provider["averageRating"] ?? 0).toStringAsFixed(1),
+                  label: AppLocalizations.of(
+                    context,
+                  ).ratingsCount(provider["ratingsCount"] ?? 0),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
+  Widget _infoRow({
+    required BuildContext context,
+    required Widget icon,
+    required String value,
+    required String label,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            icon,
+            SizedBox(width: AppSizes.w(6)),
+            Text(
+              value,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSizes.h(2)),
+        Padding(
+          padding: EdgeInsets.only(left: AppSizes.w(22)),
+          child: Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildFallback() {
     return Center(
       child: Text(
-        (provider["name"] ?? "?")[0],
-        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+        (provider["name"] ?? "?").toString().isNotEmpty
+            ? (provider["name"] ?? "?").toString()[0].toUpperCase()
+            : '?',
+        style: TextStyle(
+          fontSize: AppSizes.sp(28),
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
       ),
     );
   }

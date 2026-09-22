@@ -92,7 +92,7 @@ class HomeOffersSection extends StatelessWidget {
                       distance: AppLocalizations.of(context).distanceKilometers(
                         (offer.distance / 1000).toStringAsFixed(1),
                       ),
-                      description: offer.title,
+                      description: offer.description,
                       image: offer.imageUrl,
                     ),
                   );

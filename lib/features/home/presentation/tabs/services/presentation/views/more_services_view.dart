@@ -39,7 +39,7 @@ class MoreServicesView extends StatelessWidget {
         services = [
           service(l10n.painting, 'دهانات', AssetsManager.service3),
           service(l10n.ceramic, 'سيراميك', AssetsManager.service7),
-          service(l10n.gypsumBoard, 'جبس بورد', AssetsManager.service2),
+          service(l10n.gypsumBoard, 'جبس بورد', AssetsManager.service29),
           service(l10n.kitchens, 'مطابخ', AssetsManager.service8),
           service(l10n.parquet, 'باركيه', AssetsManager.service5),
           service(l10n.constructionWork, 'أعمال بناء', AssetsManager.service5),

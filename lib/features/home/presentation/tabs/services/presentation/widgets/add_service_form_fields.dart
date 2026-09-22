@@ -34,7 +34,11 @@ class AddServiceFormFields extends StatelessWidget {
                 title: l10n.serviceCategory,
                 hint: l10n.selectCategory,
                 value: selectedCategory,
-                items: ServiceCategories.mainCategories,
+                items: ServiceCategories.mainCategoryIds,
+                itemLabelBuilder: (value) => ServiceCategories.labelFor(
+                  value,
+                  arabic: Localizations.localeOf(context).languageCode == 'ar',
+                ),
                 onChanged: onCategoryChanged,
               ),
             ),
@@ -46,9 +50,13 @@ class AddServiceFormFields extends StatelessWidget {
                 value: selectedService,
                 items: selectedCategory == null
                     ? []
-                    : ServiceCategories.getServicesByCategory(
+                    : ServiceCategories.getServiceIdsByCategory(
                         selectedCategory!,
                       ),
+                itemLabelBuilder: (value) => ServiceCategories.labelFor(
+                  value,
+                  arabic: Localizations.localeOf(context).languageCode == 'ar',
+                ),
                 onChanged: onServiceChanged,
               ),
             ),

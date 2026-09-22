@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/services/firebase_services/firebase_storage_service.dart';
 import 'package:fixgo/core/services/firebase_services/view_sponsorship_service.dart';
 import 'package:fixgo/core/session/session_local_data_source.dart';
@@ -223,7 +224,23 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
         "category": service.category,
 
+        "categoryId": ServiceCategories.categoryId(service.category),
+
         "serviceCategory": service.serviceCategory,
+
+        "serviceId": ServiceCategories.serviceId(service.serviceCategory),
+
+        "professionId": SearchHelper.professionId(userData["profession"] ?? ""),
+
+        "searchTokens": SearchHelper.buildSearchTokens([
+          service.title,
+          service.description,
+          service.city,
+          service.neighborhood,
+          service.category,
+          service.serviceCategory,
+          userData["profession"]?.toString(),
+        ]),
 
         "description": service.description,
 
@@ -268,6 +285,12 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     required String location,
   }) async {
     try {
+      final existingOffer = await firestore
+          .collection("offers")
+          .doc(offerId)
+          .get();
+      final existingData = existingOffer.data() ?? const <String, dynamic>{};
+
       await firestore.collection("offers").doc(offerId).update({
         /// ✅ صح
         "title": title,
@@ -276,7 +299,11 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
         "category": category,
 
+        "categoryId": ServiceCategories.categoryId(category),
+
         "serviceCategory": serviceCategory,
+
+        "serviceId": ServiceCategories.serviceId(serviceCategory),
 
         "yearsOfExperience": yearsOfExperience,
 
@@ -286,6 +313,16 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
         "images": images,
 
         "location": location,
+
+        "searchTokens": SearchHelper.buildSearchTokens([
+          title,
+          description,
+          location,
+          category,
+          serviceCategory,
+          existingData["neighborhood"]?.toString(),
+          existingData["profession"]?.toString(),
+        ]),
 
         "updatedAt": FieldValue.serverTimestamp(),
       });
@@ -300,51 +337,102 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
   @override
   Future<List<OfferModel>> getOffersByCategory(String category) async {
-    final result = await firestore
-        .collection("offers")
-        .where("serviceCategory", isEqualTo: category)
-        .get();
+    final serviceId = ServiceCategories.serviceId(category);
+    final canonicalService = ServiceCategories.canonicalService(category);
+    final snapshots = await Future.wait([
+      firestore
+          .collection("offers")
+          .where("serviceId", isEqualTo: serviceId)
+          .get(),
+      firestore
+          .collection("offers")
+          .where("serviceCategory", isEqualTo: canonicalService)
+          .get(),
+    ]);
 
-    return result.docs.map((e) => OfferModel.fromFirestore(e)).toList();
+    final documents = {
+      for (final snapshot in snapshots) ...{
+        for (final document in snapshot.docs) document.id: document,
+      },
+    }.values;
+
+    return documents.map(OfferModel.fromFirestore).toList();
   }
 
   @override
   Future<List<OfferModel>> searchOffers(String query) async {
-    final result = await firestore.collection("offers").get();
+    final normalizedQuery = SearchHelper.normalizeArabic(query).trim();
+    if (normalizedQuery.isEmpty) return [];
 
-    List<OfferModel> allOffers = result.docs
-        .map((e) => OfferModel.fromFirestore(e))
-        .toList();
-
-    allOffers = allOffers.where((offer) {
-      final offerText = SearchHelper.normalizeArabic(
-        "${offer.title} "
-        "${offer.profession} "
-        "${offer.serviceCategory} "
-        "${offer.description} "
-        "${offer.location}",
+    final queries = <Query<Map<String, dynamic>>>{};
+    final professionId = SearchHelper.professionId(normalizedQuery);
+    if (professionId != null) {
+      queries.add(
+        firestore
+            .collection("offers")
+            .where("professionId", isEqualTo: professionId),
       );
+    }
 
-      log("================================");
-
-      log("🔍 QUERY => $query");
-
-      log("📌 OFFER TITLE => ${offer.title}");
-
-      log("📌 OFFER LOCATION => ${offer.location}");
-
-      log("📌 OFFER PROFESSION => ${offer.profession}");
-
-      log("📌 OFFER TEXT => $offerText");
-
-      log(
-        "📌 SMART SEARCH => "
-        "${SearchHelper.smartSearch(query, offerText)}",
+    final city = SearchHelper.detectCity(normalizedQuery);
+    if (city != null) {
+      queries.add(
+        firestore.collection("offers").where("location", isEqualTo: city),
       );
+    }
 
-      /// البحث فقط
-      return SearchHelper.smartSearch(query, offerText);
-    }).toList();
+    final serviceId = ServiceCategories.serviceIds.entries
+        .where(
+          (entry) =>
+              ServiceCategories.matchesService(normalizedQuery, entry.key),
+        )
+        .map((entry) => entry.value)
+        .firstOrNull;
+    if (serviceId != null) {
+      queries.add(
+        firestore.collection("offers").where("serviceId", isEqualTo: serviceId),
+      );
+    }
+
+    final categoryId = ServiceCategories.categoryIds.entries
+        .where(
+          (entry) =>
+              ServiceCategories.matchesCategory(normalizedQuery, entry.key),
+        )
+        .map((entry) => entry.value)
+        .firstOrNull;
+    if (categoryId != null) {
+      queries.add(
+        firestore
+            .collection("offers")
+            .where("categoryId", isEqualTo: categoryId),
+      );
+    }
+
+    for (final token in SearchHelper.searchTokensForQuery(normalizedQuery)) {
+      queries.add(
+        firestore
+            .collection("offers")
+            .where("searchTokens", arrayContains: token),
+      );
+    }
+
+    if (queries.isEmpty) return [];
+
+    final snapshots = await Future.wait(
+      queries.map((queryRef) => queryRef.get()),
+    );
+    final documents = {
+      for (final snapshot in snapshots)
+        for (final document in snapshot.docs) document.id: document,
+    }.values;
+
+    log(
+      "searchOffers query=\"$normalizedQuery\" "
+      "firestoreQueries=${queries.length} candidates=${documents.length}",
+    );
+
+    var allOffers = documents.map(OfferModel.fromFirestore).toList();
 
     /// =========================
     /// الإعلانات أولاً
@@ -377,14 +465,29 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     required String serviceCategory,
   }) async {
     try {
-      final result = await firestore
-          .collection("offers")
-          .where("serviceCategory", isEqualTo: serviceCategory)
-          .limit(10)
-          .get();
+      final serviceId = ServiceCategories.serviceId(serviceCategory);
+      final canonicalService = ServiceCategories.canonicalService(
+        serviceCategory,
+      );
+      final snapshots = await Future.wait([
+        firestore
+            .collection("offers")
+            .where("serviceId", isEqualTo: serviceId)
+            .get(),
+        firestore
+            .collection("offers")
+            .where("serviceCategory", isEqualTo: canonicalService)
+            .limit(10)
+            .get(),
+      ]);
+      final documents = {
+        for (final snapshot in snapshots) ...{
+          for (final document in snapshot.docs) document.id: document,
+        },
+      }.values;
 
-      final offers = result.docs
-          .map((e) => OfferModel.fromFirestore(e))
+      final offers = documents
+          .map(OfferModel.fromFirestore)
           .where((offer) => offer.id != offerId)
           .toList();
 

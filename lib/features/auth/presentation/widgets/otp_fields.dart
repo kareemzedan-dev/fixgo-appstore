@@ -60,8 +60,8 @@ class OtpFieldsState extends State<OtpFields> {
     }
   }
 
-  void _onKeyPressed(RawKeyEvent event, int index) {
-    if (event is RawKeyDownEvent &&
+  void _onKeyPressed(KeyEvent event, int index) {
+    if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.backspace) {
       if (_controllers[index].text.isEmpty && index > 0) {
         /// يرجع للخانة اللي قبلها
@@ -90,46 +90,49 @@ class OtpFieldsState extends State<OtpFields> {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        // mainAxisSize: MainAxisSize.max,
         children: List.generate(widget.length, (index) {
-          return Container(
-            width: 48,
-            height: 58,
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            child: RawKeyboardListener(
-              focusNode: _keyboardFocusNodes[index],
-              onKey: (event) => _onKeyPressed(event, index),
-              child: TextField(
-                controller: _controllers[index],
-                focusNode: _focusNodes[index],
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                maxLength: 1,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(1),
-                ],
-                cursorColor: ColorsManager.primaryColor,
-                decoration: const InputDecoration(
-                  counterText: "",
-                  contentPadding: EdgeInsets.zero,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                    borderSide: BorderSide(color: Colors.grey),
+          return Expanded(
+            child: Container(
+              // width: 40,
+              height: 58,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              child: KeyboardListener(
+                focusNode: _keyboardFocusNodes[index],
+                onKeyEvent: (event) => _onKeyPressed(event, index),
+                child: TextField(
+                  controller: _controllers[index],
+                  focusNode: _focusNodes[index],
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  maxLength: 1,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
-                    borderSide: BorderSide(
-                      color: ColorsManager.primaryColor,
-                      width: 2,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(1),
+                  ],
+                  cursorColor: ColorsManager.primaryColor,
+                  decoration: const InputDecoration(
+                    counterText: "",
+                    contentPadding: EdgeInsets.zero,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderSide: BorderSide(color: Colors.grey),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderSide: BorderSide(
+                        color: ColorsManager.primaryColor,
+                        width: 2,
+                      ),
                     ),
                   ),
+                  onChanged: (value) => _onChanged(value, index),
                 ),
-                onChanged: (value) => _onChanged(value, index),
               ),
             ),
           );

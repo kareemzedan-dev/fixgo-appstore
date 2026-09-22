@@ -1,3 +1,4 @@
+import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,8 +12,9 @@ class OnboardingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorsManager.white,
       body: Container(
-        decoration: BoxDecoration(color: Color(0xFFDFE9FF)),
+        // decoration: BoxDecoration(color: Color.fromARGB(255, 244, 244, 245)),
         child: BlocProvider(
           create: (context) => getIt<OnboardingViewModel>(),
           child: const OnboardingViewBody(),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fixgo/core/services/location_service/location_service.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/components/custom_app_bar.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/worker_card.dart';
 import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_cubit.dart';
@@ -50,7 +51,12 @@ class _ServicesByCategoryViewState extends State<ServicesByCategoryView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: widget.serviceCategory),
+      appBar: CustomAppBar(
+        title: ServiceCategories.labelFor(
+          widget.serviceCategory,
+          arabic: Localizations.localeOf(context).languageCode == 'ar',
+        ),
+      ),
       body: Padding(
         padding: EdgeInsets.all(AppSizes.w(16)),
         child: BlocBuilder<OffersCubit, OffersState>(

@@ -23,6 +23,7 @@ import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_c
 import 'package:fixgo/features/offers/presentation/manager/update_offer_cubit/update_offer_cubit.dart';
 import 'package:fixgo/features/stories/presentation/manager/stories_cubit/stories_cubit.dart';
 import 'core/session/app_session_cubit.dart';
+import 'core/session/app_session_state.dart';
 import 'core/session/locale_cubit.dart';
 import 'features/auth/presentation/manager/auth_cubit/auth_cubit.dart';
 import 'firebase_options.dart';
@@ -76,7 +77,7 @@ Future<void> main() async {
 
         BlocProvider(create: (_) => getIt<AddServiceCubit>()),
 
-        BlocProvider(create: (_) => getIt<ChatsCubit>()..getChats()),
+        BlocProvider(create: (_) => getIt<ChatsCubit>()),
 
         BlocProvider(create: (_) => getIt<ChatDetailsCubit>()),
 
@@ -177,24 +178,35 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     AppSizes.init(context);
 
-    return BlocBuilder<ThemeCubit, ThemeMode>(
-      builder: (context, themeMode) {
-        return BlocBuilder<LocaleCubit, Locale>(
-          builder: (context, locale) {
-            return MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              title: 'Fixgo',
-              locale: locale,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: themeMode,
-              routerConfig: AppRouter.router,
-            );
-          },
-        );
+    return BlocListener<AppSessionCubit, AppSessionState>(
+      listener: (context, state) {
+        final chatsCubit = context.read<ChatsCubit>();
+
+        if (state is AppSessionAuthenticated) {
+          chatsCubit.getChats();
+        } else if (state is AppSessionUnauthenticated) {
+          chatsCubit.clearChats();
+        }
       },
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) {
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                title: 'Fixgo',
+                locale: locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                routerConfig: AppRouter.router,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

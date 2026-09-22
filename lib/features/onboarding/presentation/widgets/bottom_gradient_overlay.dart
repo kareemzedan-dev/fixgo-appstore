@@ -11,7 +11,12 @@ class BottomGradientOverlay extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [const Color(0xFFDFE9FF), const Color(0xFFE0EAFF)],
+          colors: [
+            ColorsManager.white,
+            ColorsManager.info,
+
+            ColorsManager.primaryColor.withValues(alpha: 0.2),
+          ],
         ),
       ),
     );

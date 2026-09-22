@@ -1311,32 +1311,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountType => ' نوع الحساب';
 
   @override
-  String get onboarding_service_title => 'وقتك يهمنا... اختر نوع الطلب المناسب';
+  String get onboarding_service_title => 'كل خدمات منزلك في مكان واحد';
+
+  @override
+  String get onboarding_technician_title => 'اعثر على مقدم الخدمة المناسب';
+
+  @override
+  String get onboarding_quality_title => 'خدمات متنوعة... وخيارات أكثر';
 
   @override
   String get onboarding_service_desc =>
-      '✔ الطارئ للتدخل الفور\n ✔ العاجل خلال ساعات\n ✔ المجدول في الوقت الذي يناسبك';
-
-  @override
-  String get onboarding_technician_title => 'خليك مطمن... تابع طلبك لحظة بلحظة';
+      '⭐ اكتشف مختلف الخدمات المنزلية\n⭐ تعرّف على مقدمي الخدمات المتخصصين\n⭐ اختر الخدمة التي تناسب احتياجك';
 
   @override
   String get onboarding_technician_desc =>
-      '✔ تتبع مباشر لحالة الطلب والتنفيذ\n ✔ استلم تحديثات وصور أثناء العمل\n ✔ تقييمات وفاتورة إلكترونية بعد إنهاء الطلب';
-
-  @override
-  String get onboarding_track_title => 'تابع طلبك';
-
-  @override
-  String get onboarding_track_desc =>
-      'تابع حالة طلبك لحظة بلحظة من وقت الطلب لحد الانتهاء';
-
-  @override
-  String get onboarding_quality_title => 'فريق واحد... لكل احتياجات منزلك';
+      '⭐ تصفح مقدمي الخدمات القريبين منك\n⭐ اطلع على الخدمات والتقييمات\n⭐ اختر الشخص المناسب لاحتياجك';
 
   @override
   String get onboarding_quality_desc =>
-      '✔ فنيون معتمدون \n✔ جميع الخدمات تحت سقف واحد\n✔ تنفيذ سريع وجودة مضمونة';
+      '⭐ مجموعة متنوعة من الخدمات المنزلية\n⭐ مقدمو خدمات متخصصون\n⭐ تواصل مباشر وسهل';
 
   @override
   String get startNow => 'ابدأ الآن';

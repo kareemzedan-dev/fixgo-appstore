@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
@@ -63,7 +64,14 @@ class ProviderServicesSection extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      service.profession ?? "",
+                                      ServiceCategories.labelFor(
+                                        service.profession ?? "",
+                                        arabic:
+                                            AppLocalizations.of(
+                                              context,
+                                            ).localeName ==
+                                            'ar',
+                                      ),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: ColorsManager.secondaryColor,

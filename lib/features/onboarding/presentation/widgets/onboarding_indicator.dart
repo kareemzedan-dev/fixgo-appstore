@@ -17,12 +17,21 @@ class OnboardingIndicator extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
-      height: 10,
-      width: isActive ? 10 : 10,
-      margin: EdgeInsets.symmetric(horizontal: 4),
+      height: isActive ? 12 : 10,
+      width: isActive ? 32 : 10,
+      margin: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
-        color: isActive ? ColorsManager.primaryColor : ColorsManager.white,
-        borderRadius: BorderRadius.circular(6),
+        color: isActive ? ColorsManager.primaryColor : ColorsManager.grey,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: isActive
+            ? [
+                BoxShadow(
+                  color: ColorsManager.primaryColor.withValues(alpha: 0.28),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ]
+            : null,
       ),
     );
   }

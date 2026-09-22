@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/components/custom_button.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
@@ -47,6 +48,10 @@ class FilterForm extends StatelessWidget {
           hint: l10n.selectServiceCategory,
           value: selectedCategory,
           items: categories,
+          itemLabelBuilder: (value) => ServiceCategories.labelFor(
+            value,
+            arabic: Localizations.localeOf(context).languageCode == 'ar',
+          ),
           onChanged: onCategoryChanged,
         ),
         SizedBox(height: AppSizes.h(24)),
@@ -55,6 +60,10 @@ class FilterForm extends StatelessWidget {
           hint: l10n.selectService,
           value: selectedService,
           items: services,
+          itemLabelBuilder: (value) => ServiceCategories.labelFor(
+            value,
+            arabic: Localizations.localeOf(context).languageCode == 'ar',
+          ),
           onChanged: onServiceChanged,
         ),
         SizedBox(height: AppSizes.h(32)),
@@ -105,6 +114,7 @@ class _FilterDropdownSection extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    required this.itemLabelBuilder,
   });
 
   final String title;
@@ -112,6 +122,7 @@ class _FilterDropdownSection extends StatelessWidget {
   final String? value;
   final List<String> items;
   final ValueChanged<String?> onChanged;
+  final String Function(String) itemLabelBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +148,10 @@ class _FilterDropdownSection extends StatelessWidget {
               icon: const Icon(Icons.keyboard_arrow_down),
               items: items
                   .map(
-                    (item) => DropdownMenuItem(value: item, child: Text(item)),
+                    (item) => DropdownMenuItem(
+                      value: item,
+                      child: Text(itemLabelBuilder(item)),
+                    ),
                   )
                   .toList(),
               onChanged: onChanged,

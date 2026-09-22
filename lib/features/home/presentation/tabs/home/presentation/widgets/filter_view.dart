@@ -14,7 +14,7 @@ class FilterView extends StatefulWidget {
 class _FilterViewState extends State<FilterView> {
   String? selectedCategory;
   String? selectedService;
-  final List<String> categories = ServiceCategories.mainCategories;
+  final List<String> categories = ServiceCategories.mainCategoryIds;
   List<String> services = [];
   RangeValues ratingRange = const RangeValues(0, 5);
   RangeValues experienceRange = const RangeValues(1, 30);
@@ -70,7 +70,7 @@ class _FilterViewState extends State<FilterView> {
   void _changeCategory(String? value) {
     setState(() {
       selectedCategory = value;
-      services = ServiceCategories.getServicesByCategory(value ?? '');
+      services = ServiceCategories.getServiceIdsByCategory(value ?? '');
       selectedService = null;
     });
   }

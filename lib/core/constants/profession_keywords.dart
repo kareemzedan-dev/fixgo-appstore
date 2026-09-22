@@ -1,152 +1,669 @@
 final Map<String, List<String>> professionKeywords = {
-
   // ========== 1. السباكة ==========
   "سباك": [
-    // المسمى والحرفة
-    "سباك", "سباكه" ,"سباكة", "السباكة", "سباكين", "فني سباكة", "معلم سباكة",
+    // Arabic
+    "سباك",
+    "سباكه",
+    "سباكة",
+    "السباكة",
+    "سباكين",
+    "فني سباكة",
+    "معلم سباكة",
 
+    // English
+    "plumber",
+    "plumbing",
+    "plumber technician",
+    "plumbing technician",
+    "plumbing contractor",
+    "plumbing services",
   ],
 
   // ========== 2. الكهرباء ==========
   "كهربائي": [
-    // المسمى والحرفة
-    "كهربائي", "كهرباء", "الكهرباء", "فني كهرباء", "معلم كهرباء", "كهربجي",
-    // التمديدات والتركيب
-    "تمديد كهرباء", "اسلاك", "كابلات", "تركيب ثريات", "تركيب مراوح", "تركيب افياش", "تركيب مفاتيح",
-    // اللوحات والقواطع
-    "لوحة كهرباء", "قواطع", "مفاتيح كهرباء", "أوتوماتيك", "حماية من الصواعق",
-    // الصيانة والإنارة
-    "صيانة كهرباء", "أعطال كهرباء", "إنارة", "لمبات led", "اضاءة", "توصيلات"
+    // Arabic
+    "كهربائي",
+    "كهرباء",
+    "الكهرباء",
+    "فني كهرباء",
+    "معلم كهرباء",
+    "كهربجي",
+    "تمديد كهرباء",
+    "اسلاك",
+    "كابلات",
+    "تركيب ثريات",
+    "تركيب مراوح",
+    "تركيب افياش",
+    "تركيب مفاتيح",
+    "لوحة كهرباء",
+    "قواطع",
+    "مفاتيح كهرباء",
+    "أوتوماتيك",
+    "حماية من الصواعق",
+    "صيانة كهرباء",
+    "أعطال كهرباء",
+    "إنارة",
+    "لمبات led",
+    "اضاءة",
+    "توصيلات",
+
+    // English
+    "electrician",
+    "electrical",
+    "electricity",
+    "electrical technician",
+    "electrical engineer",
+    "electrical contractor",
+    "electrical wiring",
+    "wiring",
+    "electrical cables",
+    "cables",
+    "chandelier installation",
+    "fan installation",
+    "socket installation",
+    "switch installation",
+    "electrical panel",
+    "circuit breakers",
+    "electrical switches",
+    "automatic breaker",
+    "lightning protection",
+    "electrical maintenance",
+    "electrical repair",
+    "lighting",
+    "led lights",
+    "electrical connections",
   ],
 
   // ========== 3. النجارة ==========
   "نجار": [
-    // المسمى والحرفة
-    "نجار", "نجارة", "النجارة", "نجارين", "فني نجارة", "معلم نجارة",
-    // المواد
-    "خشب", "أخشاب", "MDF", "خشب طبيعي",
-    // المنتجات
-    "اثاث", "تفصيل مطابخ", "دواليب", "غرف نوم", "ابواب خشب", "قطاعات خشبية", "باركيه",
-    // الخدمات
-    "تركيب مطابخ", "صيانة اثاث", "تلميع خشب", "ديكورات خشبية"
+    // Arabic
+    "نجار",
+    "نجارة",
+    "النجارة",
+    "نجارين",
+    "فني نجارة",
+    "معلم نجارة",
+    "خشب",
+    "أخشاب",
+    "MDF",
+    "خشب طبيعي",
+    "اثاث",
+    "تفصيل مطابخ",
+    "دواليب",
+    "غرف نوم",
+    "ابواب خشب",
+    "قطاعات خشبية",
+    "باركيه",
+    "تركيب مطابخ",
+    "صيانة اثاث",
+    "تلميع خشب",
+    "ديكورات خشبية",
+
+    // English
+    "carpenter",
+    "carpentry",
+    "woodworker",
+    "woodworking",
+    "carpentry technician",
+    "carpentry contractor",
+    "wood",
+    "wooden furniture",
+    "furniture",
+    "custom kitchens",
+    "kitchen cabinets",
+    "wardrobes",
+    "bedrooms",
+    "wooden doors",
+    "wooden sections",
+    "parquet",
+    "kitchen installation",
+    "furniture repair",
+    "furniture maintenance",
+    "wood polishing",
+    "wooden decoration",
   ],
 
-  // ========== 4. ال دهانات (الدهان) ==========
+  // ========== 4. الدهانات ==========
   "نقاش": [
-    // المسمى والحرفة
-    "نقاش", " دهانات", "دهان", "دهانات", "صباغ", "بويات", "معلم دهان", "فني دهان",
-    // المواد
-    "جوتن", "الوان", "ورنيش", "معجون", "برايمر",
-    // التشطيبات
-    "تشطيب", "دهان جدران", "دهان ابواب", "دهان حديد", "دهان خشب", "تليسيس", "اسقف مستعارة",
-    // الديكور
-    "ديكورات دهان", "ورق جدران", "إسباني", "فرنسي", "رش جرافياتو"
+    // Arabic
+    "نقاش",
+    " دهانات",
+    "دهان",
+    "دهانات",
+    "صباغ",
+    "بويات",
+    "معلم دهان",
+    "فني دهان",
+    "جوتن",
+    "الوان",
+    "ورنيش",
+    "معجون",
+    "برايمر",
+    "تشطيب",
+    "دهان جدران",
+    "دهان ابواب",
+    "دهان حديد",
+    "دهان خشب",
+    "تليسيس",
+    "اسقف مستعارة",
+    "ديكورات دهان",
+    "ورق جدران",
+    "إسباني",
+    "فرنسي",
+    "رش جرافياتو",
+
+    // English
+    "painter",
+    "painting",
+    "paint",
+    "house painter",
+    "painting technician",
+    "painting contractor",
+    "paint worker",
+    "Jotun",
+    "colors",
+    "varnish",
+    "putty",
+    "primer",
+    "finishing",
+    "wall painting",
+    "door painting",
+    "metal painting",
+    "wood painting",
+    "plastering",
+    "false ceilings",
+    "paint decoration",
+    "wallpaper",
+    "Spanish paint",
+    "French paint",
+    "graffiti spray",
   ],
 
+  // ========== 5. المقاولات ==========
   "مقاول": [
-  "مقاول",
-  "مقاول بناء",
-  "مقاول عام",
-  "ترميم",
-  "تشطيب",
-  "بناء",
-],
+    // Arabic
+    "مقاول",
+    "مقاول بناء",
+    "مقاول عام",
+    "ترميم",
+    "تشطيب",
+    "بناء",
+
+    // English
+    "contractor",
+    "building contractor",
+    "general contractor",
+    "construction contractor",
+    "renovation",
+    "finishing",
+    "construction",
+    "building",
+    "construction services",
+    "renovation contractor",
+  ],
+
   // ========== 6. التكييف والتبريد ==========
   "مكيفات": [
-    // المسمى
-    "مكيف", "مكيفات", "تكييف", "تكييفات", "فني تكييف", "معلم مكيفات", "فني مكيفات",
-    // أنواع المكيفات
-    "شباك", "سبليت", "مركزي", "كاسيت", "صحراوي",
-    // الخدمات
-    "صيانة مكيف", "غسيل مكيف", "تنظيف مكيف", "تعطيل مكيف", "تركيب مكيف", "فك وتركيب",
-    // الغاز وقطع الغيار
-    "فريون", "تعبئة فريون", "ضاغط", "كمبروسر", "مروحة", "قطع غيار مكيفات"
+    // Arabic
+    "مكيف",
+    "مكيفات",
+    "تكييف",
+    "تكييفات",
+    "فني تكييف",
+    "معلم مكيفات",
+    "فني مكيفات",
+    "شباك",
+    "سبليت",
+    "مركزي",
+    "كاسيت",
+    "صحراوي",
+    "صيانة مكيف",
+    "غسيل مكيف",
+    "تنظيف مكيف",
+    "تعطيل مكيف",
+    "تركيب مكيف",
+    "فك وتركيب",
+    "فريون",
+    "تعبئة فريون",
+    "ضاغط",
+    "كمبروسر",
+    "مروحة",
+    "قطع غيار مكيفات",
+
+    // English
+    "air conditioner",
+    "air conditioners",
+    "air conditioning",
+    "ac",
+    "ac technician",
+    "air conditioning technician",
+    "hvac technician",
+    "hvac",
+    "window ac",
+    "split ac",
+    "central ac",
+    "cassette ac",
+    "evaporative cooler",
+    "ac maintenance",
+    "air conditioner maintenance",
+    "ac cleaning",
+    "air conditioner cleaning",
+    "ac repair",
+    "air conditioner repair",
+    "ac installation",
+    "air conditioner installation",
+    "ac removal and installation",
+    "freon",
+    "refrigerant",
+    "refrigerant refill",
+    "compressor",
+    "fan",
+    "ac spare parts",
   ],
 
   // ========== 7. الحدادة واللحام ==========
   "حداد": [
-    // المسمى
-    "حداد", "حدادة", "لحام", "لحام كهرباء", "فني حديد", "معلم حدادة",
-    // المواد
-    "حديد", "استانلس ستيل", "الاستيل", "كريتال", "معدن",
-    // المنتجات
-    "ابواب حديد", "شبابيك حديد", "درابزين", "سلالم حديد", "هناجر", "مظلات", "بوابات", "سور حديد",
-    // الخدمات
-    "قص حديد", "ثني حديد", "لحام المنيوم"
+    // Arabic
+    "حداد",
+    "حدادة",
+    "لحام",
+    "لحام كهرباء",
+    "فني حديد",
+    "معلم حدادة",
+    "حديد",
+    "استانلس ستيل",
+    "الاستيل",
+    "كريتال",
+    "معدن",
+    "ابواب حديد",
+    "شبابيك حديد",
+    "درابزين",
+    "سلالم حديد",
+    "هناجر",
+    "مظلات",
+    "بوابات",
+    "سور حديد",
+    "قص حديد",
+    "ثني حديد",
+    "لحام المنيوم",
+
+    // English
+    "blacksmith",
+    "metal worker",
+    "metalwork",
+    "welder",
+    "welding",
+    "electric welding",
+    "steel technician",
+    "iron worker",
+    "steel worker",
+    "iron",
+    "stainless steel",
+    "steel",
+    "metal",
+    "iron doors",
+    "steel doors",
+    "iron windows",
+    "steel windows",
+    "railings",
+    "metal stairs",
+    "steel structures",
+    "metal sheds",
+    "awnings",
+    "gates",
+    "iron fence",
+    "steel fence",
+    "metal cutting",
+    "metal bending",
+    "aluminum welding",
   ],
 
   // ========== 8. البلاط والسيراميك ==========
   "بلاط": [
-    // المسمى
-    "بلاط", "بلاطة", "سيراميك", "فني سيراميك", "معلم بلاط", "رخام",
-    // أنواع الأرضيات
-    "بلاط ارضيات", "بلاط جدران", "بورسلين", "جرانيت", "موزايكو", "انترلوك",
-    // الخدمات
-    "تركيب سيراميك", "تركيب بلاط", "تلييس", "عزل اسطح", "تكسير بلاط", "جلي بلاط", "جلي رخام", "تلميع رخام"
+    // Arabic
+    "بلاط",
+    "بلاطة",
+    "سيراميك",
+    "فني سيراميك",
+    "معلم بلاط",
+    "رخام",
+    "بلاط ارضيات",
+    "بلاط جدران",
+    "بورسلين",
+    "جرانيت",
+    "موزايكو",
+    "انترلوك",
+    "تركيب سيراميك",
+    "تركيب بلاط",
+    "تلييس",
+    "عزل اسطح",
+    "تكسير بلاط",
+    "جلي بلاط",
+    "جلي رخام",
+    "تلميع رخام",
+
+    // English
+    "tiles",
+    "tile",
+    "tiler",
+    "tile technician",
+    "tile installer",
+    "ceramic",
+    "ceramic technician",
+    "marble",
+    "floor tiles",
+    "wall tiles",
+    "porcelain",
+    "granite",
+    "mosaic",
+    "interlock",
+    "ceramic installation",
+    "tile installation",
+    "plastering",
+    "roof insulation",
+    "tile removal",
+    "tile polishing",
+    "marble polishing",
+    "marble grinding",
   ],
 
   // ========== 9. خدمات التنظيف ==========
   "تنظيف": [
-    // المسمى العام
-    "تنظيف", "شركة تنظيف", "عمالة نظافة", "مكنسة", "غسيل",
-    // أنواع العقارات
-    "تنظيف منازل", "تنظيف فلل", "تنظيف شقق", "تنظيف مجالس", "تنظيف مساجد", "تنظيف عمائر", "تنظيف خزانات",
-    // خدمات متخصصة
-    "غسيل سجاد", "غسيل كنب", "تنظيف واجهات", "تنظيف زجاج", "تنظيف مكيفات", "تعقيم", "تنظيف بعد البناء",
-    // معدات
-    "غسيل بخار", "مكنسة ضغط"
+    // Arabic
+    "تنظيف",
+    "نظافة",
+    "نظافه",
+    "شركة تنظيف",
+    "عمالة نظافة",
+    "مكنسة",
+    "غسيل",
+    "تنظيف منازل",
+    "تنظيف فلل",
+    "تنظيف شقق",
+    "تنظيف مجالس",
+    "تنظيف مساجد",
+    "تنظيف عمائر",
+    "تنظيف خزانات",
+    "غسيل سجاد",
+    "غسيل كنب",
+    "تنظيف واجهات",
+    "تنظيف زجاج",
+    "تنظيف مكيفات",
+    "تعقيم",
+    "تنظيف بعد البناء",
+    "غسيل بخار",
+    "مكنسة ضغط",
+
+    // English
+    "cleaning",
+    "clean",
+    "cleaning company",
+    "cleaning services",
+    "cleaner",
+    "cleaning worker",
+    "vacuum cleaner",
+    "washing",
+    "home cleaning",
+    "house cleaning",
+    "villa cleaning",
+    "apartment cleaning",
+    "majlis cleaning",
+    "mosque cleaning",
+    "building cleaning",
+    "water tank cleaning",
+    "carpet cleaning",
+    "sofa cleaning",
+    "couch cleaning",
+    "facade cleaning",
+    "glass cleaning",
+    "window cleaning",
+    "ac cleaning",
+    "disinfection",
+    "sanitization",
+    "post construction cleaning",
+    "steam cleaning",
+    "pressure washing",
   ],
 
   // ========== 10. نقل العفش ==========
   "نقل عفش": [
-    // المسمى
-    "نقل عفش", "نقل اثاث", "شركة نقل", "نقل موبيليا", "نقل أثاث", "فك وتركيب",
-    // الخدمات
-    "تغليف اثاث", "شحن", "ترحيل", "فك عفش", "تركيب عفش", "ايجار ونش", "ونش نقل اثاث", "سيارة نقل",
-    // قطع الأثاث
-    "غرف نوم", "مجالس", "اطباق"
+    // Arabic
+    "نقل عفش",
+    "نقل اثاث",
+    "شركة نقل",
+    "نقل موبيليا",
+    "نقل أثاث",
+    "فك وتركيب",
+    "تغليف اثاث",
+    "شحن",
+    "ترحيل",
+    "فك عفش",
+    "تركيب عفش",
+    "ايجار ونش",
+    "ونش نقل اثاث",
+    "سيارة نقل",
+    "غرف نوم",
+    "مجالس",
+    "اطباق",
+
+    // English
+    "furniture moving",
+    "furniture movers",
+    "moving company",
+    "moving services",
+    "furniture transportation",
+    "furniture transport",
+    "moving",
+    "relocation",
+    "furniture packing",
+    "packing furniture",
+    "shipping",
+    "furniture relocation",
+    "furniture disassembly",
+    "furniture assembly",
+    "furniture installation",
+    "hoist rental",
+    "furniture hoist",
+    "moving truck",
+    "moving vehicle",
+    "bedrooms",
+    "majlis",
+    "dishes",
   ],
 
   // ========== 11. الألمنيوم ==========
   "المنيوم": [
-    // المسمى والمواد
-    "المنيوم", "المونيوم", "الوميتال", "قطاعات المنيوم", "فني المنيوم", "معلم المنيوم",
-    // المنتجات
-    "شبابيك المنيوم", "ابواب المنيوم", "مطابخ المنيوم", "قواطيع المنيوم", "واجهات المنيوم", "كلادينج",
-    // الخدمات
-    "تركيب زجاج للمنيوم", "صيانة المنيوم", "ديكورات المنيوم"
+    // Arabic
+    "المنيوم",
+    "المونيوم",
+    "الوميتال",
+    "قطاعات المنيوم",
+    "فني المنيوم",
+    "معلم المنيوم",
+    "شبابيك المنيوم",
+    "ابواب المنيوم",
+    "مطابخ المنيوم",
+    "قواطيع المنيوم",
+    "واجهات المنيوم",
+    "كلادينج",
+    "تركيب زجاج للمنيوم",
+    "صيانة المنيوم",
+    "ديكورات المنيوم",
+
+    // English
+    "aluminum",
+    "aluminium",
+    "aluminum technician",
+    "aluminum worker",
+    "aluminum contractor",
+    "aluminum sections",
+    "aluminum profiles",
+    "aluminum windows",
+    "aluminum doors",
+    "aluminum kitchens",
+    "aluminum partitions",
+    "aluminum facades",
+    "cladding",
+    "aluminum cladding",
+    "glass installation for aluminum",
+    "aluminum repair",
+    "aluminum maintenance",
+    "aluminum decoration",
   ],
 
   // ========== 12. الزجاج والمرايا ==========
   "زجاج": [
-    // المسمى والمواد
-    "زجاج", "مرايا", "فني زجاج", "معلم زجاج",
-    // الأنواع
-    "زجاج سيكوريت", "زجاج مقاوم", "زجاج شفاف", "زجاج مات", "دبل جلاس", "كريستال",
-    // المنتجات والخدمات
-    "تركيب زجاج", "واجهات زجاج", "ابواب زجاج", "شبابيك زجاج", "قواطيع زجاج", "حمامات زجاج", "تقطيع زجاج", "حفر زجاج", "تثبيت زجاج"
+    // Arabic
+    "زجاج",
+    "مرايا",
+    "فني زجاج",
+    "معلم زجاج",
+    "زجاج سيكوريت",
+    "زجاج مقاوم",
+    "زجاج شفاف",
+    "زجاج مات",
+    "دبل جلاس",
+    "كريستال",
+    "تركيب زجاج",
+    "واجهات زجاج",
+    "ابواب زجاج",
+    "شبابيك زجاج",
+    "قواطيع زجاج",
+    "حمامات زجاج",
+    "تقطيع زجاج",
+    "حفر زجاج",
+    "تثبيت زجاج",
+
+    // English
+    "glass",
+    "glazier",
+    "glass technician",
+    "glass worker",
+    "mirror",
+    "mirrors",
+    "tempered glass",
+    "safety glass",
+    "clear glass",
+    "frosted glass",
+    "double glazing",
+    "crystal",
+    "glass installation",
+    "glass facade",
+    "glass doors",
+    "glass windows",
+    "glass partitions",
+    "glass shower",
+    "glass shower enclosure",
+    "glass cutting",
+    "glass drilling",
+    "glass fixing",
+    "glass repair",
   ],
 
-  // ========== 13. خدمات إضافية مقترحة ==========
+  // ========== 13. دهان سيارات ==========
   "دهان سيارات": [
-    "سمكري", "سمكرة", "دهان سيارات", "بوية سيارات", "تصليح صدمات", "فني سمكرة", "معجون سيارات", "رش سيارات", "تلميع سيارات"
+    // Arabic
+    "سمكري",
+    "سمكرة",
+    "دهان سيارات",
+    "بوية سيارات",
+    "تصليح صدمات",
+    "فني سمكرة",
+    "معجون سيارات",
+    "رش سيارات",
+    "تلميع سيارات",
+
+    // English
+    "auto body technician",
+    "auto body",
+    "auto body repair",
+    "car body repair",
+    "body shop",
+    "car painter",
+    "car painting",
+    "auto painting",
+    "car paint",
+    "vehicle painting",
+    "dent repair",
+    "car dent repair",
+    "collision repair",
+    "bodywork",
+    "car putty",
+    "car spray painting",
+    "car polishing",
+    "vehicle polishing",
   ],
 
+  // ========== 14. تبريد وتدفئة ==========
   "تبريد وتدفئة": [
-    "غاز مركزي", "تدفئة", "مراجل", "مشعات", "غلايات", "شاحنات تبريد", "غرف تبريد", "صيانة غازات"
+    // Arabic
+    "غاز مركزي",
+    "تدفئة",
+    "مراجل",
+    "مشعات",
+    "غلايات",
+    "شاحنات تبريد",
+    "غرف تبريد",
+    "صيانة غازات",
+
+    // English
+    "heating",
+    "heating technician",
+    "central heating",
+    "boiler",
+    "boilers",
+    "radiator",
+    "radiators",
+    "heating system",
+    "refrigerated truck",
+    "refrigeration truck",
+    "cold room",
+    "cold storage",
+    "refrigeration",
+    "refrigeration technician",
+    "gas maintenance",
+    "central gas",
   ],
 
+  // ========== 15. العزل ==========
   "عزل": [
-    "عزل", "عزل اسطح", "عزل مائي", "عزل حراري", "فوم", "عزل خزانات", "عزل رطوبة", "مادة عازلة"
-  ],
+    // Arabic
+    "عزل",
+    "عزل اسطح",
+    "عزل مائي",
+    "عزل حراري",
+    "فوم",
+    "عزل خزانات",
+    "عزل رطوبة",
+    "مادة عازلة",
 
-};String normalizeArabic(String text) {
+    // English
+    "insulation",
+    "insulation contractor",
+    "waterproofing",
+    "waterproofing contractor",
+    "roof insulation",
+    "roof waterproofing",
+    "thermal insulation",
+    "heat insulation",
+    "foam insulation",
+    "spray foam",
+    "water tank insulation",
+    "moisture insulation",
+    "damp proofing",
+    "insulating material",
+  ],
+};
+
+String normalizeArabic(String text) {
   return text
+      .toLowerCase()
       .replaceAll("أ", "ا")
       .replaceAll("إ", "ا")
       .replaceAll("آ", "ا")
-      .replaceAll("ة", "ه") // 👈 دي المهمة هنا
+      .replaceAll("ة", "ه")
       .replaceAll("ى", "ي")
       .replaceAll("ؤ", "و")
-      .replaceAll("ئ", "ي");
+      .replaceAll("ئ", "ي")
+      .trim();
 }

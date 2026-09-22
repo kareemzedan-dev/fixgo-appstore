@@ -14,6 +14,7 @@ import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:firebase_storage/firebase_storage.dart' as _i457;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:twilio_flutter/twilio_flutter.dart' as _i425;
 
 import '../../features/auth/data/data_sources/auth_remote_data_source.dart'
     as _i25;
@@ -302,6 +303,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i457.FirebaseStorage>(
       () => firebaseModule.firebaseStorage,
     );
+    gh.lazySingleton<_i425.TwilioFlutter>(() => firebaseModule.twilioFlutter);
     gh.lazySingleton<_i255.FirebaseStorageService>(
       () => _i255.FirebaseStorageService(),
     );
@@ -310,6 +312,37 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i584.StoriesRemoteDataSource>(
       () => _i899.StoriesRemoteDataSourceImpl(
+        firestore: gh<_i974.FirebaseFirestore>(),
+        auth: gh<_i59.FirebaseAuth>(),
+        storageService: gh<_i255.FirebaseStorageService>(),
+      ),
+    );
+    gh.lazySingleton<_i362.NotificationsRemoteDataSource>(
+      () => _i153.NotificationsRemoteDataSourceImpl(
+        gh<_i974.FirebaseFirestore>(),
+      ),
+    );
+    gh.factory<_i874.BoostPackageRemoteDataSource>(
+      () => _i285.BoostPackageRemoteDataSourceImpl(),
+    );
+    gh.factory<_i25.AuthRemoteDataSource>(
+      () => _i154.AuthRemoteDataSourceImpl(gh<_i332.SessionLocalDataSource>()),
+    );
+    gh.factory<_i964.PlansRemoteDataSource>(
+      () => _i926.PlansRemoteDataSourceImpl(),
+    );
+    gh.factory<_i21.GetOnboardingFinishedUseCase>(
+      () => _i21.GetOnboardingFinishedUseCase(
+        gh<_i1057.OnboardingLocalDataSource>(),
+      ),
+    );
+    gh.factory<_i180.SetOnboardingFinishedUseCase>(
+      () => _i180.SetOnboardingFinishedUseCase(
+        gh<_i1057.OnboardingLocalDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i615.VerificationRemoteDataSource>(
+      () => _i790.VerificationRemoteDataSourceImpl(
         firestore: gh<_i974.FirebaseFirestore>(),
         auth: gh<_i59.FirebaseAuth>(),
         storageService: gh<_i255.FirebaseStorageService>(),
@@ -324,78 +357,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i255.FirebaseStorageService>(),
       ),
     );
-    gh.lazySingleton<_i615.VerificationRemoteDataSource>(
-      () => _i790.VerificationRemoteDataSourceImpl(
-        firestore: gh<_i974.FirebaseFirestore>(),
-        auth: gh<_i59.FirebaseAuth>(),
-        storageService: gh<_i255.FirebaseStorageService>(),
+    gh.factory<_i877.AuthRepo>(
+      () => _i152.AuthRepoImpl(gh<_i25.AuthRemoteDataSource>()),
+    );
+    gh.factory<_i749.FavoriteRemoteDataSource>(
+      () => _i805.FavoriteRemoteDataSourceImpl(
+        gh<_i974.FirebaseFirestore>(),
+        gh<_i59.FirebaseAuth>(),
       ),
-    );
-    gh.factory<_i21.GetOnboardingFinishedUseCase>(
-      () => _i21.GetOnboardingFinishedUseCase(
-        gh<_i1057.OnboardingLocalDataSource>(),
-      ),
-    );
-    gh.factory<_i180.SetOnboardingFinishedUseCase>(
-      () => _i180.SetOnboardingFinishedUseCase(
-        gh<_i1057.OnboardingLocalDataSource>(),
-      ),
-    );
-    gh.factory<_i874.BoostPackageRemoteDataSource>(
-      () => _i285.BoostPackageRemoteDataSourceImpl(),
-    );
-    gh.lazySingleton<_i115.VerificationRepo>(
-      () => _i763.VerificationRepoImpl(
-        remoteDataSource: gh<_i615.VerificationRemoteDataSource>(),
-      ),
-    );
-    gh.factory<_i964.PlansRemoteDataSource>(
-      () => _i926.PlansRemoteDataSourceImpl(),
-    );
-    gh.factory<_i880.GetVerificationStatusUseCase>(
-      () => _i880.GetVerificationStatusUseCase(gh<_i115.VerificationRepo>()),
-    );
-    gh.factory<_i719.PickVerificationImageUseCase>(
-      () => _i719.PickVerificationImageUseCase(gh<_i115.VerificationRepo>()),
-    );
-    gh.factory<_i89.SubmitVerificationUseCase>(
-      () => _i89.SubmitVerificationUseCase(gh<_i115.VerificationRepo>()),
-    );
-    gh.factory<_i90.PlansRepo>(
-      () => _i346.PlansRepoImpl(gh<_i964.PlansRemoteDataSource>()),
-    );
-    gh.factory<_i1012.OnboardingCubit>(
-      () => _i1012.OnboardingCubit(
-        gh<_i180.SetOnboardingFinishedUseCase>(),
-        gh<_i21.GetOnboardingFinishedUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i65.StoriesRepo>(
-      () => _i177.StoriesRepoImpl(gh<_i584.StoriesRemoteDataSource>()),
-    );
-    gh.factory<_i887.GetPlansUseCase>(
-      () => _i887.GetPlansUseCase(gh<_i90.PlansRepo>()),
-    );
-    gh.factory<_i192.BoostPackageRepository>(
-      () => _i635.BoostPackageRepositoryImpl(
-        gh<_i874.BoostPackageRemoteDataSource>(),
-      ),
-    );
-    gh.factory<_i1063.OffersRepo>(
-      () => _i159.OffersRepoImpl(gh<_i584.OffersRemoteDataSource>()),
     );
     gh.factory<_i914.OnboardingViewModel>(
       () => _i914.OnboardingViewModel(gh<_i180.SetOnboardingFinishedUseCase>()),
     );
-    gh.factory<_i25.AuthRemoteDataSource>(
-      () => _i154.AuthRemoteDataSourceImpl(gh<_i332.SessionLocalDataSource>()),
+    gh.factory<_i478.SplashCubit>(
+      () => _i478.SplashCubit(gh<_i21.GetOnboardingFinishedUseCase>()),
     );
-    gh.factory<_i388.VerificationCubit>(
-      () => _i388.VerificationCubit(
-        gh<_i880.GetVerificationStatusUseCase>(),
-        gh<_i89.SubmitVerificationUseCase>(),
-        gh<_i719.PickVerificationImageUseCase>(),
-      ),
+    gh.lazySingleton<_i948.NotificationsRepo>(
+      () =>
+          _i70.NotificationsRepoImpl(gh<_i362.NotificationsRemoteDataSource>()),
     );
     gh.lazySingleton<_i773.ChatRemoteDataSource>(
       () => _i1048.ChatRemoteDataSourceImpl(
@@ -404,19 +383,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i457.FirebaseStorage>(),
       ),
     );
-    gh.lazySingleton<_i362.NotificationsRemoteDataSource>(
-      () => _i153.NotificationsRemoteDataSourceImpl(
-        gh<_i974.FirebaseFirestore>(),
+    gh.factory<_i192.BoostPackageRepository>(
+      () => _i635.BoostPackageRepositoryImpl(
+        gh<_i874.BoostPackageRemoteDataSource>(),
       ),
     );
-    gh.factory<_i749.FavoriteRemoteDataSource>(
-      () => _i805.FavoriteRemoteDataSourceImpl(
-        gh<_i974.FirebaseFirestore>(),
-        gh<_i59.FirebaseAuth>(),
+    gh.lazySingleton<_i293.ReviewsRemoteDataSource>(
+      () => _i867.ReviewsRemoteDataSourceImpl(
+        firestore: gh<_i974.FirebaseFirestore>(),
       ),
     );
-    gh.factory<_i478.SplashCubit>(
-      () => _i478.SplashCubit(gh<_i21.GetOnboardingFinishedUseCase>()),
+    gh.lazySingleton<_i115.VerificationRepo>(
+      () => _i763.VerificationRepoImpl(
+        remoteDataSource: gh<_i615.VerificationRemoteDataSource>(),
+      ),
+    );
+    gh.lazySingleton<_i65.StoriesRepo>(
+      () => _i177.StoriesRepoImpl(gh<_i584.StoriesRemoteDataSource>()),
+    );
+    gh.factory<_i90.PlansRepo>(
+      () => _i346.PlansRepoImpl(gh<_i964.PlansRemoteDataSource>()),
     );
     gh.factory<_i886.AddBoostPackageUseCase>(
       () => _i886.AddBoostPackageUseCase(gh<_i192.BoostPackageRepository>()),
@@ -433,55 +419,141 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i568.UpdateBoostPackageUseCase>(
       () => _i568.UpdateBoostPackageUseCase(gh<_i192.BoostPackageRepository>()),
     );
-    gh.lazySingleton<_i293.ReviewsRemoteDataSource>(
-      () => _i867.ReviewsRemoteDataSourceImpl(
-        firestore: gh<_i974.FirebaseFirestore>(),
+    gh.factory<_i931.CheckUserStateUsecase>(
+      () => _i931.CheckUserStateUsecase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i353.DeleteAccountUseCase>(
+      () => _i353.DeleteAccountUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i1038.LoginUseCase>(
+      () => _i1038.LoginUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i452.LoginWithPhoneUseCase>(
+      () => _i452.LoginWithPhoneUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i1010.RegisterUseCase>(
+      () => _i1010.RegisterUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i1060.ResendPasswordResetOtpUseCase>(
+      () => _i1060.ResendPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i169.ResetPasswordUseCase>(
+      () => _i169.ResetPasswordUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i569.SendOtpUseCase>(
+      () => _i569.SendOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i1015.SendPasswordResetOtpUseCase>(
+      () => _i1015.SendPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i131.SignOutUseCase>(
+      () => _i131.SignOutUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i908.VerifyOtpUseCase>(
+      () => _i908.VerifyOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i566.VerifyPasswordResetOtpUseCase>(
+      () => _i566.VerifyPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i8.VerifySignInOtpUseCase>(
+      () => _i8.VerifySignInOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i1012.OnboardingCubit>(
+      () => _i1012.OnboardingCubit(
+        gh<_i180.SetOnboardingFinishedUseCase>(),
+        gh<_i21.GetOnboardingFinishedUseCase>(),
       ),
+    );
+    gh.factory<_i1063.OffersRepo>(
+      () => _i159.OffersRepoImpl(gh<_i584.OffersRemoteDataSource>()),
+    );
+    gh.factory<_i238.UpdateUserImageUseCase>(
+      () => _i238.UpdateUserImageUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i136.UpdateUserLocationUseCase>(
+      () => _i136.UpdateUserLocationUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i274.UpdateUserUseCase>(
+      () => _i274.UpdateUserUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i637.VerifyUpdatePhoneOtpUseCase>(
+      () => _i637.VerifyUpdatePhoneOtpUseCase(gh<_i877.AuthRepo>()),
+    );
+    gh.factory<_i343.AuthCubit>(
+      () => _i343.AuthCubit(
+        loginWithPhoneUseCase: gh<_i452.LoginWithPhoneUseCase>(),
+        sendOtpUseCase: gh<_i569.SendOtpUseCase>(),
+        verifyOtpUseCase: gh<_i908.VerifyOtpUseCase>(),
+        verifySignInOtpUseCase: gh<_i8.VerifySignInOtpUseCase>(),
+        signOutUseCase: gh<_i131.SignOutUseCase>(),
+        updateUserUseCase: gh<_i274.UpdateUserUseCase>(),
+        registerUseCase: gh<_i1010.RegisterUseCase>(),
+        loginUseCase: gh<_i1038.LoginUseCase>(),
+        sendPasswordResetOtpUseCase: gh<_i1015.SendPasswordResetOtpUseCase>(),
+        verifyPasswordResetOtpUseCase:
+            gh<_i566.VerifyPasswordResetOtpUseCase>(),
+        resendPasswordResetOtpUseCase:
+            gh<_i1060.ResendPasswordResetOtpUseCase>(),
+        resetPasswordUseCase: gh<_i169.ResetPasswordUseCase>(),
+        deleteAccountUseCase: gh<_i353.DeleteAccountUseCase>(),
+        updateUserImageUseCase: gh<_i238.UpdateUserImageUseCase>(),
+        updateUserLocationUseCase: gh<_i136.UpdateUserLocationUseCase>(),
+        verifyUpdatePhoneOtpUseCase: gh<_i637.VerifyUpdatePhoneOtpUseCase>(),
+      ),
+    );
+    gh.factory<_i887.GetPlansUseCase>(
+      () => _i887.GetPlansUseCase(gh<_i90.PlansRepo>()),
+    );
+    gh.factory<_i308.FavoriteRepo>(
+      () => _i487.FavoriteRepoImpl(gh<_i749.FavoriteRemoteDataSource>()),
+    );
+    gh.lazySingleton<_i1044.ChatRepo>(
+      () => _i415.ChatRepoImpl(gh<_i773.ChatRemoteDataSource>()),
+    );
+    gh.factory<_i880.GetVerificationStatusUseCase>(
+      () => _i880.GetVerificationStatusUseCase(gh<_i115.VerificationRepo>()),
+    );
+    gh.factory<_i719.PickVerificationImageUseCase>(
+      () => _i719.PickVerificationImageUseCase(gh<_i115.VerificationRepo>()),
+    );
+    gh.factory<_i89.SubmitVerificationUseCase>(
+      () => _i89.SubmitVerificationUseCase(gh<_i115.VerificationRepo>()),
     );
     gh.lazySingleton<_i28.ReviewsRepo>(
       () => _i914.ReviewsRepoImpl(
         remoteDataSource: gh<_i293.ReviewsRemoteDataSource>(),
       ),
     );
-    gh.factory<_i926.GetProviderDataUseCase>(
-      () => _i926.GetProviderDataUseCase(gh<_i1063.OffersRepo>()),
-    );
-    gh.factory<_i707.GetProviderServicesUseCase>(
-      () => _i707.GetProviderServicesUseCase(gh<_i1063.OffersRepo>()),
-    );
-    gh.factory<_i572.GetAllBoostPackageViewModel>(
-      () => _i572.GetAllBoostPackageViewModel(
-        gh<_i804.GetBoostPackagesUseCase>(),
+    gh.factory<_i472.AppSessionCubit>(
+      () => _i472.AppSessionCubit(
+        gh<_i332.SessionLocalDataSource>(),
+        gh<_i931.CheckUserStateUsecase>(),
       ),
     );
-    gh.factory<_i176.PlansCubit>(
-      () => _i176.PlansCubit(gh<_i887.GetPlansUseCase>()),
+    gh.factory<_i563.DeleteAllNotificationsUseCase>(
+      () => _i563.DeleteAllNotificationsUseCase(gh<_i948.NotificationsRepo>()),
     );
-    gh.lazySingleton<_i1044.ChatRepo>(
-      () => _i415.ChatRepoImpl(gh<_i773.ChatRemoteDataSource>()),
+    gh.factory<_i938.DeleteNotificationUseCase>(
+      () => _i938.DeleteNotificationUseCase(gh<_i948.NotificationsRepo>()),
     );
-    gh.factory<_i996.AddStoryUseCase>(
-      () => _i996.AddStoryUseCase(gh<_i65.StoriesRepo>()),
+    gh.factory<_i323.ListenNotificationsUseCase>(
+      () => _i323.ListenNotificationsUseCase(gh<_i948.NotificationsRepo>()),
     );
-    gh.factory<_i139.DeleteStoryUseCase>(
-      () => _i139.DeleteStoryUseCase(gh<_i65.StoriesRepo>()),
+    gh.factory<_i297.MarkAllNotificationsAsReadUseCase>(
+      () => _i297.MarkAllNotificationsAsReadUseCase(
+        gh<_i948.NotificationsRepo>(),
+      ),
     );
-    gh.factory<_i690.GetStoriesUseCase>(
-      () => _i690.GetStoriesUseCase(gh<_i65.StoriesRepo>()),
+    gh.factory<_i24.MarkNotificationAsReadUseCase>(
+      () => _i24.MarkNotificationAsReadUseCase(gh<_i948.NotificationsRepo>()),
     );
-    gh.factory<_i162.HasViewedStoryUseCase>(
-      () => _i162.HasViewedStoryUseCase(gh<_i65.StoriesRepo>()),
-    );
-    gh.factory<_i500.IncrementStoryViewUseCase>(
-      () => _i500.IncrementStoryViewUseCase(gh<_i65.StoriesRepo>()),
-    );
-    gh.factory<_i693.UploadStoryImageUseCase>(
-      () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
-    );
-    gh.factory<_i905.ProviderCubit>(
-      () => _i905.ProviderCubit(
-        gh<_i707.GetProviderServicesUseCase>(),
-        gh<_i926.GetProviderDataUseCase>(),
+    gh.factory<_i986.NotificationsCubit>(
+      () => _i986.NotificationsCubit(
+        gh<_i323.ListenNotificationsUseCase>(),
+        gh<_i24.MarkNotificationAsReadUseCase>(),
+        gh<_i297.MarkAllNotificationsAsReadUseCase>(),
+        gh<_i938.DeleteNotificationUseCase>(),
+        gh<_i563.DeleteAllNotificationsUseCase>(),
       ),
     );
     gh.factory<_i2.AddServiceUseCase>(
@@ -541,125 +613,40 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i624.WatchBoostOfferStatusUseCase>(
       () => _i624.WatchBoostOfferStatusUseCase(gh<_i1063.OffersRepo>()),
     );
-    gh.factory<_i672.OfferDetailsCubit>(
-      () => _i672.OfferDetailsCubit(gh<_i281.GetOfferDetailsUseCase>()),
-    );
-    gh.factory<_i1069.AddReviewUseCase>(
-      () => _i1069.AddReviewUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.factory<_i35.CreateReviewNotificationUseCase>(
-      () => _i35.CreateReviewNotificationUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.factory<_i817.DeleteReviewUseCase>(
-      () => _i817.DeleteReviewUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.factory<_i414.GetReviewsUseCase>(
-      () => _i414.GetReviewsUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.factory<_i1020.GetUserReviewUseCase>(
-      () => _i1020.GetUserReviewUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.factory<_i322.UpdateReviewUseCase>(
-      () => _i322.UpdateReviewUseCase(gh<_i28.ReviewsRepo>()),
-    );
-    gh.lazySingleton<_i948.NotificationsRepo>(
-      () =>
-          _i70.NotificationsRepoImpl(gh<_i362.NotificationsRemoteDataSource>()),
-    );
-    gh.factory<_i387.StoriesCubit>(
-      () => _i387.StoriesCubit(
-        gh<_i690.GetStoriesUseCase>(),
-        gh<_i996.AddStoryUseCase>(),
-        gh<_i139.DeleteStoryUseCase>(),
-        gh<_i500.IncrementStoryViewUseCase>(),
-        gh<_i162.HasViewedStoryUseCase>(),
-        gh<_i693.UploadStoryImageUseCase>(),
+    gh.factory<_i412.OffersCubit>(
+      () => _i412.OffersCubit(
+        gh<_i165.GetOffersUseCase>(),
+        gh<_i492.GetNearbyOffersUseCase>(),
+        gh<_i706.GetRecommendedOffersUseCase>(),
+        gh<_i920.GetSimilarOffersUseCase>(),
+        gh<_i362.ToggleFollowUseCase>(),
+        gh<_i83.GetFollowingUsersUseCase>(),
+        gh<_i156.GetFollowingOffersUseCase>(),
+        gh<_i472.AppSessionCubit>(),
+        gh<_i611.GetMyServicesUseCase>(),
+        gh<_i655.GetFollowingUsersDataUseCase>(),
       ),
     );
-    gh.factory<_i308.AddServiceCubit>(
-      () => _i308.AddServiceCubit(
-        gh<_i2.AddServiceUseCase>(),
-        gh<_i499.UploadOfferImagesUseCase>(),
-      ),
+    gh.factory<_i996.AddStoryUseCase>(
+      () => _i996.AddStoryUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i308.FavoriteRepo>(
-      () => _i487.FavoriteRepoImpl(gh<_i749.FavoriteRemoteDataSource>()),
+    gh.factory<_i139.DeleteStoryUseCase>(
+      () => _i139.DeleteStoryUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i877.AuthRepo>(
-      () => _i152.AuthRepoImpl(gh<_i25.AuthRemoteDataSource>()),
+    gh.factory<_i690.GetStoriesUseCase>(
+      () => _i690.GetStoriesUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i229.ReviewsCubit>(
-      () => _i229.ReviewsCubit(
-        gh<_i414.GetReviewsUseCase>(),
-        gh<_i1069.AddReviewUseCase>(),
-        gh<_i817.DeleteReviewUseCase>(),
-        gh<_i1020.GetUserReviewUseCase>(),
-        gh<_i322.UpdateReviewUseCase>(),
-        gh<_i35.CreateReviewNotificationUseCase>(),
-      ),
+    gh.factory<_i162.HasViewedStoryUseCase>(
+      () => _i162.HasViewedStoryUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i383.BoostOfferCubit>(
-      () => _i383.BoostOfferCubit(gh<_i624.WatchBoostOfferStatusUseCase>()),
+    gh.factory<_i500.IncrementStoryViewUseCase>(
+      () => _i500.IncrementStoryViewUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i931.CheckUserStateUsecase>(
-      () => _i931.CheckUserStateUsecase(gh<_i877.AuthRepo>()),
+    gh.factory<_i693.UploadStoryImageUseCase>(
+      () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i353.DeleteAccountUseCase>(
-      () => _i353.DeleteAccountUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i1038.LoginUseCase>(
-      () => _i1038.LoginUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i452.LoginWithPhoneUseCase>(
-      () => _i452.LoginWithPhoneUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i1010.RegisterUseCase>(
-      () => _i1010.RegisterUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i1060.ResendPasswordResetOtpUseCase>(
-      () => _i1060.ResendPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i169.ResetPasswordUseCase>(
-      () => _i169.ResetPasswordUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i569.SendOtpUseCase>(
-      () => _i569.SendOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i1015.SendPasswordResetOtpUseCase>(
-      () => _i1015.SendPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i131.SignOutUseCase>(
-      () => _i131.SignOutUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i908.VerifyOtpUseCase>(
-      () => _i908.VerifyOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i566.VerifyPasswordResetOtpUseCase>(
-      () => _i566.VerifyPasswordResetOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i8.VerifySignInOtpUseCase>(
-      () => _i8.VerifySignInOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i472.AppSessionCubit>(
-      () => _i472.AppSessionCubit(
-        gh<_i332.SessionLocalDataSource>(),
-        gh<_i931.CheckUserStateUsecase>(),
-      ),
-    );
-    gh.factory<_i238.UpdateUserImageUseCase>(
-      () => _i238.UpdateUserImageUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i136.UpdateUserLocationUseCase>(
-      () => _i136.UpdateUserLocationUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i274.UpdateUserUseCase>(
-      () => _i274.UpdateUserUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i637.VerifyUpdatePhoneOtpUseCase>(
-      () => _i637.VerifyUpdatePhoneOtpUseCase(gh<_i877.AuthRepo>()),
-    );
-    gh.factory<_i716.DeleteChatUseCase>(
-      () => _i716.DeleteChatUseCase(gh<_i1044.ChatRepo>()),
+    gh.factory<_i176.PlansCubit>(
+      () => _i176.PlansCubit(gh<_i887.GetPlansUseCase>()),
     );
     gh.factory<_i421.GetFavoriteOffersUseCase>(
       () => _i421.GetFavoriteOffersUseCase(gh<_i308.FavoriteRepo>()),
@@ -670,27 +657,34 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i528.ToggleFavoriteUseCase>(
       () => _i528.ToggleFavoriteUseCase(gh<_i308.FavoriteRepo>()),
     );
-    gh.factory<_i563.DeleteAllNotificationsUseCase>(
-      () => _i563.DeleteAllNotificationsUseCase(gh<_i948.NotificationsRepo>()),
+    gh.factory<_i926.GetProviderDataUseCase>(
+      () => _i926.GetProviderDataUseCase(gh<_i1063.OffersRepo>()),
     );
-    gh.factory<_i938.DeleteNotificationUseCase>(
-      () => _i938.DeleteNotificationUseCase(gh<_i948.NotificationsRepo>()),
+    gh.factory<_i707.GetProviderServicesUseCase>(
+      () => _i707.GetProviderServicesUseCase(gh<_i1063.OffersRepo>()),
     );
-    gh.factory<_i323.ListenNotificationsUseCase>(
-      () => _i323.ListenNotificationsUseCase(gh<_i948.NotificationsRepo>()),
+    gh.factory<_i672.OfferDetailsCubit>(
+      () => _i672.OfferDetailsCubit(gh<_i281.GetOfferDetailsUseCase>()),
     );
-    gh.factory<_i297.MarkAllNotificationsAsReadUseCase>(
-      () => _i297.MarkAllNotificationsAsReadUseCase(
-        gh<_i948.NotificationsRepo>(),
+    gh.factory<_i383.BoostOfferCubit>(
+      () => _i383.BoostOfferCubit(gh<_i624.WatchBoostOfferStatusUseCase>()),
+    );
+    gh.factory<_i572.GetAllBoostPackageViewModel>(
+      () => _i572.GetAllBoostPackageViewModel(
+        gh<_i804.GetBoostPackagesUseCase>(),
       ),
     );
-    gh.factory<_i24.MarkNotificationAsReadUseCase>(
-      () => _i24.MarkNotificationAsReadUseCase(gh<_i948.NotificationsRepo>()),
+    gh.factory<_i327.SearchCubit>(
+      () => _i327.SearchCubit(
+        gh<_i606.SearchOffersUseCase>(),
+        gh<_i423.CountOfferViewUseCase>(),
+        gh<_i472.AppSessionCubit>(),
+      ),
     );
-    gh.factory<_i54.UpdateOfferCubit>(
-      () => _i54.UpdateOfferCubit(
-        gh<_i387.UpdateOfferUseCase>(),
-        gh<_i160.UploadOfferImageUseCase>(),
+    gh.factory<_i905.ProviderCubit>(
+      () => _i905.ProviderCubit(
+        gh<_i707.GetProviderServicesUseCase>(),
+        gh<_i926.GetProviderDataUseCase>(),
       ),
     );
     gh.factory<_i62.GetChatsUseCase>(
@@ -711,20 +705,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i460.SendMessageUseCase>(
       () => _i460.SendMessageUseCase(gh<_i1044.ChatRepo>()),
     );
-    gh.factory<_i412.OffersCubit>(
-      () => _i412.OffersCubit(
-        gh<_i165.GetOffersUseCase>(),
-        gh<_i492.GetNearbyOffersUseCase>(),
-        gh<_i706.GetRecommendedOffersUseCase>(),
-        gh<_i920.GetSimilarOffersUseCase>(),
-        gh<_i362.ToggleFollowUseCase>(),
-        gh<_i83.GetFollowingUsersUseCase>(),
-        gh<_i156.GetFollowingOffersUseCase>(),
-        gh<_i472.AppSessionCubit>(),
-        gh<_i611.GetMyServicesUseCase>(),
-        gh<_i655.GetFollowingUsersDataUseCase>(),
-      ),
-    );
     gh.factory<_i906.FavoriteCubit>(
       () => _i906.FavoriteCubit(
         gh<_i421.GetFavoriteOffersUseCase>(),
@@ -732,37 +712,52 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i614.GetUserFavoritesUseCase>(),
       ),
     );
+    gh.factory<_i1069.AddReviewUseCase>(
+      () => _i1069.AddReviewUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i35.CreateReviewNotificationUseCase>(
+      () => _i35.CreateReviewNotificationUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i817.DeleteReviewUseCase>(
+      () => _i817.DeleteReviewUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i414.GetReviewsUseCase>(
+      () => _i414.GetReviewsUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i1020.GetUserReviewUseCase>(
+      () => _i1020.GetUserReviewUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i322.UpdateReviewUseCase>(
+      () => _i322.UpdateReviewUseCase(gh<_i28.ReviewsRepo>()),
+    );
+    gh.factory<_i388.VerificationCubit>(
+      () => _i388.VerificationCubit(
+        gh<_i880.GetVerificationStatusUseCase>(),
+        gh<_i89.SubmitVerificationUseCase>(),
+        gh<_i719.PickVerificationImageUseCase>(),
+      ),
+    );
+    gh.factory<_i716.DeleteChatUseCase>(
+      () => _i716.DeleteChatUseCase(gh<_i1044.ChatRepo>()),
+    );
+    gh.factory<_i54.UpdateOfferCubit>(
+      () => _i54.UpdateOfferCubit(
+        gh<_i387.UpdateOfferUseCase>(),
+        gh<_i160.UploadOfferImageUseCase>(),
+      ),
+    );
+    gh.factory<_i387.StoriesCubit>(
+      () => _i387.StoriesCubit(
+        gh<_i690.GetStoriesUseCase>(),
+        gh<_i996.AddStoryUseCase>(),
+        gh<_i139.DeleteStoryUseCase>(),
+        gh<_i500.IncrementStoryViewUseCase>(),
+        gh<_i162.HasViewedStoryUseCase>(),
+        gh<_i693.UploadStoryImageUseCase>(),
+      ),
+    );
     gh.factory<_i368.ServiceCategoryCubit>(
       () => _i368.ServiceCategoryCubit(gh<_i981.GetOffersByCategoryUseCase>()),
-    );
-    gh.factory<_i343.AuthCubit>(
-      () => _i343.AuthCubit(
-        loginWithPhoneUseCase: gh<_i452.LoginWithPhoneUseCase>(),
-        sendOtpUseCase: gh<_i569.SendOtpUseCase>(),
-        verifyOtpUseCase: gh<_i908.VerifyOtpUseCase>(),
-        verifySignInOtpUseCase: gh<_i8.VerifySignInOtpUseCase>(),
-        signOutUseCase: gh<_i131.SignOutUseCase>(),
-        updateUserUseCase: gh<_i274.UpdateUserUseCase>(),
-        registerUseCase: gh<_i1010.RegisterUseCase>(),
-        loginUseCase: gh<_i1038.LoginUseCase>(),
-        sendPasswordResetOtpUseCase: gh<_i1015.SendPasswordResetOtpUseCase>(),
-        verifyPasswordResetOtpUseCase:
-            gh<_i566.VerifyPasswordResetOtpUseCase>(),
-        resendPasswordResetOtpUseCase:
-            gh<_i1060.ResendPasswordResetOtpUseCase>(),
-        resetPasswordUseCase: gh<_i169.ResetPasswordUseCase>(),
-        deleteAccountUseCase: gh<_i353.DeleteAccountUseCase>(),
-        updateUserImageUseCase: gh<_i238.UpdateUserImageUseCase>(),
-        updateUserLocationUseCase: gh<_i136.UpdateUserLocationUseCase>(),
-        verifyUpdatePhoneOtpUseCase: gh<_i637.VerifyUpdatePhoneOtpUseCase>(),
-      ),
-    );
-    gh.factory<_i327.SearchCubit>(
-      () => _i327.SearchCubit(
-        gh<_i606.SearchOffersUseCase>(),
-        gh<_i423.CountOfferViewUseCase>(),
-        gh<_i472.AppSessionCubit>(),
-      ),
     );
     gh.factory<_i538.ChatDetailsCubit>(
       () => _i538.ChatDetailsCubit(
@@ -773,19 +768,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i811.MarkAsReadUseCase>(),
       ),
     );
+    gh.factory<_i308.AddServiceCubit>(
+      () => _i308.AddServiceCubit(
+        gh<_i2.AddServiceUseCase>(),
+        gh<_i499.UploadOfferImagesUseCase>(),
+      ),
+    );
     gh.factory<_i209.ChatsCubit>(
       () => _i209.ChatsCubit(
         gh<_i62.GetChatsUseCase>(),
         gh<_i716.DeleteChatUseCase>(),
       ),
     );
-    gh.factory<_i986.NotificationsCubit>(
-      () => _i986.NotificationsCubit(
-        gh<_i323.ListenNotificationsUseCase>(),
-        gh<_i24.MarkNotificationAsReadUseCase>(),
-        gh<_i297.MarkAllNotificationsAsReadUseCase>(),
-        gh<_i938.DeleteNotificationUseCase>(),
-        gh<_i563.DeleteAllNotificationsUseCase>(),
+    gh.factory<_i229.ReviewsCubit>(
+      () => _i229.ReviewsCubit(
+        gh<_i414.GetReviewsUseCase>(),
+        gh<_i1069.AddReviewUseCase>(),
+        gh<_i817.DeleteReviewUseCase>(),
+        gh<_i1020.GetUserReviewUseCase>(),
+        gh<_i322.UpdateReviewUseCase>(),
+        gh<_i35.CreateReviewNotificationUseCase>(),
       ),
     );
     return this;

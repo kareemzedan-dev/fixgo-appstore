@@ -1,6 +1,7 @@
 /// presentation/manager/auth_cubit/auth_cubit.dart
 library;
 
+import 'package:fixgo/core/di/di.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -12,6 +13,7 @@ import 'package:fixgo/features/auth/domain/use_cases/resend_password_reset_otp_u
 import 'package:fixgo/features/auth/domain/use_cases/reset_password_use_case.dart';
 import 'package:fixgo/features/auth/domain/use_cases/send_password_reset_otp_use_case.dart';
 import 'package:fixgo/features/auth/domain/use_cases/verify_password_reset_otp_use_case.dart';
+import 'package:twilio_flutter/twilio_flutter.dart';
 
 import '../../../domain/use_cases/login_with_phone_use_case.dart';
 import '../../../domain/use_cases/send_otp_use_case.dart';
@@ -42,7 +44,7 @@ class AuthCubit extends Cubit<AuthState> {
   final UpdateUserImageUseCase updateUserImageUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
   final VerifyUpdatePhoneOtpUseCase verifyUpdatePhoneOtpUseCase;
-
+  final twilioFlutter = getIt<TwilioFlutter>();
   AuthCubit({
     required this.loginWithPhoneUseCase,
     required this.sendOtpUseCase,
@@ -212,12 +214,49 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> sendOtp(String phoneNumber) async {
+  Future<void> sendOtp(String phoneNumber, int otp) async {
     emit(AuthLoading());
 
     try {
-      final verificationId = await sendOtpUseCase.call(phoneNumber);
-      emit(OtpSent(verificationId));
+      await twilioFlutter.sendSMS(
+        toNumber: phoneNumber,
+        messageBody: otp.toString(),
+      );
+      emit(OtpSent(otp.toString()));
+    } catch (e) {
+      emit(AuthFailure(_failureMessage(e)));
+    }
+  }
+
+  Future<void> verifyRegistrationOtp({
+    required String expectedOtp,
+    required String phone,
+    required String otp,
+    required String name,
+    required String password,
+    required String type,
+    String? profession,
+    String? serviceCategory,
+    int? yearsOfExperience,
+  }) async {
+    emit(AuthLoading());
+
+    try {
+      if (otp != expectedOtp) {
+        throw Exception('Invalid verification code');
+      }
+
+      await registerUseCase.call(
+        name: name,
+        phone: phone,
+        password: password,
+        type: type,
+        profession: profession,
+        serviceCategory: serviceCategory,
+        yearsOfExperience: yearsOfExperience,
+      );
+
+      emit(AuthSuccess('account_created'));
     } catch (e) {
       emit(AuthFailure(_failureMessage(e)));
     }

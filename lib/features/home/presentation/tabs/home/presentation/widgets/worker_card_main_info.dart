@@ -1,3 +1,4 @@
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
@@ -52,15 +53,19 @@ class WorkerCardMainInfo extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      job,
-                      maxLines: 1,
+                      ServiceCategories.labelFor(
+                        job,
+                        arabic: AppLocalizations.of(context).localeName == 'ar',
+                      ),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: ColorsManager.secondaryColor,
-                        fontSize: AppSizes.sp(12) - AppSizes.sp(1),
+                        fontSize: AppSizes.sp(16) - AppSizes.sp(1),
                       ),
                     ),
+                    SizedBox(height: 6),
                     Row(
                       children: [
                         Icon(

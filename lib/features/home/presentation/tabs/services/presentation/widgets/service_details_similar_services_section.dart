@@ -7,7 +7,6 @@ import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_cubit.dart';
 import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_state.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/worker_card.dart';
-import 'package:fixgo/core/utils/app_sizes.dart';
 
 class ServiceDetailsSimilarServicesSection extends StatefulWidget {
   final dynamic offer;
@@ -134,7 +133,7 @@ class _ServiceDetailsSimilarServicesSectionState
                     width: AppSizes.w(320),
                     child: WorkerCard(
                       userId: item.userId,
-                      name: item.title ?? "",
+                      name: item.title,
                       job: item.profession ?? "",
                       description: item.title,
                       image: item.imageUrl,

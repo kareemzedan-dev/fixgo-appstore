@@ -76,12 +76,12 @@ class _ServiceDetailsViewBodyState extends State<ServiceDetailsViewBody> {
 
                       return WorkerCard(
                         userId: offer.userId,
-                        name: offer.title ?? "",
+                        name: offer.title,
                         job: offer.profession ?? "",
                         rating: offer.averageRating,
                         experience: offer.yearsOfExperience.toString(),
                         distance: offer.neighborhood,
-                        description: "",
+                        description: offer.description,
                         image: offer.imageUrl,
                         offerId: offer.id,
                       );

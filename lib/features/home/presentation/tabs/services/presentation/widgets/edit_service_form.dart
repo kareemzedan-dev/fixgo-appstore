@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fixgo/core/components/custom_button.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 
 class EditServiceForm extends StatelessWidget {
   final String selectedCategory;
@@ -54,6 +55,11 @@ class EditServiceForm extends StatelessWidget {
                   title: AppLocalizations.of(context).serviceCategory,
                   value: selectedCategory,
                   items: categories,
+                  itemLabelBuilder: (value) => ServiceCategories.labelFor(
+                    value,
+                    arabic:
+                        Localizations.localeOf(context).languageCode == 'ar',
+                  ),
                   onChanged: onCategoryChanged,
                 ),
               ),
@@ -63,6 +69,11 @@ class EditServiceForm extends StatelessWidget {
                   title: AppLocalizations.of(context).service,
                   value: selectedService,
                   items: services,
+                  itemLabelBuilder: (value) => ServiceCategories.labelFor(
+                    value,
+                    arabic:
+                        Localizations.localeOf(context).languageCode == 'ar',
+                  ),
                   onChanged: onServiceChanged,
                 ),
               ),
@@ -163,12 +174,14 @@ class _ServiceDropdown extends StatelessWidget {
   final String value;
   final List<String> items;
   final ValueChanged<String?> onChanged;
+  final String Function(String)? itemLabelBuilder;
 
   const _ServiceDropdown({
     required this.title,
     required this.value,
     required this.items,
     required this.onChanged,
+    this.itemLabelBuilder,
   });
 
   @override
@@ -204,7 +217,7 @@ class _ServiceDropdown extends StatelessWidget {
                 (item) => DropdownMenuItem(
                   value: item,
                   child: Text(
-                    item,
+                    itemLabelBuilder?.call(item) ?? item,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: TextStyle(fontSize: AppSizes.sp(13)),

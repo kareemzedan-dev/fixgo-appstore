@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
+import 'package:fixgo/core/helper/search_helper.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_following_users_data_use_case.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_my_services_use_case.dart';
@@ -360,12 +362,15 @@ class OffersCubit extends Cubit<OffersState> {
 
     final filtered = originalOffers.where((offer) {
       final matchesCategory =
-          category == null || category.isEmpty || offer.category == category;
+          category == null ||
+          category.isEmpty ||
+          ServiceCategories.matchesCategory(category, offer.category);
 
       final matchesService =
           service == null ||
           service.isEmpty ||
-          offer.serviceCategory == service;
+          ServiceCategories.matchesService(service, offer.serviceCategory) ||
+          SearchHelper.matchesProfession(service, offer.serviceCategory);
 
       final matchesRating =
           (minRating == null || offer.averageRating >= minRating) &&
@@ -424,15 +429,16 @@ class OffersCubit extends Cubit<OffersState> {
     }
 
     final filtered = source.where((offer) {
-      final name = (offer.userName ?? "").toLowerCase();
+      final text = [
+        offer.userName,
+        offer.profession,
+        offer.title,
+        offer.serviceCategory,
+        offer.description,
+        offer.location,
+      ].whereType<String>().join(' ');
 
-      final job = (offer.profession ?? "").toLowerCase();
-
-      final title = offer.title.toLowerCase();
-
-      return name.contains(cleanedQuery) ||
-          job.contains(cleanedQuery) ||
-          title.contains(cleanedQuery);
+      return SearchHelper.smartSearch(cleanedQuery, text);
     }).toList();
 
     if (isNear) {

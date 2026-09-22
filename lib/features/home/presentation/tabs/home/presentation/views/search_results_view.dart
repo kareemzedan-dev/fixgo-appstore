@@ -179,7 +179,7 @@ class _SearchResultsViewState extends State<SearchResultsView> {
                                 child: WorkerCard(
                                   userId: offer.userId,
                                   offerId: offer.id,
-                                  name: offer.title ?? "",
+                                  name: offer.title,
                                   job: offer.profession ?? "",
                                   rating: offer.averageRating,
                                   experience: offer.yearsOfExperience

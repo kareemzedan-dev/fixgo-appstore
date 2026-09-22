@@ -17,7 +17,7 @@ class OfferEntity {
 
   /// الأفضل الحقيقي
   final int yearsOfExperience;
-final bool isVerified;
+  final bool isVerified;
   final String imageUrl;
   final List<String> images;
 

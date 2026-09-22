@@ -1,3 +1,4 @@
+import 'package:fixgo/features/auth/presentation/widgets/otp_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import 'package:fixgo/features/auth/presentation/views/location_permission_view.
 import 'package:fixgo/features/auth/presentation/views/login_view.dart';
 import 'package:fixgo/features/auth/presentation/views/otp_view.dart';
 import 'package:fixgo/features/auth/presentation/views/register_view.dart';
+import 'package:fixgo/features/auth/presentation/views/register_otp_view.dart';
 import 'package:fixgo/features/chat/presentation/views/chat_details_view.dart';
 import 'package:fixgo/features/chat/presentation/widgets/following_users_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/account_benefits_view.dart';
@@ -81,17 +83,21 @@ class AppRouter {
           return RegisterView(isWorker: data?["isWorker"] ?? false);
         },
       ),
+      GoRoute(
+        path: "/register_otp",
+        builder: (context, state) {
+          return RegisterOtpView(data: state.extra as Map<String, dynamic>);
+        },
+      ),
 
-      // GoRoute(
-      //   path: "/otp",
-      //   builder: (context, state) {
-      //     final data = state.extra as Map<String, dynamic>;
+      GoRoute(
+        path: "/otp",
+        builder: (context, state) {
+          // final data = state.extra as Map<String, dynamic>;
 
-      //     return OtpView(
-
-      //     );
-      //   },
-      // ),
+          return ForgotPasswordOtpView(phone: "+20 1200745355");
+        },
+      ),
       GoRoute(
         path: "/role_selection",
         builder: (_, __) => const ChooseRoleView(),

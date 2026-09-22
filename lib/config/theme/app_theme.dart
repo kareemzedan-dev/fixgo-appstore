@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/core/utils/app_sizes.dart';
 import '../../core/utils/colors_manager.dart';
 
 class AppTheme {
@@ -42,6 +41,14 @@ class AppTheme {
       type: BottomNavigationBarType.fixed,
       elevation: 8,
       showUnselectedLabels: true,
+    ),
+
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      insetPadding: EdgeInsets.all(AppSizes.w(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.r(12)),
+      ),
     ),
 
     /// Card
@@ -207,6 +214,14 @@ class AppTheme {
       unselectedItemColor: Colors.grey,
       type: BottomNavigationBarType.fixed,
       elevation: 8,
+    ),
+
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      insetPadding: EdgeInsets.all(AppSizes.w(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.r(12)),
+      ),
     ),
 
     /// Card

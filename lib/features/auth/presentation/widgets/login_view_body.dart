@@ -2,9 +2,7 @@
 /// تم استخدام CustomTopMessage بدل SnackBar بالكامل
 library;
 
-import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -165,28 +163,40 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     onForgotPassword: () => context.push("/forgot_password"),
                     onLogin: () => _login(context),
                   ),
-                  SizedBox(height: 12),
-                  TextButton(
-                    child: Text(l10n.createAccount),
-                    onPressed: () {
-                      if (kIsWeb) {
-                        context.push("/role_selection");
-                      } else {
-                        context.push("/role_selection");
-                      }
-                    },
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStatePropertyAll(
-                        ColorsManager.secondaryColor.withValues(alpha: 0.8),
-                      ),
-                      foregroundColor: WidgetStatePropertyAll(
-                        ColorsManager.white,
-                      ),
-                      textStyle: WidgetStatePropertyAll(
-                        TextStyle(
-                          fontFamily: "Alyamama",
-                          fontSize: 16,
-                          color: ColorsManager.white,
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    height: 45,
+                    child: InkWell(
+                      onTap: () => context.push("/role_selection"),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Ink(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: ColorsManager.secondaryColor,
+                            width: 1.2,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              l10n.createAccount,
+                              style: TextStyle(
+                                color: ColorsManager.secondaryColor,
+                                fontFamily: 'Alyamama',
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              color: ColorsManager.secondaryColor,
+                              size: 18,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -200,3 +210,36 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     );
   }
 }
+
+
+// TwilioFlutter twilioFlutter = TwilioFlutter(
+//                           accountSid:
+//                               '***REMOVED***', // replace with Account SID
+//                           authToken:
+//                               '***REMOVED***', // replace with Auth Token
+//                           twilioNumber:
+//                               '***REMOVED***', // replace with Twilio Number(With country code)
+//                         );
+//                         // // TwilioResponse response = await twilioFlutter.sendSMS(
+//                         // //   toNumber: '+20 1200745355',
+//                         // //   messageBody: 'hello world',
+//                         // // );
+//                         // TwilioResponse response = await twilioFlutter
+//                         //     .createVerificationService(serviceName: 'OTP');
+//                         // print(response.metadata?['sid']);
+//                         // TwilioResponse response2 = await twilioFlutter
+//                         //     .sendVerificationCode(
+//                         //       verificationServiceId: response.metadata?['sid'],
+//                         //       recipient: '+20 1200745355',
+//                         //       verificationChannel: VerificationChannel.SMS,
+//                         //     );
+//                         // // print(response.toString());
+//                         // print(response2.toString());
+//                         TwilioResponse response = await twilioFlutter
+//                             .verifyCode(
+//                               verificationServiceId:
+//                                   '***REMOVED***',
+//                               recipient: '+20 1200745355',
+//                               code: '100574',
+//                             );
+//                         print(response.metadata);

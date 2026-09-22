@@ -44,7 +44,16 @@ class ServiceDetailsProviderCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(radius: AppSizes.r(40)),
+            ClipOval(
+              child: Image.network(
+                offer.imageUrl,
+                fit: BoxFit.cover,
+                height: AppSizes.r(80),
+                width: AppSizes.r(80),
+                errorBuilder: (context, error, stackTrace) =>
+                    CircleAvatar(radius: AppSizes.r(40)),
+              ),
+            ),
             SizedBox(width: AppSizes.w(12)),
             Expanded(
               child: ProviderCardDetails(

@@ -2,7 +2,7 @@
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:fixgo/core/constants/profession_keywords.dart';
+import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/features/offers/domain/use_cases/count_offer_view_use_case.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,7 +67,7 @@ class SearchCubit extends Cubit<SearchState> {
   }
 
   Future<void> search(String query) async {
-    final cleanedQuery = normalizeArabic(query.toLowerCase());
+    final cleanedQuery = SearchHelper.normalizeArabic(query);
 
     if (cleanedQuery.isEmpty) {
       return;
@@ -81,67 +81,21 @@ class SearchCubit extends Cubit<SearchState> {
       final result = await searchOffersUseCase(cleanedQuery);
 
       /// =========================
-      /// DEBUG
-      /// =========================
-
-      for (final offer in result) {
-        final text = normalizeArabic(
-          "${offer.title} "
-                  "${offer.profession} "
-                  "${offer.description} "
-                  "${offer.location}"
-              .toLowerCase(),
-        );
-
-        print("==================================");
-
-        print("🔍 Searching for: $cleanedQuery");
-
-        print("📌 Offer: ${offer.title}");
-
-        print("📝 Full Text: $text");
-      }
-
-      /// =========================
       /// FILTER
       /// =========================
 
       final filtered = result.where((offer) {
-        final text = normalizeArabic(
+        final text = SearchHelper.normalizeArabic(
           "${offer.title} "
                   "${offer.profession} "
+              "${offer.serviceCategory} "
+              "${offer.category} "
                   "${offer.description} "
                   "${offer.location}"
               .toLowerCase(),
         );
 
-        final queryWords = normalizeArabic(
-          cleanedQuery.toLowerCase(),
-        ).split(" ").where((e) => e.trim().isNotEmpty).toList();
-
-        /// الكلمات اللي ملهاش قيمة
-        const ignoredWords = ["في", "ب", "من", "الى", "على", "عن", "مع"];
-
-        final importantWords = queryWords
-            .where((word) => !ignoredWords.contains(word))
-            .toList();
-
-        int score = 0;
-
-        final normalizedText = text.replaceAll("ة", "ه").replaceAll("ى", "ي");
-
-        for (final word in importantWords) {
-          final normalizedWord = normalizeArabic(
-            word,
-          ).replaceAll("ة", "ه").replaceAll("ى", "ي");
-
-          if (normalizedText.contains(normalizedWord)) {
-            score++;
-          }
-        }
-
-        /// لازم يطابق كلمة واحدة على الأقل
-        return score > 0;
+        return SearchHelper.smartSearch(cleanedQuery, text);
       }).toList();
 
       /// =========================

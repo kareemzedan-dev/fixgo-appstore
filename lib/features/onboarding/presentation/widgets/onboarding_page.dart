@@ -1,10 +1,7 @@
-import 'package:fixgo/core/components/custom_button.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/features/onboarding/presentation/widgets/bottom_gradient_overlay.dart';
 import 'package:fixgo/features/onboarding/presentation/widgets/onboarding_indicator.dart';
 import 'package:fixgo/features/onboarding/presentation/widgets/onboarding_nav_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
@@ -34,118 +31,137 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final buttonText = currentIndex < 2
+        ? AppLocalizations.of(context).continueLabel
+        : AppLocalizations.of(context).startNow;
 
-    return Stack(
-      children: [
-        Positioned.fill(child: BottomGradientOverlay()),
-        Positioned(
-          top: 50,
-          child: TextButton(
-            onPressed: onSkip,
-            child: Text(
-              AppLocalizations.of(context).skip,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 28),
+        child: Column(
+          children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: TextButton(
+                onPressed: onSkip,
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorsManager.primaryColor,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                ),
+                child: Text(
+                  AppLocalizations.of(context).skip,
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: ColorsManager.primaryColor,
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-        SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: AppSizes.w(400),
-                  height: AppSizes.h(400),
-                  child: Stack(
-                    alignment: Alignment.center,
+            Expanded(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Background Circle
-                      Container(
-                        width: AppSizes.w(300),
-                        height: AppSizes.h(300),
-                        decoration: BoxDecoration(
-                          color: Color(0xFFD3E2FF), // Your circle color
-                          shape: BoxShape.circle,
+                      SizedBox(
+                        width: double.infinity,
+                        height: AppSizes.h(360),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned(
+                              top: 22,
+                              left: 18,
+                              right: 18,
+                              bottom: 10,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      ColorsManager.primaryColor.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      ColorsManager.primaryColor.withValues(
+                                        alpha: 0.00,
+                                      ),
+                                    ],
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                  ),
+                                  borderRadius: BorderRadius.circular(40),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              child: Hero(
+                                tag: 'onboarding-image-$currentIndex',
+                                child: Image.asset(
+                                  image,
+                                  width: AppSizes.w(320),
+                                  height: AppSizes.h(340),
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-
-                      // Image from assets
-                      Image.asset(
-                        image,
-                        width: AppSizes.w(300),
-                        height: AppSizes.h(400),
-                        fit: BoxFit.contain,
+                      SizedBox(height: 18),
+                      Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontSize: 20,
+                          fontFamily: 'Alyamama',
+                          color: ColorsManager.black,
+                          fontWeight: FontWeight.w800,
+                          height: 1.3,
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          description,
+                          textAlign: TextAlign.start,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontSize: 14,
+                            fontFamily: 'Alyamama',
+                            color: ColorsManager.darkGrey,
+                            height: 1.6,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          3,
+                          (index) => OnboardingIndicator(
+                            index: index,
+                            currentIndex: currentIndex,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 28),
+                      OnboardingNavButton(
+                        text: buttonText,
+                        onTap: currentIndex < 2 ? onNext : onSkip,
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: 24),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: 24,
-                    color: ColorsManager.black,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                SizedBox(height: 12),
-
-                Text(
-                  description,
-                  textAlign: TextAlign.start,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 16,
-                    color: ColorsManager.primaryColor.withOpacity(0.85),
-                  ),
-                ),
-
-                SizedBox(height: 24),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    3,
-                    (index) => OnboardingIndicator(
-                      index: index,
-                      currentIndex: currentIndex,
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 20),
-
-                currentIndex < 2
-                    ? Padding(
-                        padding: EdgeInsets.only(bottom: AppSizes.h(60)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // const Spacer(),
-                            OnboardingNavButton(
-                              text: AppLocalizations.of(context).continueLabel,
-                              onTap: onNext,
-                            ),
-                          ],
-                        ),
-                      )
-                    : Padding(
-                        padding: EdgeInsets.only(bottom: 40),
-                        child: OnboardingNavButton(
-                          text: AppLocalizations.of(context).startNow,
-                          onTap: onSkip,
-                        ),
-                      ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

@@ -2,18 +2,24 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:twilio_flutter/twilio_flutter.dart';
 
 @module
 abstract class FirebaseModule {
   @lazySingleton
-  FirebaseAuth get firebaseAuth =>
-      FirebaseAuth.instance;
+  FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
 
   @lazySingleton
-  FirebaseFirestore get firebaseFirestore =>
-      FirebaseFirestore.instance;
+  FirebaseFirestore get firebaseFirestore => FirebaseFirestore.instance;
 
   @lazySingleton
-  FirebaseStorage get  firebaseStorage =>
-      FirebaseStorage.instance;
+  FirebaseStorage get firebaseStorage => FirebaseStorage.instance;
+
+  @lazySingleton
+  TwilioFlutter get twilioFlutter => TwilioFlutter(
+    accountSid:
+        '***REMOVED***', // replace with Account SID
+    authToken: '***REMOVED***', // replace with Auth Token
+    twilioNumber: '***REMOVED***',
+  );
 }

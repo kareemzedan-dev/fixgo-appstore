@@ -2579,49 +2579,37 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_service_title.
   ///
   /// In ar, this message translates to:
-  /// **'وقتك يهمنا... اختر نوع الطلب المناسب'**
+  /// **'كل خدمات منزلك في مكان واحد'**
   String get onboarding_service_title;
-
-  /// No description provided for @onboarding_service_desc.
-  ///
-  /// In ar, this message translates to:
-  /// **'✔ الطارئ للتدخل الفور\n ✔ العاجل خلال ساعات\n ✔ المجدول في الوقت الذي يناسبك'**
-  String get onboarding_service_desc;
 
   /// No description provided for @onboarding_technician_title.
   ///
   /// In ar, this message translates to:
-  /// **'خليك مطمن... تابع طلبك لحظة بلحظة'**
+  /// **'اعثر على مقدم الخدمة المناسب'**
   String get onboarding_technician_title;
-
-  /// No description provided for @onboarding_technician_desc.
-  ///
-  /// In ar, this message translates to:
-  /// **'✔ تتبع مباشر لحالة الطلب والتنفيذ\n ✔ استلم تحديثات وصور أثناء العمل\n ✔ تقييمات وفاتورة إلكترونية بعد إنهاء الطلب'**
-  String get onboarding_technician_desc;
-
-  /// No description provided for @onboarding_track_title.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع طلبك'**
-  String get onboarding_track_title;
-
-  /// No description provided for @onboarding_track_desc.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع حالة طلبك لحظة بلحظة من وقت الطلب لحد الانتهاء'**
-  String get onboarding_track_desc;
 
   /// No description provided for @onboarding_quality_title.
   ///
   /// In ar, this message translates to:
-  /// **'فريق واحد... لكل احتياجات منزلك'**
+  /// **'خدمات متنوعة... وخيارات أكثر'**
   String get onboarding_quality_title;
+
+  /// No description provided for @onboarding_service_desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'⭐ اكتشف مختلف الخدمات المنزلية\n⭐ تعرّف على مقدمي الخدمات المتخصصين\n⭐ اختر الخدمة التي تناسب احتياجك'**
+  String get onboarding_service_desc;
+
+  /// No description provided for @onboarding_technician_desc.
+  ///
+  /// In ar, this message translates to:
+  /// **'⭐ تصفح مقدمي الخدمات القريبين منك\n⭐ اطلع على الخدمات والتقييمات\n⭐ اختر الشخص المناسب لاحتياجك'**
+  String get onboarding_technician_desc;
 
   /// No description provided for @onboarding_quality_desc.
   ///
   /// In ar, this message translates to:
-  /// **'✔ فنيون معتمدون \n✔ جميع الخدمات تحت سقف واحد\n✔ تنفيذ سريع وجودة مضمونة'**
+  /// **'⭐ مجموعة متنوعة من الخدمات المنزلية\n⭐ مقدمو خدمات متخصصون\n⭐ تواصل مباشر وسهل'**
   String get onboarding_quality_desc;
 
   /// No description provided for @startNow.

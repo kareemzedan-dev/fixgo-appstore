@@ -1,6 +1,8 @@
 /// register_view_body.dart
 library;
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -69,7 +71,7 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
   String normalizePhoneNumber(AppLocalizations l10n) {
     String cleaned = cleanText(phoneController.text);
 
-    /// لازم يكون 9 أرقام
+    // /// لازم يكون 9 أرقام
     if (cleaned.length != 8) {
       throw Exception(l10n.phoneNumberNineDigits);
     }
@@ -119,22 +121,12 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
         return;
       }
     }
+    context.read<AuthCubit>().sendOtp(phone, generateOtp());
+  }
 
-    context.read<AuthCubit>().register(
-      name: name,
-      phone: phone,
-      password: passwordController.text.trim(),
-      type: !widget.isWorker
-          ? "user"
-          : isCompany
-          ? "company"
-          : "worker",
-      profession: selectedService,
-      serviceCategory: selectedCategory,
-      yearsOfExperience: widget.isWorker
-          ? [1, 2, 3, 4, 5, 10][_yearsList(l10n).indexOf(selectedYears!)]
-          : 0,
-    );
+  int generateOtp() {
+    final random = Random();
+    return (100000 + random.nextInt(900000));
   }
 
   @override
@@ -169,12 +161,37 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
             context.read<ChatsCubit>().getChats();
 
             Future.delayed(const Duration(milliseconds: 800), () {
+              if (!context.mounted) return;
+
               if (!widget.isWorker) {
                 context.go("/home/home");
               } else {
                 context.go("/location-permission", extra: {"type": "worker"});
               }
             });
+          }
+          if (state is OtpSent) {
+            context.push(
+              '/register_otp',
+              extra: {
+                'verificationId': state.verificationId,
+                'name': nameController.text.trim(),
+                'phone': normalizePhoneNumber(l10n),
+                'password': passwordController.text.trim(),
+                'type': !widget.isWorker
+                    ? 'user'
+                    : isCompany
+                    ? 'company'
+                    : 'worker',
+                'profession': selectedService,
+                'serviceCategory': selectedCategory,
+                'yearsOfExperience': widget.isWorker
+                    ? [1, 2, 3, 4, 5, 10][_yearsList(
+                        l10n,
+                      ).indexOf(selectedYears!)]
+                    : 0,
+              },
+            );
           }
           if (state is AuthFailure) {
             setState(() {

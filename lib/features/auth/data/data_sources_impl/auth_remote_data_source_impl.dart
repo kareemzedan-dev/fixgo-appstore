@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:fixgo/core/helper/hashPassword.dart';
+import 'package:fixgo/core/helper/search_helper.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 
 import '../../../../core/session/session_local_data_source.dart';
 import '../data_sources/auth_remote_data_source.dart';
@@ -71,7 +73,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       yearsOfExperience: yearsOfExperience ?? 0,
       state: "1",
     );
-    await doc.set(user.toMap());
+    await doc.set({
+      ...user.toMap(),
+      'professionId':
+          SearchHelper.professionId(user.profession) ?? user.profession,
+      'serviceCategoryId': ServiceCategories.categoryId(user.serviceCategory),
+    });
 
     await sessionLocalDataSource.saveUser(user);
   }
@@ -123,7 +130,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (profession != null) 'profession': profession,
+      if (profession != null)
+        'professionId': SearchHelper.professionId(profession) ?? profession,
       if (serviceCategory != null) 'serviceCategory': serviceCategory,
+      if (serviceCategory != null)
+        'serviceCategoryId': ServiceCategories.categoryId(serviceCategory),
       if (yearsOfExperience != null) 'yearsOfExperience': yearsOfExperience,
     });
 
@@ -265,9 +276,91 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final user = auth.currentUser;
     if (user == null) return;
 
-    await firestore.collection('users').doc(user.uid).delete();
+    final uid = user.uid;
+    final storageUrls = <String>{};
+    final documentsToDelete = <DocumentReference<Map<String, dynamic>>>[];
+
+    final userDoc = await firestore.collection('users').doc(uid).get();
+    _addStorageUrl(storageUrls, userDoc.data()?['imageUrl']);
+    documentsToDelete.add(userDoc.reference);
+
+    final offers = await firestore
+        .collection('offers')
+        .where('userId', isEqualTo: uid)
+        .get();
+    for (final offer in offers.docs) {
+      final data = offer.data();
+      _addStorageUrl(storageUrls, data['imageUrl']);
+      _addStorageUrls(storageUrls, data['images']);
+      _addStorageUrl(storageUrls, data['userImageUrl']);
+
+      final comments = await offer.reference.collection('comments').get();
+      documentsToDelete.addAll(comments.docs.map((doc) => doc.reference));
+      documentsToDelete.add(offer.reference);
+    }
+
+    final chats = await firestore
+        .collection('chats')
+        .where('users', arrayContains: uid)
+        .get();
+    for (final chat in chats.docs) {
+      final messages = await chat.reference.collection('messages').get();
+      for (final message in messages.docs) {
+        final data = message.data();
+        _addStorageUrl(storageUrls, data['fileUrl']);
+        documentsToDelete.add(message.reference);
+      }
+      documentsToDelete.add(chat.reference);
+    }
+
+    await _deleteDocumentsInBatches(documentsToDelete);
+
+    await Future.wait(storageUrls.map(_deleteStorageFile));
+
     await user.delete();
     await sessionLocalDataSource.clearUser();
+  }
+
+  Future<void> _deleteDocumentsInBatches(
+    List<DocumentReference<Map<String, dynamic>>> documents,
+  ) async {
+    for (var start = 0; start < documents.length; start += 450) {
+      final end = (start + 450).clamp(0, documents.length);
+      final batch = firestore.batch();
+      for (final document in documents.sublist(start, end)) {
+        batch.delete(document);
+      }
+      await batch.commit();
+    }
+  }
+
+  void _addStorageUrls(Set<String> urls, dynamic value) {
+    if (value is Iterable) {
+      for (final item in value) {
+        _addStorageUrl(urls, item);
+      }
+      return;
+    }
+    _addStorageUrl(urls, value);
+  }
+
+  void _addStorageUrl(Set<String> urls, dynamic value) {
+    if (value is String) {
+      final url = value.trim();
+      if (url.startsWith('http://') ||
+          url.startsWith('https://') ||
+          url.startsWith('gs://')) {
+        urls.add(url);
+      }
+    }
+  }
+
+  Future<void> _deleteStorageFile(String value) async {
+    try {
+      await FirebaseStorage.instance.refFromURL(value).delete();
+    } on FirebaseException catch (error) {
+      if (error.code != 'object-not-found') rethrow;
+    }
   }
 
   @override

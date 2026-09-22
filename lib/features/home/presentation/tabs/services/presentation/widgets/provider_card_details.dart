@@ -1,3 +1,4 @@
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
@@ -76,7 +77,7 @@ class ProviderCardDetails extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  offer.category ?? "",
+                  ServiceCategories.canonicalCategory(offer.category),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -100,7 +101,11 @@ class ProviderCardDetails extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  offer.category ?? "",
+                  ServiceCategories.labelFor(
+                    offer.profession,
+                    arabic: AppLocalizations.of(context).localeName == 'ar',
+                  ),
+
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

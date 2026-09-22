@@ -49,7 +49,7 @@ class ServiceItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
-            Image.asset(image, height: AppSizes.h(70), width: AppSizes.w(70)),
+            Image.asset(image, height: AppSizes.h(80), width: AppSizes.w(80)),
 
             const SizedBox(height: 8),
 
