@@ -19,6 +19,16 @@ if (keystorePropertiesFile.exists()) {
     )
 }
 
+fun keystoreValue(name: String): String? =
+    (keystoreProperties[name] as String?)?.takeIf { it.isNotBlank() }
+
+val hasReleaseKeystore = listOf(
+    "keyAlias",
+    "keyPassword",
+    "storeFile",
+    "storePassword",
+).all { keystoreValue(it) != null }
+
 android {
     namespace = "com.fixgo.service"
     compileSdk = flutter.compileSdkVersion
@@ -40,25 +50,24 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
-     signingConfigs {
-        create("release") {
-            keyAlias =
-                keystoreProperties["keyAlias"] as String
-            keyPassword =
-                keystoreProperties["keyPassword"] as String
-            storeFile =
-                file(
-                    keystoreProperties["storeFile"] as String
-                )
-            storePassword =
-                keystoreProperties["storePassword"] as String
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreValue("keyAlias")
+                keyPassword = keystoreValue("keyPassword")
+                storeFile = file(keystoreValue("storeFile")!!)
+                storePassword = keystoreValue("storePassword")
+            }
         }
     }
 
-     buildTypes {
+    buildTypes {
         release {
-            signingConfig =
+            signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             isShrinkResources = false
         }

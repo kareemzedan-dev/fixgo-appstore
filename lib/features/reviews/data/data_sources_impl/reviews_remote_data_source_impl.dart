@@ -19,13 +19,21 @@ class ReviewsRemoteDataSourceImpl implements ReviewsRemoteDataSource {
     required String reviewerId,
     required String reviewerName,
   }) {
+    if (offerOwnerId.isEmpty || offerOwnerId == reviewerId) {
+      return Future.value();
+    }
+
     return firestore
         .collection("notifications")
         .doc(offerOwnerId)
         .collection("items")
         .add({
-          "title": "تم تقييم خدمتك ⭐",
+          "title": "تم تقييم خدمتك",
+          "title_ar": "تم تقييم خدمتك",
+          "title_en": "Your service was reviewed",
           "body": "$reviewerName قام بتقييم خدمتك",
+          "body_ar": "$reviewerName قام بتقييم خدمتك",
+          "body_en": "$reviewerName reviewed your service",
           "type": "rating",
           "offerId": offerId,
           "otherUserId": reviewerId,

@@ -1,5 +1,8 @@
 const { onRequest } = require("firebase-functions/v2/https");
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const {
+  onDocumentCreated,
+  onDocumentUpdated,
+} = require("firebase-functions/v2/firestore");
 const { defineSecret } = require("firebase-functions/params");
 const crypto = require("crypto");
 const cors = require("cors")({ origin: true });
@@ -13,6 +16,59 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 
+const {
+  messagePreview,
+  shouldSendInboxPush,
+  buildFcmMessage,
+  localizedField,
+  verificationNotification,
+  isInvalidFcmTokenError,
+} = require("./notification_message");
+
+async function sendPushToUser(userId, item) {
+  const userRef = admin.firestore().collection("users").doc(userId);
+  const userDoc = await userRef.get();
+
+  if (!userDoc.exists) {
+    console.log("user not found", userId);
+    return false;
+  }
+
+  const userData = userDoc.data() || {};
+  const token = userData.fcmToken;
+
+  if (!token) {
+    console.log("no token", userId);
+    return false;
+  }
+
+  try {
+    await admin.messaging().send(
+      buildFcmMessage({
+        token,
+        title: localizedField(userData, item, "title"),
+        body: localizedField(userData, item, "body"),
+        data: {
+          type: item.type,
+          otherUserId: item.otherUserId,
+          chatId: item.chatId,
+          offerId: item.offerId,
+        },
+      }),
+    );
+    return true;
+  } catch (error) {
+    console.error(error);
+    if (isInvalidFcmTokenError(error)) {
+      await userRef.set(
+        { fcmToken: admin.firestore.FieldValue.delete() },
+        { merge: true },
+      );
+    }
+    return false;
+  }
+}
+
 const INFOBIP_API_KEY =
   defineSecret("INFOBIP_API_KEY");
 /// ===============================
@@ -20,23 +76,24 @@ const INFOBIP_API_KEY =
 /// ===============================
 exports.sendNotification = onRequest(async (req, res) => {
   try {
-    const { token, title, body, otherUserId } = req.body;
+    const body = req.body || {};
+    const extra = body.data && typeof body.data === "object" ? body.data : {};
 
-    if (!token) {
+    if (!body.token) {
       return res.status(400).send("Missing token");
     }
 
-    const message = {
-      token: token,
-      notification: {
-        title: title || "إشعار",
-        body: body || "",
-      },
+    const message = buildFcmMessage({
+      token: body.token,
+      title: body.title,
+      body: body.body,
       data: {
-        type: "manual",
-        otherUserId: otherUserId || "",
+        type: body.type || extra.type || "manual",
+        otherUserId: body.otherUserId || extra.otherUserId || "",
+        chatId: body.chatId || extra.chatId || "",
+        offerId: body.offerId || extra.offerId || "",
       },
-    };
+    });
 
     await admin.messaging().send(message);
 
@@ -280,7 +337,7 @@ exports.onNewMessage = onDocumentCreated(
       console.log("receiverId:", receiverId);
       console.log("senderId:", senderId);
 
-      if (!receiverId || !senderId) {
+      if (!receiverId || !senderId || receiverId === senderId) {
         console.log("❌ missing receiverId or senderId");
         return;
       }
@@ -296,58 +353,31 @@ exports.onNewMessage = onDocumentCreated(
         return;
       }
 
-      const userData = userDoc.data();
-
-      const token = userData.fcmToken;
-      console.log("TOKEN:", token);
-
-      if (!token) {
-        console.log("❌ no token");
-        return;
-      }
-
-      /// ===============================
-      /// 🔥 1. إرسال Push Notification
-      /// ===============================
-      const payload = {
-        token: token,
-        notification: {
-          title: "رسالة جديدة",
-          body: message.text || "📩 رسالة جديدة",
-        },
-        data: {
-          type: "chat",
-          otherUserId: senderId,
-          chatId: event.params.chatId,
-        },
+      const preview = messagePreview(message);
+      const item = {
+        title: "رسالة جديدة",
+        title_ar: "رسالة جديدة",
+        title_en: "New message",
+        body: preview,
+        body_ar: preview,
+        body_en: preview,
+        type: "chat",
+        otherUserId: senderId,
+        chatId: event.params.chatId,
       };
 
-      await admin.messaging().send(payload);
+      const sent = await sendPushToUser(receiverId, item);
+      console.log(sent ? "✅ NOTIFICATION SENT" : "❌ notification not sent");
 
-      console.log("✅ NOTIFICATION SENT");
-
-      /// ===============================
-      /// 🔥 2. حفظ الإشعار في Firestore
-      /// ===============================
       await admin.firestore()
         .collection("notifications")
         .doc(receiverId)
         .collection("items")
         .add({
-          title: "رسالة جديدة",
-          body: message.text || "📩 رسالة جديدة",
-
-          /// نوع الإشعار
-          type: "chat",
-
-          /// بيانات إضافية
-          otherUserId: senderId,
-          chatId: event.params.chatId,
-
+          ...item,
           isRead: false,
-
-          createdAt:
-            admin.firestore.FieldValue.serverTimestamp(),
+          pushSent: sent,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
         });
 
       console.log("✅ NOTIFICATION SAVED");
@@ -356,4 +386,42 @@ exports.onNewMessage = onDocumentCreated(
       console.error("🔥 ERROR:", e);
     }
   }
+);
+
+exports.onInboxNotification = onDocumentCreated(
+  "notifications/{userId}/items/{itemId}",
+  async (event) => {
+    const item = event.data && event.data.data();
+    if (!shouldSendInboxPush(item)) return;
+
+    const sent = await sendPushToUser(event.params.userId, item);
+    if (!sent) return;
+
+    await event.data.ref.set({ pushSent: true }, { merge: true });
+  },
+);
+
+exports.onVerificationStatusChanged = onDocumentUpdated(
+  "users/{userId}",
+  async (event) => {
+    const before = event.data.before.data() || {};
+    const after = event.data.after.data() || {};
+
+    if (before.verificationStatus === after.verificationStatus) return;
+
+    const item = verificationNotification(after.verificationStatus);
+    if (!item) return;
+
+    await admin
+      .firestore()
+      .collection("notifications")
+      .doc(event.params.userId)
+      .collection("items")
+      .add({
+        ...item,
+        isRead: false,
+        pushSent: false,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+  },
 );

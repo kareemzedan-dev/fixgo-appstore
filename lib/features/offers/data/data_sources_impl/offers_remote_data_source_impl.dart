@@ -518,27 +518,34 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
       following = userDoc["following"] ?? [];
     }
 
-    /// لو بيتابعه → شيله
-    if (following.contains(userId)) {
+    final alreadyFollowing = following.contains(userId);
+
+    if (alreadyFollowing) {
       following.remove(userId);
     } else {
-      /// لو مش بيتابعه → ضيفه
       following.add(userId);
     }
 
     await userRef.set({"following": following}, SetOptions(merge: true));
-    await firestore
-        .collection("notifications")
-        .doc(userId)
-        .collection("items")
-        .add({
-          "title": "تمت إضافتك إلى المفضلة ❤️",
-          "body": "أحد العملاء مهتم بخدمتك",
-          "type": "favorite",
-          "otherUserId": currentUser.uid,
-          "isRead": false,
-          "createdAt": FieldValue.serverTimestamp(),
-        });
+
+    if (!alreadyFollowing && userId != currentUser.uid) {
+      await firestore
+          .collection("notifications")
+          .doc(userId)
+          .collection("items")
+          .add({
+            "title": "تمت إضافتك إلى المفضلة",
+            "title_ar": "تمت إضافتك إلى المفضلة",
+            "title_en": "You were added to favorites",
+            "body": "أحد العملاء مهتم بخدمتك",
+            "body_ar": "أحد العملاء مهتم بخدمتك",
+            "body_en": "A customer is interested in your service",
+            "type": "favorite",
+            "otherUserId": currentUser.uid,
+            "isRead": false,
+            "createdAt": FieldValue.serverTimestamp(),
+          });
+    }
   }
 
   @override

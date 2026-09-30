@@ -7,7 +7,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:fixgo/core/services/notification_services/send_notification.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -107,12 +106,6 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       return;
     }
 
-    // sendNotification(
-    //   token:
-    //       "cVWvu7BCT2uneB4dO_w8d2:APA91bE2haFqor3D25uzNK1BZjTdKjsL17xmDcCUQWRFc4j6eroLG4yUGSeO7pRT7PP5yz28TkucS2Fv1uYKdY3JPUpzuTIqv7faEP7evny9GnQYlVWiSUc",
-    //   title: "رساله",
-    //   body: text,
-    // );
     final senderId = currentUserId!;
 
     final ids = [senderId, otherUserId]..sort();

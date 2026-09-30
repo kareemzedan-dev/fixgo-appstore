@@ -66,53 +66,55 @@ class OnboardingPage extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: AppSizes.h(360),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Positioned(
-                              top: 22,
-                              left: 18,
-                              right: 18,
-                              bottom: 10,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      ColorsManager.primaryColor.withValues(
-                                        alpha: 0.3,
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final imageWidth = AppSizes.w(320).clamp(
+                              0.0,
+                              constraints.maxWidth,
+                            );
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned(
+                                  top: 22,
+                                  left: 18,
+                                  right: 18,
+                                  bottom: 10,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          ColorsManager.primaryColor.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          ColorsManager.primaryColor.withValues(
+                                            alpha: 0.00,
+                                          ),
+                                        ],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
                                       ),
-                                      ColorsManager.primaryColor.withValues(
-                                        alpha: 0.00,
-                                      ),
-                                    ],
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
+                                      borderRadius: BorderRadius.circular(40),
+                                    ),
                                   ),
-                                  borderRadius: BorderRadius.circular(40),
                                 ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              child: Hero(
-                                tag: 'onboarding-image-$currentIndex',
-                                child: Image.asset(
-                                  image,
-                                  width: AppSizes.w(320),
-                                  height: AppSizes.h(340),
-                                  fit: BoxFit.contain,
+                                Hero(
+                                  tag: 'onboarding-image-$currentIndex',
+                                  child: Image.asset(
+                                    image,
+                                    width: imageWidth,
+                                    height: constraints.maxHeight,
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
+                              ],
+                            );
+                          },
                         ),
                       ),
-                      SizedBox(height: 18),
+                      const SizedBox(height: 12),
                       Text(
                         title,
                         textAlign: TextAlign.center,
@@ -124,7 +126,7 @@ class OnboardingPage extends StatelessWidget {
                           height: 1.3,
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Text(
@@ -138,7 +140,7 @@ class OnboardingPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(
@@ -149,7 +151,7 @@ class OnboardingPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 28),
+                      const SizedBox(height: 16),
                       OnboardingNavButton(
                         text: buttonText,
                         onTap: currentIndex < 2 ? onNext : onSkip,

@@ -13,7 +13,7 @@ import 'package:fixgo/features/auth/presentation/widgets/otp_fields.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/features/chat/presentation/manager/chats_cubit/chats_cubit.dart';
-import 'package:fixgo/main.dart';
+import 'package:fixgo/core/services/notification_services/fcm_service.dart';
 
 class RegisterOtpView extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -43,7 +43,7 @@ class _RegisterOtpViewState extends State<RegisterOtpView> {
               type: MessageType.success,
             );
 
-            saveFcmToken();
+            FcmService.syncToken();
             context.read<AppSessionCubit>().loadUser();
             context.read<ChatsCubit>().getChats();
 

@@ -1,8 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:fixgo/core/services/notification_services/fcm_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,10 +29,6 @@ import 'firebase_options.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-}
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -42,9 +37,8 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   if (!kIsWeb) {
-    await FirebaseMessaging.instance.requestPermission();
-
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    await FcmService.initialize();
   }
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.debug,
@@ -91,22 +85,6 @@ Future<void> main() async {
   );
 }
 
-Future<void> saveFcmToken() async {
-  final user = FirebaseAuth.instance.currentUser;
-
-  if (user == null) return;
-
-  final token = await FirebaseMessaging.instance.getToken();
-
-  if (token != null) {
-    await FirebaseFirestore.instance.collection("users").doc(user.uid).update({
-      "fcmToken": token,
-    });
-
-    debugPrint("FCM TOKEN SAVED: $token");
-  }
-}
-
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -124,20 +102,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
-    if (!kIsWeb) {
-      FirebaseMessaging.onMessage.listen((message) {
-        debugPrint("📩 notification");
-      });
-
-      FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        final otherUserId = message.data["otherUserId"];
-
-        if (otherUserId != null) {
-          AppRouter.router.push("/chat-details", extra: otherUserId);
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FcmService.flushPendingRoute();
+    });
   }
 
   @override
@@ -184,11 +151,21 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
         if (state is AppSessionAuthenticated) {
           chatsCubit.getChats();
+          FcmService.syncToken(
+            languageCode: context.read<LocaleCubit>().state.languageCode,
+          );
         } else if (state is AppSessionUnauthenticated) {
           chatsCubit.clearChats();
         }
       },
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
+      child: BlocListener<LocaleCubit, Locale>(
+        listener: (context, locale) {
+          final session = context.read<AppSessionCubit>().state;
+          if (session is AppSessionAuthenticated) {
+            FcmService.syncToken(languageCode: locale.languageCode);
+          }
+        },
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
           return BlocBuilder<LocaleCubit, Locale>(
             builder: (context, locale) {
@@ -206,6 +183,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             },
           );
         },
+        ),
       ),
     );
   }

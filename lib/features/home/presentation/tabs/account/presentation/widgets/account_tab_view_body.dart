@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fixgo/core/services/notification_services/fcm_service.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/core/session/locale_cubit.dart';
@@ -168,6 +169,11 @@ class AccountTabViewBody extends StatelessWidget {
     );
 
     if (!confirm || !context.mounted) return;
+    try {
+      await FcmService.clearToken();
+    } catch (error) {
+      debugPrint('Failed to clear FCM token: $error');
+    }
     await authCubit.signOut();
     if (!context.mounted || authCubit.state is AuthFailure) return;
 
@@ -194,6 +200,11 @@ class AccountTabViewBody extends StatelessWidget {
 
     if (!confirm || !context.mounted) return;
     try {
+      try {
+        await FcmService.clearToken();
+      } catch (error) {
+        debugPrint('Failed to clear FCM token: $error');
+      }
       await authCubit.deleteAccount();
       if (!context.mounted || authCubit.state is AuthFailure) return;
 

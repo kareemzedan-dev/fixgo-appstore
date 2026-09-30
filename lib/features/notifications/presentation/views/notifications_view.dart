@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/features/chat/presentation/widgets/custom_chat_header.dart';
+import 'package:fixgo/core/services/notification_services/fcm_routes.dart';
 import 'package:fixgo/features/notifications/domain/entities/notification_entity.dart';
 import 'package:fixgo/features/notifications/presentation/manager/notifications_cubit.dart';
 import 'package:fixgo/features/notifications/presentation/widgets/notification_card.dart';
@@ -144,29 +145,12 @@ void handleNotificationNavigation(
   BuildContext context,
   NotificationEntity notification,
 ) {
-  switch (notification.type) {
-    case 'chat':
-      context.push('/chat-details/${notification.otherUserId}');
-      break;
-    case 'rating':
-      context.push(
-        '/service-details/${notification.offerId}/${notification.otherUserId ?? ''}',
-      );
-      break;
-    case 'profile_view':
-    case 'profile_update':
-      context.push('/profile');
-      break;
-    case 'favorite':
-      context.push('/home/favorite');
-      break;
-    case 'nearby_job':
-      context.push('/home');
-      break;
-    case 'verification':
-      context.push('/settings');
-      break;
-    default:
-      debugPrint('Unknown notification type');
-  }
+  final route = routeForFcmData({
+    'type': notification.type,
+    'otherUserId': notification.otherUserId,
+    'offerId': notification.offerId,
+    'chatId': notification.chatId,
+  });
+
+  if (route != null) context.push(route);
 }

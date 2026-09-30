@@ -13,7 +13,7 @@ import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/di/di.dart';
 import 'package:fixgo/features/auth/presentation/widgets/register_form_section.dart';
 import 'package:fixgo/features/chat/presentation/manager/chats_cubit/chats_cubit.dart';
-import 'package:fixgo/main.dart';
+import 'package:fixgo/core/services/notification_services/fcm_service.dart';
 
 import '../manager/auth_cubit/auth_cubit.dart';
 import '../manager/auth_cubit/auth_state.dart';
@@ -155,7 +155,7 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
               ),
             );
 
-            saveFcmToken();
+            FcmService.syncToken();
 
             context.read<AppSessionCubit>().loadUser();
             context.read<ChatsCubit>().getChats();
