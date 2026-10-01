@@ -1342,4 +1342,108 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountSuspended => 'تم حظر حسابك، يرجى التواصل مع الدعم.';
+
+  @override
+  String get subscription => 'الاشترك';
+
+  @override
+  String get subscriptionSubtitle => 'تابع إشتراكك';
+
+  @override
+  String get subscriptionBillingSubtitle => 'يتم التجديد شهريًا. دفع آمن وسهل.';
+
+  @override
+  String get subscriptionMonthlyPeriod => 'شهري';
+
+  @override
+  String get subscriptionPerMonth => '/ شهريًا';
+
+  @override
+  String get subscriptionIncludedTitle => 'ماذا يشمل الاشتراك؟';
+
+  @override
+  String get subscriptionBenefitRequests => 'طلبات خدمات غير محدودة';
+
+  @override
+  String get subscriptionBenefitVisibility => 'أولوية الظهور لخدماتك';
+
+  @override
+  String get subscriptionBenefitSupport => 'دعم عملاء مخصص';
+
+  @override
+  String get subscriptionBenefitPayments => 'مدفوعات آمنة';
+
+  @override
+  String get subscriptionComingSoon => 'سيتم تفعيل الاشتراكات قريبًا';
+
+  @override
+  String get payment_refund_policy => 'سياسة الدفع والاسترجاع';
+
+  @override
+  String get payment_refund_policy_subtitle => 'الإطلاع على السياسة والشروط';
+
+  @override
+  String get paymentPolicyTitle => 'سياسة الدفع والاشتراك';
+
+  @override
+  String get paymentPolicyIntroTitle => 'وضوح أكبر، تجربة أفضل';
+
+  @override
+  String get paymentPolicyIntroDescription =>
+      'تعرف على تفاصيل الاشتراك الشهري، الفترة التجريبية، وإعادة تفعيل حساب مقدم الخدمة.';
+
+  @override
+  String get paymentPolicyMonthlyTitle => 'الاشتراك الشهري';
+
+  @override
+  String get paymentPolicyMonthlyProviders =>
+      'الاشتراك الشهري مخصص لمقدمي الخدمة فقط، بينما يستخدم العملاء التطبيق مجانًا.';
+
+  @override
+  String get paymentPolicyMonthlyCategories =>
+      'تختلف الرسوم حسب الفئة: صاحب العمل الفردي أو صاحب الشركة. تظهر قيمة الاشتراك داخل التطبيق.';
+
+  @override
+  String get paymentPolicyTrialTitle => 'الفترة التجريبية المجانية';
+
+  @override
+  String get paymentPolicyTrialDescription =>
+      'يحصل مقدم الخدمة على شهرين مجانيين من تاريخ تنزيل التطبيق وتسجيل الحساب، مع الاستفادة من جميع المزايا دون رسوم. بعد ذلك يبدأ الاشتراك الشهري للاستمرار في استخدام الخدمة.';
+
+  @override
+  String get paymentPolicyNonPaymentTitle => 'عند عدم سداد الاشتراك';
+
+  @override
+  String get paymentPolicyNonPaymentHidden =>
+      'يتم إيقاف ظهور حساب مقدم الخدمة في التطبيق مؤقتًا عند التأخر في السداد أو عدم التجديد.';
+
+  @override
+  String get paymentPolicyNonPaymentRequests =>
+      'خلال فترة الإيقاف، لا يستقبل مقدم الخدمة أي طلبات جديدة من العملاء.';
+
+  @override
+  String get paymentPolicyNonPaymentUntilPaid =>
+      'يستمر الإيقاف إلى حين سداد الاشتراك.';
+
+  @override
+  String get paymentPolicyReactivationTitle => 'إعادة التفعيل';
+
+  @override
+  String get paymentPolicyReactivationDescription =>
+      'بمجرد سداد الاشتراك أو تجديده، يعاد تفعيل الحساب فورًا ويظهر مقدم الخدمة من جديد ويستأنف استقبال طلبات العملاء.';
+
+  @override
+  String get paymentPolicyDuplicateTitle => 'الدفع المكرر والاسترجاع';
+
+  @override
+  String get paymentPolicyDuplicateDescription =>
+      'إذا تم سداد الاشتراك أكثر من مرة عن طريق الخطأ لنفس الفترة، يتم استرداد المبلغ المكرر مباشرة إلى وسيلة الدفع الأصلية.';
+
+  @override
+  String get paymentPolicyDuplicateSupport =>
+      'إذا لم يظهر المبلغ المسترد، يمكن التواصل مع فريق الدعم عبر التطبيق.';
+
+  @override
+  String get paymentPolicyFooter =>
+      'تطبق هذه السياسة على اشتراكات مقدمي الخدمة';
 }

@@ -93,13 +93,13 @@ import '../../features/home/presentation/tabs/account/data/data_sources/plans_re
     as _i964;
 import '../../features/home/presentation/tabs/account/data/data_sources_impl/plans_remote_data_source_impl.dart'
     as _i926;
-import '../../features/home/presentation/tabs/account/data/repos/plans_repo_impl.dart'
+import '../../features/home/presentation/tabs/account/data/repos/package_repo_impl.dart'
     as _i346;
-import '../../features/home/presentation/tabs/account/domain/repos/plans_repo.dart'
+import '../../features/home/presentation/tabs/account/domain/repos/package_repo.dart'
     as _i90;
-import '../../features/home/presentation/tabs/account/domain/use_cases/get_plans_use_case.dart'
+import '../../features/home/presentation/tabs/account/domain/use_cases/get_package_use_case.dart'
     as _i887;
-import '../../features/home/presentation/tabs/account/presentation/manager/plans/plans_cubit.dart'
+import '../../features/home/presentation/tabs/account/presentation/manager/subscription/subscription_cubit.dart'
     as _i176;
 import '../../features/notifications/data/data_sources/notifications_remote_data_source.dart'
     as _i362;
@@ -501,8 +501,8 @@ extension GetItInjectableX on _i174.GetIt {
         verifyUpdatePhoneOtpUseCase: gh<_i637.VerifyUpdatePhoneOtpUseCase>(),
       ),
     );
-    gh.factory<_i887.GetPlansUseCase>(
-      () => _i887.GetPlansUseCase(gh<_i90.PlansRepo>()),
+    gh.factory<_i887.GetPackageUseCase>(
+      () => _i887.GetPackageUseCase(gh<_i90.PlansRepo>()),
     );
     gh.factory<_i308.FavoriteRepo>(
       () => _i487.FavoriteRepoImpl(gh<_i749.FavoriteRemoteDataSource>()),
@@ -645,8 +645,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i693.UploadStoryImageUseCase>(
       () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i176.PlansCubit>(
-      () => _i176.PlansCubit(gh<_i887.GetPlansUseCase>()),
+    gh.factory<_i176.SubscriptionCubit>(
+      () => _i176.SubscriptionCubit(gh<_i887.GetPackageUseCase>()),
     );
     gh.factory<_i421.GetFavoriteOffersUseCase>(
       () => _i421.GetFavoriteOffersUseCase(gh<_i308.FavoriteRepo>()),

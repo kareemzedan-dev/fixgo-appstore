@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fixgo/core/di/di.dart';
 import 'package:fixgo/features/chat/presentation/widgets/custom_chat_header.dart';
-import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/plans/plans_cubit.dart';
-import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/plans/plans_state.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/subscription/subscription_cubit.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/subscription/subscription_state.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/account_plans_content.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/account_upgrade_button.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
@@ -15,7 +15,7 @@ class AccountBenefitsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<PlansCubit>()..fetchPlans(),
+      create: (_) => getIt<SubscriptionCubit>()..fetchSubscription(),
       child: const AccountBenefitsPageBody(),
     );
   }
@@ -103,14 +103,16 @@ class _AccountBenefitsPageBodyState extends State<AccountBenefitsPageBody>
                         offset: Offset(0, 30 * (1 - _cardAnimation.value)),
                         child: Opacity(
                           opacity: _cardAnimation.value.clamp(0, 1),
-                          child: BlocBuilder<PlansCubit, PlansState>(
+                          child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
                             builder: (context, state) {
                               return AccountPlansContent(
                                 state: state,
                                 onRetry: _fetchPlans,
                                 onRefresh: _fetchPlans,
-                                onPlanTap: (plan) =>
-                                    _startWhatsAppChat(plan.title),
+                                onPlanTap: (package) => _startWhatsAppChat(
+                                  '${AppLocalizations.of(context).company}: ${package.companyPrice}, '
+                                  '${AppLocalizations.of(context).freelancer}: ${package.freelancerPrice}',
+                                ),
                               );
                             },
                           ),
@@ -144,7 +146,7 @@ class _AccountBenefitsPageBodyState extends State<AccountBenefitsPageBody>
   }
 
   Future<void> _fetchPlans() async {
-    context.read<PlansCubit>().fetchPlans();
+    context.read<SubscriptionCubit>().fetchSubscription();
   }
 
   Future<void> _startWhatsAppChat(String message) async {

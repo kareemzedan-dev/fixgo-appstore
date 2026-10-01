@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
-import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/plan_entity.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
 class AccountPlanCard extends StatelessWidget {
-  const AccountPlanCard({required this.plan, required this.onTap, super.key});
+  const AccountPlanCard({
+    required this.package,
+    required this.onTap,
+    super.key,
+  });
 
-  final PlanEntity plan;
+  final PackageEntity package;
   final VoidCallback onTap;
 
   @override
@@ -74,33 +78,32 @@ class AccountPlanCard extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  plan.title,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontFamily: 'NeoSansArabic',
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              Text(
+                                AppLocalizations.of(context).company,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontFamily: 'NeoSansArabic',
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              _PriceBadge(price: plan.price),
+                              _PriceBadge(price: package.companyPrice),
                             ],
                           ),
-                          if (plan.description.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              plan.description,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey[600],
-                                fontFamily: 'NeoSansArabic',
-                                height: 1.4,
+                          const SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).freelancer,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontFamily: 'NeoSansArabic',
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                              _PriceBadge(price: package.freelancerPrice),
+                            ],
+                          ),
                           const SizedBox(height: 12),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -161,11 +164,11 @@ class AccountPlanCard extends StatelessWidget {
 class _PriceBadge extends StatelessWidget {
   const _PriceBadge({required this.price});
 
-  final String? price;
+  final String price;
 
   @override
   Widget build(BuildContext context) {
-    final hasPrice = price != null && price!.isNotEmpty;
+    final hasPrice = price.isNotEmpty;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -189,7 +192,7 @@ class _PriceBadge extends StatelessWidget {
       ),
       child: Text(
         hasPrice
-            ? AppLocalizations.of(context).priceInRiyals(price!)
+            ? AppLocalizations.of(context).priceInRiyals(price)
             : AppLocalizations.of(context).free,
         style: const TextStyle(
           fontSize: 14,

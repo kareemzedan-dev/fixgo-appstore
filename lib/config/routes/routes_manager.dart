@@ -1,4 +1,6 @@
 import 'package:fixgo/features/auth/presentation/widgets/otp_fields.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/payment_policy_view.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/subscription_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -236,6 +238,14 @@ class AppRouter {
       ),
 
       GoRoute(path: "/following", builder: (_, __) => const FollowingView()),
+      GoRoute(
+        path: "/subscription",
+        builder: (_, __) => const SubscriptionView(),
+      ),
+      GoRoute(
+        path: "/refund_policy",
+        builder: (_, __) => const PaymentPolicyView(),
+      ),
 
       /// =========================
       /// Account

@@ -27,6 +27,9 @@ class AccountAuthenticatedView extends StatelessWidget {
     required this.onHelpTap,
     required this.onLogoutTap,
     required this.onDeleteAccountTap,
+    required this.onSubscriptionTap,
+    required this.onPolicyTap,
+
     super.key,
   });
 
@@ -38,6 +41,8 @@ class AccountAuthenticatedView extends StatelessWidget {
   final VoidCallback onUpgradeTap;
   final VoidCallback onCreateProviderTap;
   final VoidCallback onFollowingTap;
+  final VoidCallback onSubscriptionTap;
+
   final VoidCallback onNotificationsTap;
   final VoidCallback onChatsTap;
   final VoidCallback onPrivacyTap;
@@ -45,6 +50,7 @@ class AccountAuthenticatedView extends StatelessWidget {
   final VoidCallback onHelpTap;
   final VoidCallback onLogoutTap;
   final VoidCallback onDeleteAccountTap;
+  final VoidCallback onPolicyTap;
 
   @override
   Widget build(BuildContext context) {
@@ -70,15 +76,18 @@ class AccountAuthenticatedView extends StatelessWidget {
             onUpgradeTap: onUpgradeTap,
             onCreateProviderTap: onCreateProviderTap,
             onFollowingTap: onFollowingTap,
+            onSubscriptionTap: onSubscriptionTap,
           ),
           SizedBox(height: AppSizes.h(24)),
           SectionTitle(title: l10n.settings),
           AccountPreferencesSettingsSection(
+            isServiceProvider: isServiceProvider,
             localeCode: localeCode,
             onNotificationsTap: onNotificationsTap,
             onChatsTap: onChatsTap,
             onPrivacyTap: onPrivacyTap,
             onLanguageTap: onLanguageTap,
+            onPolicyTap: onPolicyTap,
           ),
           SizedBox(height: AppSizes.h(24)),
           SectionTitle(title: l10n.supportSection),

@@ -38,6 +38,7 @@ class SettingsTile extends StatelessWidget {
       leading: Container(
         width: AppSizes.sp(36),
         height: AppSizes.sp(36),
+        padding: EdgeInsets.all(AppSizes.sp(8)),
         decoration: BoxDecoration(
           border: Border.all(
             color: isDark ? Colors.white.withOpacity(.2) : Colors.grey.shade300,

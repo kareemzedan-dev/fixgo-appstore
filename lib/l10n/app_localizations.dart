@@ -2635,6 +2635,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم حظر حسابك، يرجى التواصل مع الدعم.'**
   String get accountSuspended;
+
+  /// No description provided for @subscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشترك'**
+  String get subscription;
+
+  /// No description provided for @subscriptionSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع إشتراكك'**
+  String get subscriptionSubtitle;
+
+  /// No description provided for @subscriptionBillingSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتم التجديد شهريًا. دفع آمن وسهل.'**
+  String get subscriptionBillingSubtitle;
+
+  /// No description provided for @subscriptionMonthlyPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get subscriptionMonthlyPeriod;
+
+  /// No description provided for @subscriptionPerMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'/ شهريًا'**
+  String get subscriptionPerMonth;
+
+  /// No description provided for @subscriptionIncludedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا يشمل الاشتراك؟'**
+  String get subscriptionIncludedTitle;
+
+  /// No description provided for @subscriptionBenefitRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات خدمات غير محدودة'**
+  String get subscriptionBenefitRequests;
+
+  /// No description provided for @subscriptionBenefitVisibility.
+  ///
+  /// In ar, this message translates to:
+  /// **'أولوية الظهور لخدماتك'**
+  String get subscriptionBenefitVisibility;
+
+  /// No description provided for @subscriptionBenefitSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعم عملاء مخصص'**
+  String get subscriptionBenefitSupport;
+
+  /// No description provided for @subscriptionBenefitPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعات آمنة'**
+  String get subscriptionBenefitPayments;
+
+  /// No description provided for @subscriptionComingSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تفعيل الاشتراكات قريبًا'**
+  String get subscriptionComingSoon;
+
+  /// No description provided for @payment_refund_policy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الدفع والاسترجاع'**
+  String get payment_refund_policy;
+
+  /// No description provided for @payment_refund_policy_subtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإطلاع على السياسة والشروط'**
+  String get payment_refund_policy_subtitle;
+
+  /// No description provided for @paymentPolicyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الدفع والاشتراك'**
+  String get paymentPolicyTitle;
+
+  /// No description provided for @paymentPolicyIntroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضوح أكبر، تجربة أفضل'**
+  String get paymentPolicyIntroTitle;
+
+  /// No description provided for @paymentPolicyIntroDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرف على تفاصيل الاشتراك الشهري، الفترة التجريبية، وإعادة تفعيل حساب مقدم الخدمة.'**
+  String get paymentPolicyIntroDescription;
+
+  /// No description provided for @paymentPolicyMonthlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك الشهري'**
+  String get paymentPolicyMonthlyTitle;
+
+  /// No description provided for @paymentPolicyMonthlyProviders.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك الشهري مخصص لمقدمي الخدمة فقط، بينما يستخدم العملاء التطبيق مجانًا.'**
+  String get paymentPolicyMonthlyProviders;
+
+  /// No description provided for @paymentPolicyMonthlyCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'تختلف الرسوم حسب الفئة: صاحب العمل الفردي أو صاحب الشركة. تظهر قيمة الاشتراك داخل التطبيق.'**
+  String get paymentPolicyMonthlyCategories;
+
+  /// No description provided for @paymentPolicyTrialTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة التجريبية المجانية'**
+  String get paymentPolicyTrialTitle;
+
+  /// No description provided for @paymentPolicyTrialDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحصل مقدم الخدمة على شهرين مجانيين من تاريخ تنزيل التطبيق وتسجيل الحساب، مع الاستفادة من جميع المزايا دون رسوم. بعد ذلك يبدأ الاشتراك الشهري للاستمرار في استخدام الخدمة.'**
+  String get paymentPolicyTrialDescription;
+
+  /// No description provided for @paymentPolicyNonPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند عدم سداد الاشتراك'**
+  String get paymentPolicyNonPaymentTitle;
+
+  /// No description provided for @paymentPolicyNonPaymentHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتم إيقاف ظهور حساب مقدم الخدمة في التطبيق مؤقتًا عند التأخر في السداد أو عدم التجديد.'**
+  String get paymentPolicyNonPaymentHidden;
+
+  /// No description provided for @paymentPolicyNonPaymentRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال فترة الإيقاف، لا يستقبل مقدم الخدمة أي طلبات جديدة من العملاء.'**
+  String get paymentPolicyNonPaymentRequests;
+
+  /// No description provided for @paymentPolicyNonPaymentUntilPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستمر الإيقاف إلى حين سداد الاشتراك.'**
+  String get paymentPolicyNonPaymentUntilPaid;
+
+  /// No description provided for @paymentPolicyReactivationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التفعيل'**
+  String get paymentPolicyReactivationTitle;
+
+  /// No description provided for @paymentPolicyReactivationDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'بمجرد سداد الاشتراك أو تجديده، يعاد تفعيل الحساب فورًا ويظهر مقدم الخدمة من جديد ويستأنف استقبال طلبات العملاء.'**
+  String get paymentPolicyReactivationDescription;
+
+  /// No description provided for @paymentPolicyDuplicateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع المكرر والاسترجاع'**
+  String get paymentPolicyDuplicateTitle;
+
+  /// No description provided for @paymentPolicyDuplicateDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا تم سداد الاشتراك أكثر من مرة عن طريق الخطأ لنفس الفترة، يتم استرداد المبلغ المكرر مباشرة إلى وسيلة الدفع الأصلية.'**
+  String get paymentPolicyDuplicateDescription;
+
+  /// No description provided for @paymentPolicyDuplicateSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا لم يظهر المبلغ المسترد، يمكن التواصل مع فريق الدعم عبر التطبيق.'**
+  String get paymentPolicyDuplicateSupport;
+
+  /// No description provided for @paymentPolicyFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبق هذه السياسة على اشتراكات مقدمي الخدمة'**
+  String get paymentPolicyFooter;
 }
 
 class _AppLocalizationsDelegate

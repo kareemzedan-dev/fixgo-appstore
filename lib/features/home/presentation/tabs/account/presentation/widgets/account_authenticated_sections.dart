@@ -16,6 +16,8 @@ class AccountProfileSettingsSection extends StatelessWidget {
     required this.onUpgradeTap,
     required this.onCreateProviderTap,
     required this.onFollowingTap,
+    required this.onSubscriptionTap,
+
     super.key,
   });
 
@@ -26,6 +28,7 @@ class AccountProfileSettingsSection extends StatelessWidget {
   final VoidCallback onUpgradeTap;
   final VoidCallback onCreateProviderTap;
   final VoidCallback onFollowingTap;
+  final VoidCallback onSubscriptionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +77,13 @@ class AccountProfileSettingsSection extends StatelessWidget {
           icon: AssetsManager.settings3,
           onTap: onFollowingTap,
         ),
+        if (isServiceProvider)
+          SettingsItem(
+            title: l10n.subscription,
+            subtitle: l10n.subscriptionSubtitle,
+            icon: AssetsManager.subscription_icon,
+            onTap: onSubscriptionTap,
+          ),
       ],
     );
   }
@@ -81,19 +91,26 @@ class AccountProfileSettingsSection extends StatelessWidget {
 
 class AccountPreferencesSettingsSection extends StatelessWidget {
   const AccountPreferencesSettingsSection({
+    required this.isServiceProvider,
+
     required this.localeCode,
     required this.onNotificationsTap,
     required this.onChatsTap,
     required this.onPrivacyTap,
     required this.onLanguageTap,
+    required this.onPolicyTap,
+
     super.key,
   });
 
   final String localeCode;
+  final bool isServiceProvider;
+
   final VoidCallback onNotificationsTap;
   final VoidCallback onChatsTap;
   final VoidCallback onPrivacyTap;
   final VoidCallback onLanguageTap;
+  final VoidCallback onPolicyTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +136,13 @@ class AccountPreferencesSettingsSection extends StatelessWidget {
           icon: AssetsManager.settings6,
           onTap: onPrivacyTap,
         ),
+        if (isServiceProvider)
+          SettingsItem(
+            title: l10n.payment_refund_policy,
+            subtitle: l10n.payment_refund_policy_subtitle,
+            icon: AssetsManager.settings6,
+            onTap: onPolicyTap,
+          ),
         SettingsItem(
           title: l10n.language,
           subtitle: localeCode == 'en' ? l10n.english : l10n.arabic,

@@ -1,5 +1,5 @@
-import '../models/plan.dart';
+import '../models/package.dart';
 
 abstract class PlansRemoteDataSource {
-  Future<List<Plan>> getPlans();
+  Future<Package> getPackage();
 }

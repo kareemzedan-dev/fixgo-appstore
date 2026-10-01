@@ -798,7 +798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String priceInRiyals(String price) {
-    return '$price SAR';
+    return '$price OMR';
   }
 
   @override
@@ -1368,5 +1368,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSuspended =>
-      'Your account is suspended, Contact with support. ';
+      'Your account is suspended, Contact with support.';
+
+  @override
+  String get subscription => 'Subscription';
+
+  @override
+  String get subscriptionSubtitle => 'Follow your subscription';
+
+  @override
+  String get subscriptionBillingSubtitle =>
+      'Billed monthly. Safe and easy payment.';
+
+  @override
+  String get subscriptionMonthlyPeriod => 'Monthly';
+
+  @override
+  String get subscriptionPerMonth => '/ month';
+
+  @override
+  String get subscriptionIncludedTitle => 'What\'s included';
+
+  @override
+  String get subscriptionBenefitRequests => 'Unlimited service requests';
+
+  @override
+  String get subscriptionBenefitVisibility =>
+      'Priority visibility for your services';
+
+  @override
+  String get subscriptionBenefitSupport => 'Dedicated customer support';
+
+  @override
+  String get subscriptionBenefitPayments => 'Secure payments';
+
+  @override
+  String get subscriptionComingSoon => 'Subscription activation is coming soon';
+
+  @override
+  String get payment_refund_policy => 'Payment and Refund Policy';
+
+  @override
+  String get payment_refund_policy_subtitle => 'View the policy and terms';
+
+  @override
+  String get paymentPolicyTitle => 'Payment & Subscription Policy';
+
+  @override
+  String get paymentPolicyIntroTitle => 'Clear terms, better experience';
+
+  @override
+  String get paymentPolicyIntroDescription =>
+      'Learn about monthly subscriptions, the free trial, and service provider account reactivation.';
+
+  @override
+  String get paymentPolicyMonthlyTitle => 'Monthly subscription';
+
+  @override
+  String get paymentPolicyMonthlyProviders =>
+      'The monthly subscription applies to service providers only. Customers use the app for free.';
+
+  @override
+  String get paymentPolicyMonthlyCategories =>
+      'Fees vary by category: individual business owners and company owners. Each fee is shown inside the app.';
+
+  @override
+  String get paymentPolicyTrialTitle => 'Free trial period';
+
+  @override
+  String get paymentPolicyTrialDescription =>
+      'Service providers receive two free months from the date they download the app and register, with full access at no charge. The monthly subscription starts afterward to continue using the service.';
+
+  @override
+  String get paymentPolicyNonPaymentTitle => 'Non-payment of subscription';
+
+  @override
+  String get paymentPolicyNonPaymentHidden =>
+      'The service provider\'s profile is temporarily hidden when payment is late or the subscription is not renewed.';
+
+  @override
+  String get paymentPolicyNonPaymentRequests =>
+      'While hidden, the service provider does not receive new customer requests.';
+
+  @override
+  String get paymentPolicyNonPaymentUntilPaid =>
+      'The profile remains hidden until the subscription is paid.';
+
+  @override
+  String get paymentPolicyReactivationTitle => 'Reactivation';
+
+  @override
+  String get paymentPolicyReactivationDescription =>
+      'Once the subscription is paid or renewed, the account is reactivated immediately. The provider becomes visible again and resumes receiving customer requests.';
+
+  @override
+  String get paymentPolicyDuplicateTitle => 'Duplicate payments & refunds';
+
+  @override
+  String get paymentPolicyDuplicateDescription =>
+      'If the same subscription period is paid more than once by mistake, the duplicate amount is refunded directly to the original payment method.';
+
+  @override
+  String get paymentPolicyDuplicateSupport =>
+      'If the refund does not appear, contact our support team through the app.';
+
+  @override
+  String get paymentPolicyFooter =>
+      'This policy applies to service provider subscriptions';
 }

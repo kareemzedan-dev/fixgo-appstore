@@ -40,6 +40,7 @@ class AssetsManager {
 
   static const String slider3 = '$baseUrl/slider_image3.png';
   static const String slider4 = '$baseUrl/slider_image4.png';
+  static const String payment = '$baseUrl/payment.png';
 
   static const String favoriteBorder = '$baseUrl/favorite_border.png';
   static const String experience = '$baseUrl/experience.png';
@@ -78,6 +79,7 @@ class AssetsManager {
   static const String verified2 = '$iconsBaseUrl/verified2.png';
   static const String call = '$iconsBaseUrl/call.png';
   static const String whatsapp = '$iconsBaseUrl/whatsapp.png';
+  static const String subscription_icon = '$iconsBaseUrl/subscription_icon.png';
 
   //--------------lotties------------------------
   static const String lottiesBaseUrl = 'assets/lotties';
