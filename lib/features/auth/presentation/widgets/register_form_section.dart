@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fixgo/core/components/custom_text_field.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
@@ -22,9 +21,9 @@ class RegisterFormSection extends StatefulWidget {
   final ValueChanged<String?> onYearsChanged;
   final ValueChanged<bool> onCompanyChanged;
 
-  bool isCompany;
+  final bool isCompany;
 
-  RegisterFormSection({
+  const RegisterFormSection({
     super.key,
     required this.nameController,
     required this.phoneController,
@@ -55,63 +54,47 @@ class _RegisterFormSectionState extends State<RegisterFormSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.isWorker) ...[
+          Text(
+            l10n.accountType,
+            style: TextStyle(
+              fontSize: AppSizes.sp(15),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: AppSizes.h(8)),
           Container(
-            padding: EdgeInsets.all(8),
+            padding: EdgeInsets.all(AppSizes.w(4)),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: ColorsManager.grey.withValues(alpha: 0.3),
+              color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF0F0F1),
+              borderRadius: BorderRadius.circular(AppSizes.r(16)),
               border: Border.all(
                 color: isDark
-                    ? const Color(0xFF1E1E1E)
+                    ? Colors.white.withValues(alpha: 0.1)
                     : const Color(0xFFE8E8E8),
               ),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.accountType),
-                TextButton(
-                  onPressed: () {
-                    widget.onCompanyChanged(false);
-                  },
-                  child: Text(l10n.freelancer),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(
-                      widget.isCompany
-                          ? ColorsManager.white
-                          : ColorsManager.secondaryColor,
-                    ),
-                    foregroundColor: WidgetStatePropertyAll(
-                      widget.isCompany
-                          ? ColorsManager.black
-                          : ColorsManager.white,
-                    ),
+                Expanded(
+                  child: _AccountTypeOption(
+                    title: l10n.freelancer,
+                    icon: Icons.person_outline_rounded,
+                    isSelected: !widget.isCompany,
+                    onTap: () => widget.onCompanyChanged(false),
                   ),
                 ),
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      widget.onCompanyChanged(true);
-                    });
-                  },
-                  child: Text(l10n.company),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(
-                      widget.isCompany
-                          ? ColorsManager.secondaryColor
-                          : ColorsManager.white,
-                    ),
-
-                    foregroundColor: WidgetStatePropertyAll(
-                      widget.isCompany
-                          ? ColorsManager.white
-                          : ColorsManager.black,
-                    ),
+                Expanded(
+                  child: _AccountTypeOption(
+                    title: l10n.company,
+                    icon: Icons.business_outlined,
+                    isSelected: widget.isCompany,
+                    onTap: () => widget.onCompanyChanged(true),
                   ),
                 ),
               ],
             ),
           ),
+          SizedBox(height: AppSizes.h(20)),
         ],
         SizedBox(
           width: 335,
@@ -125,9 +108,10 @@ class _RegisterFormSectionState extends State<RegisterFormSection> {
           ),
         ),
         const SizedBox(height: 8),
-        CustomTextField(
+        _RegisterInputField(
           hintText: l10n.enterYourName,
           controller: widget.nameController,
+          icon: Icons.person_outline_rounded,
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -144,43 +128,13 @@ class _RegisterFormSectionState extends State<RegisterFormSection> {
         const SizedBox(height: 8),
         PhoneTextField(controller: widget.phoneController),
         const SizedBox(height: 16),
-        CustomTextField(
+        _RegisterInputField(
           hintText: l10n.password,
           controller: widget.passwordController,
+          icon: Icons.lock_outline_rounded,
           obscureText: true,
         ),
-        const SizedBox(height: 20),
-        Container(
-          width: double.infinity,
-          height: 40,
-          padding: const EdgeInsets.all(8),
-          decoration: ShapeDecoration(
-            color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF0F0F1),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          child: Row(
-            children: [
-              Image.asset(
-                AssetsManager.alert,
-                width: AppSizes.w(16),
-                height: AppSizes.w(16),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.otpLoginNotice,
-                  style: TextStyle(
-                    fontSize: AppSizes.sp(10),
-                    fontWeight: FontWeight.w400,
-                    height: 1.60,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+
         if (widget.isWorker) ...[
           const SizedBox(height: 20),
           WorkerExtraFields(
@@ -200,6 +154,145 @@ class _RegisterFormSectionState extends State<RegisterFormSection> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _AccountTypeOption extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _AccountTypeOption({
+    required this.title,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSelected ? ColorsManager.secondaryColor : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppSizes.r(12)),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.r(12)),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSizes.h(12)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: AppSizes.w(18),
+                color: isSelected ? Colors.white : ColorsManager.darkGrey,
+              ),
+              SizedBox(width: AppSizes.w(6)),
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isSelected
+                        ? Colors.white
+                        : Theme.of(context).colorScheme.onSurface,
+                    fontSize: AppSizes.sp(13),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RegisterInputField extends StatefulWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final IconData icon;
+  final bool obscureText;
+
+  const _RegisterInputField({
+    required this.controller,
+    required this.hintText,
+    required this.icon,
+    this.obscureText = false,
+  });
+
+  @override
+  State<_RegisterInputField> createState() => _RegisterInputFieldState();
+}
+
+class _RegisterInputFieldState extends State<_RegisterInputField> {
+  late bool _isObscured = widget.obscureText;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.16)
+        : const Color(0xFFE4E8EF);
+    final borderRadius = BorderRadius.circular(AppSizes.r(16));
+
+    return TextField(
+      controller: widget.controller,
+      obscureText: _isObscured,
+      textAlign: TextAlign.right,
+      textAlignVertical: TextAlignVertical.center,
+      cursorColor: ColorsManager.primaryColor,
+      style: TextStyle(
+        fontSize: AppSizes.sp(14),
+        fontWeight: FontWeight.w600,
+        height: 1.6,
+      ),
+      decoration: InputDecoration(
+        hintText: widget.hintText,
+        prefixIcon: Icon(
+          widget.icon,
+          size: AppSizes.w(20),
+          color: ColorsManager.primaryColor.withValues(alpha: 0.72),
+        ),
+        suffixIcon: widget.obscureText
+            ? IconButton(
+                onPressed: () => setState(() => _isObscured = !_isObscured),
+                color: ColorsManager.darkGrey,
+                icon: Icon(
+                  _isObscured
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: AppSizes.w(20),
+                ),
+              )
+            : null,
+        hintStyle: TextStyle(
+          color: ColorsManager.darkGrey.withValues(alpha: 0.8),
+          fontSize: AppSizes.sp(12),
+          fontWeight: FontWeight.w400,
+        ),
+        filled: true,
+        fillColor: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFAFBFD),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSizes.w(16),
+          vertical: AppSizes.h(17),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: borderRadius,
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: borderRadius,
+          borderSide: BorderSide(
+            color: ColorsManager.primaryColor.withValues(alpha: 0.8),
+            width: 1.5,
+          ),
+        ),
+      ),
     );
   }
 }

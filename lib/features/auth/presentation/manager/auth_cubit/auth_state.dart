@@ -35,6 +35,9 @@ class AuthFailure extends AuthState {
 /// المستخدم غير موجود أثناء تسجيل الدخول
 class AuthUserNotFound extends AuthState {}
 
+/// رقم الهاتف مستخدم بالفعل أثناء إنشاء حساب جديد
+class AuthPhoneAlreadyRegistered extends AuthState {}
+
 /// تسجيل الخروج
 class AuthLoggedOut extends AuthState {}
 

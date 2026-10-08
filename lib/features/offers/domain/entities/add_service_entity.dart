@@ -11,6 +11,7 @@ class AddServiceEntity {
 
   final String category;
   final String serviceCategory;
+  final bool isProviderActive;
 
   /// الجديد
   /// عدد سنوات الخبرة
@@ -30,6 +31,7 @@ class AddServiceEntity {
 
     required this.category,
     required this.serviceCategory,
+    required this.isProviderActive,
 
     /// الجديد
     required this.yearsOfExperience,

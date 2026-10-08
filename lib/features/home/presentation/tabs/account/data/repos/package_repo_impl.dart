@@ -2,17 +2,23 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/package_entity.dart';
 import '../../domain/repos/package_repo.dart';
-import '../data_sources/plans_remote_data_source.dart';
+import '../data_sources/package_remote_data_source.dart';
 
-@Injectable(as: PlansRepo)
-class PlansRepoImpl implements PlansRepo {
-  final PlansRemoteDataSource remoteDataSource;
+@Injectable(as: PackageRepo)
+class PackageRepoImpl implements PackageRepo {
+  final PackageRemoteDataSource remoteDataSource;
 
-  PlansRepoImpl(this.remoteDataSource);
+  PackageRepoImpl(this.remoteDataSource);
 
   @override
   Future<PackageEntity> getPackage() async {
     final package = await remoteDataSource.getPackage();
     return package.toEntity();
+  }
+
+  @override
+  Future<SubscriptionEntity?> getSubscription(String userId) async {
+    final subscription = await remoteDataSource.getSubscription(userId);
+    return subscription?.toEntity();
   }
 }

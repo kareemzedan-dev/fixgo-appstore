@@ -2,6 +2,8 @@
 library;
 
 import 'package:fixgo/features/auth/domain/use_cases/check_user_state_usecase.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/domain/use_cases/get_subscription_use_case.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import '../../features/auth/data/models/user_model.dart';
@@ -12,12 +14,25 @@ import 'session_local_data_source.dart';
 class AppSessionCubit extends Cubit<AppSessionState> {
   final SessionLocalDataSource local;
   final CheckUserStateUsecase checkUserStateUsecase;
+  final GetSubscriptionUseCase getSubscriptionUseCase;
 
-  AppSessionCubit(this.local, this.checkUserStateUsecase)
+  AppSessionCubit(
+    this.local,
+    this.checkUserStateUsecase,
+    this.getSubscriptionUseCase,
+  )
     : super(AppSessionInitial());
+
   UserModel? get currentUser {
     if (state is AppSessionAuthenticated) {
       return (state as AppSessionAuthenticated).user;
+    }
+    return null;
+  }
+
+  SubscriptionEntity? get currentSubscription {
+    if (state is AppSessionAuthenticated) {
+      return (state as AppSessionAuthenticated).subscription;
     }
     return null;
   }
@@ -34,7 +49,8 @@ class AppSessionCubit extends Cubit<AppSessionState> {
           await logout();
           emit(AppSessionUnauthenticated());
         } else {
-          emit(AppSessionAuthenticated(user));
+          final subscription = await _getSubscription(user);
+          emit(AppSessionAuthenticated(user, subscription: subscription));
         }
       } else {
         emit(AppSessionUnauthenticated());
@@ -49,10 +65,19 @@ class AppSessionCubit extends Cubit<AppSessionState> {
     try {
       await local.saveUser(user);
 
-      emit(AppSessionAuthenticated(user));
+      final subscription = await _getSubscription(user);
+      emit(AppSessionAuthenticated(user, subscription: subscription));
     } catch (e) {
       emit(AppSessionFailure(e.toString()));
     }
+  }
+
+  Future<SubscriptionEntity?> _getSubscription(UserModel user) {
+    if (user.type == 'user') {
+      return Future.value(null);
+    }
+
+    return getSubscriptionUseCase(user.uid);
   }
 
   /// Logout

@@ -5,7 +5,7 @@ import '../repos/package_repo.dart';
 
 @injectable
 class GetPackageUseCase {
-  final PlansRepo repository;
+  final PackageRepo repository;
 
   GetPackageUseCase(this.repository);
 

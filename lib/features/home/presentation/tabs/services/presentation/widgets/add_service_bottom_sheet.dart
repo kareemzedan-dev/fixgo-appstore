@@ -4,6 +4,7 @@
 /// Clean Architecture + MVVM
 library;
 
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -154,6 +155,9 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
 
         category: selectedCategory!,
         serviceCategory: selectedService!,
+        isProviderActive:
+            context.read<AppSessionCubit>().currentSubscription?.status.value !=
+            SubscriptionStatus.expired.value,
 
         city: user.city ?? "",
         neighborhood: user.district ?? "",

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
@@ -45,16 +44,25 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.1)
+        : const Color(0xFFE8E8E8);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSizes.w(16),
+        vertical: AppSizes.h(10),
+      ),
       child: Row(
         children: [
           /// Search Field
           Expanded(
             child: Container(
-              height: AppSizes.h(60),
+              height: AppSizes.h(54),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppSizes.r(16)),
               ),
 
               /// لو مجرد فتح صفحة فقط
@@ -63,14 +71,17 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                       onTap: () {
                         context.push("/search");
                       },
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppSizes.r(16)),
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: AppSizes.w(16),
                         ),
                         decoration: BoxDecoration(
-                          color: ColorsManager.darkGrey.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(16),
+                          color: fieldColor,
+                          border: Border.all(color: borderColor),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.r(16),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -85,7 +96,9 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                               AppLocalizations.of(context).searchForService,
                               style: TextStyle(
                                 fontSize: AppSizes.sp(14),
-                                color: ColorsManager.darkGrey,
+                                color: ColorsManager.darkGrey.withValues(
+                                  alpha: 0.9,
+                                ),
                               ),
                             ),
                           ],
@@ -115,7 +128,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                       },
 
                       decoration: InputDecoration(
-                        fillColor: ColorsManager.darkGrey.withOpacity(0.1),
+                        fillColor: fieldColor,
                         hintText: AppLocalizations.of(context).searchForService,
                         hintStyle: TextStyle(
                           fontSize: AppSizes.sp(14),
@@ -123,16 +136,21 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                         ),
                         filled: true,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(AppSizes.r(16)),
+                          borderSide: BorderSide(color: borderColor),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(AppSizes.r(16)),
+                          borderSide: BorderSide(color: borderColor),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(AppSizes.r(16)),
+                          borderSide: BorderSide(
+                            color: ColorsManager.primaryColor.withValues(
+                              alpha: 0.75,
+                            ),
+                            width: 1.4,
+                          ),
                         ),
                         prefixIcon: Padding(
                           padding: EdgeInsets.all(AppSizes.w(14)),
@@ -147,19 +165,23 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
           ),
 
           if (widget.showfiler == true) ...[
-            const SizedBox(width: 12),
+            SizedBox(width: AppSizes.w(10)),
 
             /// Filter Button
             GestureDetector(
               onTap: widget.onFilter,
               child: Container(
                 width: AppSizes.w(46),
-                height: AppSizes.h(52),
+                height: AppSizes.h(54),
                 decoration: BoxDecoration(
-                  color: const Color(0xff2A4365),
-                  borderRadius: BorderRadius.circular(12),
+                  color: ColorsManager.primaryColor,
+                  borderRadius: BorderRadius.circular(AppSizes.r(16)),
                 ),
-                child: const Icon(Icons.tune, color: Colors.white, size: 26),
+                child: Icon(
+                  Icons.tune_rounded,
+                  color: Colors.white,
+                  size: AppSizes.w(22),
+                ),
               ),
             ),
           ],

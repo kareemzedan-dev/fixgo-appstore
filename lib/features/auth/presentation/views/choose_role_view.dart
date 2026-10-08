@@ -27,12 +27,9 @@ class _ChooseRoleViewState extends State<ChooseRoleView> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24.0,
-              vertical: 36.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AuthHeader(
                   title: l10n.iAm,
@@ -43,11 +40,12 @@ class _ChooseRoleViewState extends State<ChooseRoleView> {
                   },
                 ),
 
-                SizedBox(height: AppSizes.h(32)),
+                SizedBox(height: AppSizes.h(28)),
 
                 RoleCard(
                   title: l10n.serviceProviderRole,
                   subtitle: l10n.serviceProviderRoleSubtitle,
+                  icon: Icons.handyman_outlined,
                   isSelected: selectedIndex == 0,
                   onTap: () {
                     setState(() {
@@ -56,11 +54,12 @@ class _ChooseRoleViewState extends State<ChooseRoleView> {
                   },
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: AppSizes.h(14)),
 
                 RoleCard(
                   title: l10n.findServiceRole,
                   subtitle: l10n.findServiceRoleSubtitle,
+                  icon: Icons.search_rounded,
                   isSelected: selectedIndex == 1,
                   onTap: () {
                     setState(() {
@@ -69,7 +68,7 @@ class _ChooseRoleViewState extends State<ChooseRoleView> {
                   },
                 ),
 
-                SizedBox(height: AppSizes.h(32)),
+                SizedBox(height: AppSizes.h(28)),
 
                 CustomButton(
                   text: l10n.continueLabel,

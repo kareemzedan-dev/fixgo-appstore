@@ -836,6 +836,12 @@ abstract class AppLocalizations {
   /// **'هذا الرقم غير مسجل'**
   String get phoneNotRegistered;
 
+  /// No description provided for @phoneAlreadyRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف مسجل بالفعل'**
+  String get phoneAlreadyRegistered;
+
   /// No description provided for @guestNotLoggedIn.
   ///
   /// In ar, this message translates to:
@@ -2563,6 +2569,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم رفض صلاحية الموقع نهائياً، افتح الإعدادات لتفعيلها'**
   String get locationPermissionDeniedForever;
+
+  /// No description provided for @openLocationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openLocationSettings;
+
+  /// No description provided for @continueWithoutLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة بدون تحديد الموقع'**
+  String get continueWithoutLocation;
+
+  /// No description provided for @selectLocationOnMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الخريطة لتحديد موقعك'**
+  String get selectLocationOnMap;
 
   /// No description provided for @addressSeparator.
   ///

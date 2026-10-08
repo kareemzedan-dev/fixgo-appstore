@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -52,6 +53,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw Exception("رقم الهاتف مسجل بالفعل");
     }
 
+    final isSubscriptionAccount = type != 'user';
+
     final email = "$phone@fixgo.com";
 
     final credential = await auth.createUserWithEmailAndPassword(
@@ -73,14 +76,51 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       yearsOfExperience: yearsOfExperience ?? 0,
       state: "1",
     );
-    await doc.set({
+    final userData = {
       ...user.toMap(),
       'professionId':
           SearchHelper.professionId(user.profession) ?? user.profession,
       'serviceCategoryId': ServiceCategories.categoryId(user.serviceCategory),
-    });
+    };
+
+    if (isSubscriptionAccount) {
+      final now = DateTime.now();
+      final subscription = firestore.collection('subscriptions').doc();
+      final batch = firestore.batch()
+        ..set(doc, userData)
+        ..set(subscription, {
+          'userId': uid,
+          'startDate': Timestamp.fromDate(now),
+          'endDate': Timestamp.fromDate(_addMonths(now, 2)),
+          'status': SubscriptionStatus.trial.value,
+          'price': 0,
+          'createdAt': Timestamp.fromDate(now),
+        });
+      await batch.commit();
+    } else {
+      await doc.set(userData);
+    }
 
     await sessionLocalDataSource.saveUser(user);
+  }
+
+  DateTime _addMonths(DateTime date, int months) {
+    final targetMonth = date.month + months;
+    final lastDayOfTargetMonth = DateTime(date.year, targetMonth + 1, 0).day;
+    final targetDay = date.day > lastDayOfTargetMonth
+        ? lastDayOfTargetMonth
+        : date.day;
+
+    return DateTime(
+      date.year,
+      targetMonth,
+      targetDay,
+      date.hour,
+      date.minute,
+      date.second,
+      date.millisecond,
+      date.microsecond,
+    );
   }
 
   @override
@@ -298,7 +338,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       documentsToDelete.addAll(comments.docs.map((doc) => doc.reference));
       documentsToDelete.add(offer.reference);
     }
-
+    final subscriptions = await firestore
+        .collection('subscriptions')
+        .where('userId', isEqualTo: uid)
+        .get();
+    documentsToDelete.addAll(
+      subscriptions.docs.map((document) => document.reference),
+    );
     final chats = await firestore
         .collection('chats')
         .where('users', arrayContains: uid)

@@ -62,6 +62,7 @@ class OfferEntity {
 
   /// ترتيب مخصص
   final int? order;
+  final bool isProviderActive;
 
   final double distance;
 
@@ -85,6 +86,7 @@ class OfferEntity {
     required this.phone,
 
     required this.isVerified,
+    required this.isProviderActive,
 
     this.userName,
     this.userImageUrl,
@@ -168,6 +170,7 @@ class OfferEntity {
       longitude: longitude ?? this.longitude,
       isSponsored: isSponsored ?? this.isSponsored,
       sp: sp ?? this.sp,
+      isProviderActive: isViewSponsored ?? this.isProviderActive,
       isViewSponsored: isViewSponsored ?? this.isViewSponsored,
       remainingViews: remainingViews ?? this.remainingViews,
       totalViews: totalViews ?? this.totalViews,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
+import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/worker_card.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/worker_shimmer_list_horizontal.dart';
 import 'package:fixgo/features/offers/domain/entities/offer_entity.dart';
@@ -27,6 +28,7 @@ class HomeOffersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleOffers = offers
         .where(
           (offer) =>
@@ -39,25 +41,70 @@ class HomeOffersSection extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.w(16)),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: AppSizes.p16,
-                  fontWeight: FontWeight.bold,
+              Container(
+                width: AppSizes.w(3),
+                height: AppSizes.h(22),
+                decoration: BoxDecoration(
+                  color: ColorsManager.secondaryColor,
+                  borderRadius: BorderRadius.circular(AppSizes.r(4)),
                 ),
               ),
-              InkWell(
-                onTap: onShowAll,
-                child: Text(AppLocalizations.of(context).showAll),
+              SizedBox(width: AppSizes.w(9)),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: AppSizes.sp(16),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Material(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : ColorsManager.primaryColor.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppSizes.r(12)),
+                child: InkWell(
+                  onTap: onShowAll,
+                  borderRadius: BorderRadius.circular(AppSizes.r(12)),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSizes.w(10),
+                      vertical: AppSizes.h(7),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          AppLocalizations.of(context).showAll,
+                          style: TextStyle(
+                            color: isDark
+                                ? Colors.white
+                                : ColorsManager.primaryColor,
+                            fontSize: AppSizes.sp(11),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(width: AppSizes.w(3)),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          color: isDark
+                              ? Colors.white
+                              : ColorsManager.primaryColor,
+                          size: AppSizes.w(14),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        SizedBox(height: AppSizes.p8),
+        SizedBox(height: AppSizes.h(12)),
         if (isLoading && offers.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
@@ -67,8 +114,19 @@ class HomeOffersSection extends StatelessWidget {
           )
         else if (offers.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(24),
-            child: Center(child: Text(emptyMessage)),
+            padding: EdgeInsets.all(AppSizes.w(24)),
+            child: Center(
+              child: Text(
+                emptyMessage,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                  fontSize: AppSizes.sp(13),
+                ),
+              ),
+            ),
           )
         else
           Padding(

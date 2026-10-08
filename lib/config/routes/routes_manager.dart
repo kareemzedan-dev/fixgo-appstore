@@ -289,8 +289,8 @@ class AppRouter {
 
           return ConfirmLocationView(
             type: data["type"],
-            latitude: data["latitude"],
-            longitude: data["longitude"],
+            latitude: data["latitude"] as double?,
+            longitude: data["longitude"] as double?,
           );
         },
       ),

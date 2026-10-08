@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:injectable/injectable.dart';
 
-import '../data_sources/plans_remote_data_source.dart';
+import '../data_sources/package_remote_data_source.dart';
 import '../models/package.dart';
 
-@Injectable(as: PlansRemoteDataSource)
-class PlansRemoteDataSourceImpl implements PlansRemoteDataSource {
+@Injectable(as: PackageRemoteDataSource)
+class PackageRemoteDataSourceImpl implements PackageRemoteDataSource {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final String docId = "current";
 
@@ -22,5 +22,21 @@ class PlansRemoteDataSourceImpl implements PlansRemoteDataSource {
     }
 
     return Package.fromMap(data);
+  }
+
+  @override
+  Future<Subscription?> getSubscription(String userId) async {
+    final result = await _firestore
+        .collection("subscriptions")
+        .where('userId', isEqualTo: userId)
+        .limit(1)
+        .get();
+
+    if (result.docs.isEmpty) {
+      return null;
+    }
+
+    final document = result.docs.first;
+    return Subscription.fromMap(document.id, document.data());
   }
 }

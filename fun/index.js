@@ -2,7 +2,9 @@ const { onRequest } = require("firebase-functions/v2/https");
 const {
   onDocumentCreated,
   onDocumentUpdated,
+  onDocumentWritten,
 } = require("firebase-functions/v2/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
 const crypto = require("crypto");
 const cors = require("cors")({ origin: true });
@@ -423,5 +425,59 @@ exports.onVerificationStatusChanged = onDocumentUpdated(
         pushSent: false,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
+  },
+);
+
+async function updateProviderOffersActiveStatus(userId, isActive) {
+  const offers = admin.firestore().collection("offers");
+  const offersSnap = await offers.where("userId", "==", userId).get();
+
+  for (let offset = 0; offset < offersSnap.docs.length; offset += 500) {
+    const batch = admin.firestore().batch();
+    for (const offer of offersSnap.docs.slice(offset, offset + 500)) {
+      batch.update(offer.ref, { isProviderActive: isActive });
+    }
+    await batch.commit();
+  }
+}
+
+exports.onSubscriptionActivated = onDocumentWritten(
+  "subscriptions/{subId}",
+  async (event) => {
+    const before = event.data?.before.data();
+    const sub = event.data?.after.data();
+    if (!sub || (before && before.status === sub.status)) return;
+    if (!sub.userId) {
+      throw new Error("Subscription is missing userId.");
+    }
+
+    const isActive = sub.status === "active" || sub.status === "trial";
+    await updateProviderOffersActiveStatus(sub.userId, isActive);
+  },
+);
+
+exports.checkExpiredSubscriptions = onSchedule(
+  { schedule: "0 0 * * *", timeZone: "Asia/Muscat" },
+  async (event) => {
+    const scheduledMidnight = admin.firestore.Timestamp.fromDate(
+      new Date(event.scheduleTime),
+    );
+    const expiredSubs = await admin
+      .firestore()
+      .collection("subscriptions")
+      .where("status", "in", ["active", "trial"])
+      .where("endDate", "<", scheduledMidnight)
+      .get();
+
+    for (let offset = 0; offset < expiredSubs.docs.length; offset += 500) {
+      const batch = admin.firestore().batch();
+      for (const subscription of expiredSubs.docs.slice(
+        offset,
+        offset + 500,
+      )) {
+        batch.update(subscription.ref, { status: "expired" });
+      }
+      await batch.commit();
+    }
   },
 );

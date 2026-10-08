@@ -89,18 +89,20 @@ import '../../features/favorite/domain/use_cases/toggle_favorite_use_case.dart'
     as _i528;
 import '../../features/favorite/presentation/manager/favorite_cubit/favorite_cubit.dart'
     as _i906;
-import '../../features/home/presentation/tabs/account/data/data_sources/plans_remote_data_source.dart'
-    as _i964;
-import '../../features/home/presentation/tabs/account/data/data_sources_impl/plans_remote_data_source_impl.dart'
-    as _i926;
+import '../../features/home/presentation/tabs/account/data/data_sources/package_remote_data_source.dart'
+    as _i206;
+import '../../features/home/presentation/tabs/account/data/data_sources_impl/package_remote_data_source_impl.dart'
+    as _i326;
 import '../../features/home/presentation/tabs/account/data/repos/package_repo_impl.dart'
-    as _i346;
+    as _i387;
 import '../../features/home/presentation/tabs/account/domain/repos/package_repo.dart'
-    as _i90;
+    as _i851;
 import '../../features/home/presentation/tabs/account/domain/use_cases/get_package_use_case.dart'
-    as _i887;
+    as _i852;
+import '../../features/home/presentation/tabs/account/domain/use_cases/get_subscription_use_case.dart'
+    as _i10;
 import '../../features/home/presentation/tabs/account/presentation/manager/subscription/subscription_cubit.dart'
-    as _i176;
+    as _i772;
 import '../../features/notifications/data/data_sources/notifications_remote_data_source.dart'
     as _i362;
 import '../../features/notifications/data/data_sources_impl/notifications_remote_data_source_impl.dart'
@@ -322,14 +324,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i974.FirebaseFirestore>(),
       ),
     );
+    gh.factory<_i206.PackageRemoteDataSource>(
+      () => _i326.PackageRemoteDataSourceImpl(),
+    );
+    gh.factory<_i851.PackageRepo>(
+      () => _i387.PackageRepoImpl(gh<_i206.PackageRemoteDataSource>()),
+    );
     gh.factory<_i874.BoostPackageRemoteDataSource>(
       () => _i285.BoostPackageRemoteDataSourceImpl(),
     );
     gh.factory<_i25.AuthRemoteDataSource>(
       () => _i154.AuthRemoteDataSourceImpl(gh<_i332.SessionLocalDataSource>()),
-    );
-    gh.factory<_i964.PlansRemoteDataSource>(
-      () => _i926.PlansRemoteDataSourceImpl(),
     );
     gh.factory<_i21.GetOnboardingFinishedUseCase>(
       () => _i21.GetOnboardingFinishedUseCase(
@@ -401,9 +406,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i65.StoriesRepo>(
       () => _i177.StoriesRepoImpl(gh<_i584.StoriesRemoteDataSource>()),
     );
-    gh.factory<_i90.PlansRepo>(
-      () => _i346.PlansRepoImpl(gh<_i964.PlansRemoteDataSource>()),
-    );
     gh.factory<_i886.AddBoostPackageUseCase>(
       () => _i886.AddBoostPackageUseCase(gh<_i192.BoostPackageRepository>()),
     );
@@ -467,6 +469,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1063.OffersRepo>(
       () => _i159.OffersRepoImpl(gh<_i584.OffersRemoteDataSource>()),
     );
+    gh.factory<_i852.GetPackageUseCase>(
+      () => _i852.GetPackageUseCase(gh<_i851.PackageRepo>()),
+    );
+    gh.factory<_i10.GetSubscriptionUseCase>(
+      () => _i10.GetSubscriptionUseCase(gh<_i851.PackageRepo>()),
+    );
     gh.factory<_i238.UpdateUserImageUseCase>(
       () => _i238.UpdateUserImageUseCase(gh<_i877.AuthRepo>()),
     );
@@ -501,9 +509,6 @@ extension GetItInjectableX on _i174.GetIt {
         verifyUpdatePhoneOtpUseCase: gh<_i637.VerifyUpdatePhoneOtpUseCase>(),
       ),
     );
-    gh.factory<_i887.GetPackageUseCase>(
-      () => _i887.GetPackageUseCase(gh<_i90.PlansRepo>()),
-    );
     gh.factory<_i308.FavoriteRepo>(
       () => _i487.FavoriteRepoImpl(gh<_i749.FavoriteRemoteDataSource>()),
     );
@@ -522,12 +527,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i28.ReviewsRepo>(
       () => _i914.ReviewsRepoImpl(
         remoteDataSource: gh<_i293.ReviewsRemoteDataSource>(),
-      ),
-    );
-    gh.factory<_i472.AppSessionCubit>(
-      () => _i472.AppSessionCubit(
-        gh<_i332.SessionLocalDataSource>(),
-        gh<_i931.CheckUserStateUsecase>(),
       ),
     );
     gh.factory<_i563.DeleteAllNotificationsUseCase>(
@@ -613,18 +612,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i624.WatchBoostOfferStatusUseCase>(
       () => _i624.WatchBoostOfferStatusUseCase(gh<_i1063.OffersRepo>()),
     );
-    gh.factory<_i412.OffersCubit>(
-      () => _i412.OffersCubit(
-        gh<_i165.GetOffersUseCase>(),
-        gh<_i492.GetNearbyOffersUseCase>(),
-        gh<_i706.GetRecommendedOffersUseCase>(),
-        gh<_i920.GetSimilarOffersUseCase>(),
-        gh<_i362.ToggleFollowUseCase>(),
-        gh<_i83.GetFollowingUsersUseCase>(),
-        gh<_i156.GetFollowingOffersUseCase>(),
-        gh<_i472.AppSessionCubit>(),
-        gh<_i611.GetMyServicesUseCase>(),
-        gh<_i655.GetFollowingUsersDataUseCase>(),
+    gh.factory<_i472.AppSessionCubit>(
+      () => _i472.AppSessionCubit(
+        gh<_i332.SessionLocalDataSource>(),
+        gh<_i931.CheckUserStateUsecase>(),
+        gh<_i10.GetSubscriptionUseCase>(),
       ),
     );
     gh.factory<_i996.AddStoryUseCase>(
@@ -645,8 +637,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i693.UploadStoryImageUseCase>(
       () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
     );
-    gh.factory<_i176.SubscriptionCubit>(
-      () => _i176.SubscriptionCubit(gh<_i887.GetPackageUseCase>()),
+    gh.factory<_i772.SubscriptionCubit>(
+      () => _i772.SubscriptionCubit(gh<_i852.GetPackageUseCase>()),
     );
     gh.factory<_i421.GetFavoriteOffersUseCase>(
       () => _i421.GetFavoriteOffersUseCase(gh<_i308.FavoriteRepo>()),
@@ -772,6 +764,20 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i308.AddServiceCubit(
         gh<_i2.AddServiceUseCase>(),
         gh<_i499.UploadOfferImagesUseCase>(),
+      ),
+    );
+    gh.factory<_i412.OffersCubit>(
+      () => _i412.OffersCubit(
+        gh<_i165.GetOffersUseCase>(),
+        gh<_i492.GetNearbyOffersUseCase>(),
+        gh<_i706.GetRecommendedOffersUseCase>(),
+        gh<_i920.GetSimilarOffersUseCase>(),
+        gh<_i362.ToggleFollowUseCase>(),
+        gh<_i83.GetFollowingUsersUseCase>(),
+        gh<_i156.GetFollowingOffersUseCase>(),
+        gh<_i472.AppSessionCubit>(),
+        gh<_i611.GetMyServicesUseCase>(),
+        gh<_i655.GetFollowingUsersDataUseCase>(),
       ),
     );
     gh.factory<_i209.ChatsCubit>(

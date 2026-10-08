@@ -96,7 +96,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         /// User Not Found
         if (state is AuthUserNotFound) {
           CustomTopMessage.show(
@@ -129,9 +129,11 @@ class _LoginViewBodyState extends State<LoginViewBody> {
             type: MessageType.success,
           );
 
-          context.read<AppSessionCubit>().loadUser();
+          await context.read<AppSessionCubit>().loadUser();
+          if (!context.mounted) return;
 
           Future.delayed(const Duration(milliseconds: 800), () {
+            if (!context.mounted) return;
             context.go("/home/home");
           });
         }
@@ -140,7 +142,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
         final bool isLoading = state is AuthLoading;
 
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: SingleChildScrollView(
             child: Form(
               key: formKey,
@@ -155,7 +157,7 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     showBack: true,
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
                   LoginFormSection(
                     phoneController: phoneController,
                     passwordController: passwordController,
@@ -163,20 +165,25 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     onForgotPassword: () => context.push("/forgot_password"),
                     onLogin: () => _login(context),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   Container(
                     width: double.infinity,
-                    height: 45,
+                    height: 52,
                     child: InkWell(
                       onTap: () => context.push("/role_selection"),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(14),
                       child: Ink(
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: ColorsManager.secondaryColor,
-                            width: 1.2,
+                          color: ColorsManager.secondaryColor.withValues(
+                            alpha: 0.07,
                           ),
-                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: ColorsManager.secondaryColor.withValues(
+                              alpha: 0.45,
+                            ),
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,

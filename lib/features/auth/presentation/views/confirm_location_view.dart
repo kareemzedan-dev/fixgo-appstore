@@ -8,14 +8,14 @@ import 'package:fixgo/features/auth/presentation/widgets/location_confirmation_s
 
 class ConfirmLocationView extends StatefulWidget {
   final String type;
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
 
   const ConfirmLocationView({
     super.key,
     required this.type,
-    required this.latitude,
-    required this.longitude,
+    this.latitude,
+    this.longitude,
   });
 
   @override
@@ -23,30 +23,51 @@ class ConfirmLocationView extends StatefulWidget {
 }
 
 class _ConfirmLocationViewState extends State<ConfirmLocationView> {
+  static const LatLng _defaultMapCenter = LatLng(23.5880, 58.3829);
+
   Map<String, String> address = {};
+  LatLng? _selectedPosition;
 
   @override
   void initState() {
     super.initState();
-    loadAddress();
+    final latitude = widget.latitude;
+    final longitude = widget.longitude;
+    if (latitude != null && longitude != null) {
+      final position = LatLng(latitude, longitude);
+      _selectedPosition = position;
+      loadAddress(position);
+    }
   }
 
-  Future<void> loadAddress() async {
-    final result = await getAddressParts(widget.latitude, widget.longitude);
+  Future<void> loadAddress(LatLng position) async {
+    final result = await getAddressParts(position.latitude, position.longitude);
 
+    if (!mounted || _selectedPosition != position) return;
     setState(() {
       address = result;
     });
   }
 
+  void _selectLocation(LatLng position) {
+    setState(() {
+      _selectedPosition = position;
+      address = {};
+    });
+    loadAddress(position);
+  }
+
   void _showAddressDetails() {
+    final position = _selectedPosition;
+    if (position == null) return;
+
     showModalBottomSheet(
       context: context,
       builder: (_) {
         return AddressDetailsBottomSheet(
           address: address,
-          latitude: widget.latitude,
-          longitude: widget.longitude,
+          latitude: position.latitude,
+          longitude: position.longitude,
         );
       },
     );
@@ -54,15 +75,8 @@ class _ConfirmLocationViewState extends State<ConfirmLocationView> {
 
   @override
   Widget build(BuildContext context) {
-    final LatLng currentPosition = LatLng(widget.latitude, widget.longitude);
-
-    final Set<Marker> markers = {
-      Marker(
-        markerId: const MarkerId("current_location"),
-        position: currentPosition,
-      ),
-    };
-    if (kIsWeb) {
+    final selectedPosition = _selectedPosition;
+    if (kIsWeb && widget.latitude != null && widget.longitude != null) {
       return Scaffold(
         backgroundColor: Colors.white,
         body: SafeArea(
@@ -81,13 +95,15 @@ class _ConfirmLocationViewState extends State<ConfirmLocationView> {
           children: [
             Expanded(
               child: LocationMapSection(
-                currentPosition: currentPosition,
-                markers: markers,
+                initialPosition: selectedPosition ?? _defaultMapCenter,
+                selectedPosition: selectedPosition,
+                onLocationSelected: _selectLocation,
                 onBack: () => context.pop(),
               ),
             ),
             AddressConfirmationPanel(
               address: address,
+              isLocationSelected: selectedPosition != null,
               onAddAddressDetails: _showAddressDetails,
             ),
           ],

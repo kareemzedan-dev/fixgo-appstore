@@ -228,6 +228,8 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
         "serviceCategory": service.serviceCategory,
 
+        "isProviderActive": service.isProviderActive,
+
         "serviceId": ServiceCategories.serviceId(service.serviceCategory),
 
         "professionId": SearchHelper.professionId(userData["profession"] ?? ""),

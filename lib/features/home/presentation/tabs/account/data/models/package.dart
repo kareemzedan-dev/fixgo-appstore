@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../domain/entities/package_entity.dart';
 
 class Package {
@@ -21,6 +23,66 @@ class Package {
     return PackageEntity(
       companyPrice: companyPrice,
       freelancerPrice: freelancerPrice,
+    );
+  }
+}
+
+class Subscription {
+  final String id;
+  final String userId;
+  final DateTime startDate;
+  final DateTime endDate;
+  final SubscriptionStatus status;
+  final double price;
+  final DateTime createdAt;
+
+  const Subscription({
+    required this.id,
+    required this.userId,
+    required this.startDate,
+    required this.endDate,
+    required this.status,
+    required this.price,
+    required this.createdAt,
+  });
+
+  bool get isActiveNow =>
+      (status == SubscriptionStatus.active ||
+          status == SubscriptionStatus.trial) &&
+      endDate.isAfter(DateTime.now());
+
+  factory Subscription.fromMap(String id, Map<String, dynamic> map) {
+    return Subscription(
+      id: id,
+      userId: map['userId'] as String,
+      startDate: (map['startDate'] as Timestamp).toDate(),
+      endDate: (map['endDate'] as Timestamp).toDate(),
+      status: SubscriptionStatusX.fromString(map['status'] as String),
+      price: (map['price'] as num).toDouble(),
+      createdAt: (map['createdAt'] as Timestamp).toDate(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'userId': userId,
+      'startDate': Timestamp.fromDate(startDate),
+      'endDate': Timestamp.fromDate(endDate),
+      'status': status.value,
+      'price': price,
+      'createdAt': Timestamp.fromDate(createdAt),
+    };
+  }
+
+  SubscriptionEntity toEntity() {
+    return SubscriptionEntity(
+      id: id,
+      userId: userId,
+      startDate: startDate,
+      endDate: endDate,
+      status: status,
+      price: price,
+      createdAt: createdAt,
     );
   }
 }

@@ -36,6 +36,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AppSessionCubit, AppSessionState>(
       builder: (context, sessionState) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         String userName = AppLocalizations.of(context).user;
         String? role;
 
@@ -48,50 +49,71 @@ class HomeHeader extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(
             horizontal: AppSizes.p20,
-            vertical: AppSizes.p16,
+            vertical: AppSizes.p12,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               /// 👇 الحل هنا
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
+                    Container(
+                      width: AppSizes.w(3),
+                      height: AppSizes.h(42),
+                      decoration: BoxDecoration(
+                        color: ColorsManager.secondaryColor,
+                        borderRadius: BorderRadius.circular(AppSizes.r(4)),
+                      ),
+                    ),
+                    SizedBox(width: AppSizes.w(9)),
+                    Container(
+                      width: AppSizes.w(38),
+                      height: AppSizes.w(38),
+                      decoration: BoxDecoration(
+                        color: ColorsManager.secondaryColor.withValues(
+                          alpha: 0.09,
+                        ),
+                        borderRadius: BorderRadius.circular(AppSizes.r(13)),
+                      ),
+                      child: Center(
+                        child: Image.asset(
+                          AssetsManager.hi,
+                          width: AppSizes.w(21),
+                          height: AppSizes.w(21),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: AppSizes.w(10)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
                             AppLocalizations.of(context).homeGreeting(userName),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppSizes.sp(20),
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontSize: AppSizes.sp(18),
                               fontWeight: FontWeight.w700,
+                              height: 1.35,
                             ),
                           ),
-                        ),
-
-                        SizedBox(width: AppSizes.w(4)),
-
-                        Image.asset(
-                          AssetsManager.hi,
-                          width: AppSizes.w(16),
-                          height: AppSizes.w(16),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: AppSizes.h(4)),
-
-                    Text(
-                      _getSubtitle(context, role),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppSizes.sp(12),
-                        fontWeight: FontWeight.w600,
-                        color: ColorsManager.darkGrey,
+                          SizedBox(height: AppSizes.h(3)),
+                          Text(
+                            _getSubtitle(context, role),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppSizes.sp(12),
+                              fontWeight: FontWeight.w400,
+                              color: isDark
+                                  ? Colors.white70
+                                  : ColorsManager.darkGrey,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -175,20 +197,26 @@ class NotificationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.1)
+        : const Color(0xFFE8E8E8);
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: AppSizes.w(40),
-          height: AppSizes.h(40),
+          width: AppSizes.w(42),
+          height: AppSizes.h(42),
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isDark ? const Color(0Xff1E1E1E) : ColorsManager.grey,
+            color: isDark ? const Color(0Xff1E1E1E) : Colors.white,
+            borderRadius: BorderRadius.circular(AppSizes.r(14)),
+            border: Border.all(color: borderColor),
           ),
           child: Center(
             child: Image.asset(
-              color: isDark ? Color(0xFFF0F0F1) : Colors.black,
+              color: isDark
+                  ? const Color(0xFFF0F0F1)
+                  : ColorsManager.primaryColor,
               icon,
               height: AppSizes.w(20),
               width: AppSizes.w(20),
@@ -201,9 +229,16 @@ class NotificationIcon extends StatelessWidget {
             top: 0,
             left: 0,
             child: Container(
-              padding: EdgeInsets.all(AppSizes.p4),
+              constraints: BoxConstraints(
+                minWidth: AppSizes.w(17),
+                minHeight: AppSizes.h(17),
+              ),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSizes.w(4),
+                vertical: AppSizes.h(2),
+              ),
               decoration: const BoxDecoration(
-                color: Colors.red,
+                color: ColorsManager.secondaryColor,
                 shape: BoxShape.circle,
               ),
               child: Text(

@@ -17,33 +17,39 @@ class HomeSliderView extends StatelessWidget {
   Widget build(BuildContext context) {
     return CarouselSlider(
       options: CarouselOptions(
-        height: 180,
+        height: 172,
         autoPlay: true,
         enlargeCenterPage: true,
         aspectRatio: 16 / 9,
-        autoPlayCurve: Curves.easeInBack,
+        autoPlayCurve: Curves.easeOutCubic,
         enableInfiniteScroll: true,
 
         autoPlayAnimationDuration: Duration(milliseconds: 800),
-        viewportFraction: 0.7,
+        viewportFraction: 0.88,
       ),
       items: images.map((url) {
         return Builder(
           builder: (BuildContext context) {
             return Container(
               width: MediaQuery.of(context).size.width,
-              margin: EdgeInsets.symmetric(horizontal: 4),
+              margin: EdgeInsets.symmetric(horizontal: 3),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 color: ColorsManager.primaryColor.withValues(alpha: 0.9),
-                boxShadow: [
-                  BoxShadow(
-                    blurRadius: 16,
-                    // spreadRadius: 2,
-                    offset: Offset(0.1, 0.8),
-                    color: ColorsManager.darkGrey,
-                  ),
-                ],
+                // boxShadow: [
+                //   BoxShadow(
+                //     color: Colors.grey[200]!,
+                //     offset: Offset(5.0, 5.0),
+                //     blurRadius: 10.0,
+                //     spreadRadius: 2.0,
+                //   ), //BoxShadow
+                //   BoxShadow(
+                //     color: Colors.white,
+                //     offset: const Offset(0.0, 0.0),
+                //     blurRadius: 0.0,
+                //     spreadRadius: 0.0,
+                //   ),
+                // ],
                 image: DecorationImage(
                   image: AssetImage(url),
                   fit: BoxFit.cover,

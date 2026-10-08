@@ -35,7 +35,7 @@ class _RegisterOtpViewState extends State<RegisterOtpView> {
     return BlocProvider(
       create: (_) => getIt<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
-        listener: (context, state) {
+        listener: (context, state) async {
           if (state is AuthSuccess && state.message == 'account_created') {
             CustomTopMessage.show(
               context,
@@ -44,7 +44,8 @@ class _RegisterOtpViewState extends State<RegisterOtpView> {
             );
 
             FcmService.syncToken();
-            context.read<AppSessionCubit>().loadUser();
+            await context.read<AppSessionCubit>().loadUser();
+            if (!context.mounted) return;
             context.read<ChatsCubit>().getChats();
 
             Future.delayed(const Duration(milliseconds: 800), () {

@@ -78,14 +78,16 @@ class WebLocationConfirmationContent extends StatelessWidget {
 }
 
 class LocationMapSection extends StatelessWidget {
-  final LatLng currentPosition;
-  final Set<Marker> markers;
+  final LatLng initialPosition;
+  final LatLng? selectedPosition;
+  final ValueChanged<LatLng> onLocationSelected;
   final VoidCallback onBack;
 
   const LocationMapSection({
     super.key,
-    required this.currentPosition,
-    required this.markers,
+    required this.initialPosition,
+    required this.selectedPosition,
+    required this.onLocationSelected,
     required this.onBack,
   });
 
@@ -97,10 +99,18 @@ class LocationMapSection extends StatelessWidget {
       children: [
         GoogleMap(
           initialCameraPosition: CameraPosition(
-            target: currentPosition,
-            zoom: 16,
+            target: initialPosition,
+            zoom: selectedPosition == null ? 6 : 16,
           ),
-          markers: markers,
+          onTap: onLocationSelected,
+          markers: selectedPosition == null
+              ? const {}
+              : {
+                  Marker(
+                    markerId: const MarkerId("selected_location"),
+                    position: selectedPosition!,
+                  ),
+                },
           zoomControlsEnabled: false,
           myLocationEnabled: false,
           myLocationButtonEnabled: false,
@@ -149,7 +159,9 @@ class LocationMapSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      l10n.useCurrentLocation,
+                      selectedPosition == null
+                          ? l10n.selectLocationOnMap
+                          : l10n.locationSelected,
                       style: TextStyle(
                         fontSize: AppSizes.sp(10),
                         fontWeight: FontWeight.w500,
@@ -175,11 +187,13 @@ class LocationMapSection extends StatelessWidget {
 
 class AddressConfirmationPanel extends StatelessWidget {
   final Map<String, String> address;
+  final bool isLocationSelected;
   final VoidCallback onAddAddressDetails;
 
   const AddressConfirmationPanel({
     super.key,
     required this.address,
+    required this.isLocationSelected,
     required this.onAddAddressDetails,
   });
 
@@ -217,11 +231,13 @@ class AddressConfirmationPanel extends StatelessWidget {
               SizedBox(width: AppSizes.w(10)),
               Expanded(
                 child: Text(
-                  l10n.addressSummary(
-                    address["street"] ?? "",
-                    address["district"] ?? "",
-                    address["city"] ?? "",
-                  ),
+                  isLocationSelected
+                      ? l10n.addressSummary(
+                          address["street"] ?? "",
+                          address["district"] ?? "",
+                          address["city"] ?? "",
+                        )
+                      : l10n.selectLocationOnMap,
                   textAlign: TextAlign.right,
                   style: TextStyle(
                     fontSize: AppSizes.sp(12),
@@ -232,11 +248,13 @@ class AddressConfirmationPanel extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: AppSizes.h(24)),
-          CustomButton(
-            text: l10n.addAddressDetails,
-            onPressed: onAddAddressDetails,
-          ),
+          if (isLocationSelected) ...[
+            SizedBox(height: AppSizes.h(24)),
+            CustomButton(
+              text: l10n.addAddressDetails,
+              onPressed: onAddAddressDetails,
+            ),
+          ],
         ],
       ),
     );

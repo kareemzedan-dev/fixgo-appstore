@@ -135,7 +135,7 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
     return BlocProvider(
       create: (_) => getIt<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
-        listener: (context, state) {
+        listener: (context, state) async {
           if (state is AuthLoading) {
             setState(() {
               isLoading = true;
@@ -157,7 +157,8 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
 
             FcmService.syncToken();
 
-            context.read<AppSessionCubit>().loadUser();
+            await context.read<AppSessionCubit>().loadUser();
+            if (!context.mounted) return;
             context.read<ChatsCubit>().getChats();
 
             Future.delayed(const Duration(milliseconds: 800), () {
@@ -191,6 +192,16 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
                       ).indexOf(selectedYears!)]
                     : 0,
               },
+            );
+          }
+          if (state is AuthPhoneAlreadyRegistered) {
+            setState(() {
+              isLoading = false;
+            });
+
+            CustomTopErrorMessage.show(
+              context,
+              message: AppLocalizations.of(context).phoneAlreadyRegistered,
             );
           }
           if (state is AuthFailure) {

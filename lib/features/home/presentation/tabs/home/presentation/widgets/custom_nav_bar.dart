@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 
 class NavItemModel {
@@ -27,66 +26,43 @@ class CustomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.15),
-            blurRadius: 12,
-            spreadRadius: 1,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: BottomAppBar(
-        color: isDark ? Color(0Xff1E1E1E) : Colors.white,
-        shape: const TopFabNotch(),
-        notchMargin: 6,
-        elevation: 0,
-        child: SizedBox(
-          height: AppSizes.h(55),
-          child: Row(
-            children: [
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final itemColor = isDark
+        ? Colors.white.withValues(alpha: 0.58)
+        : ColorsManager.darkGrey;
+
+    return BottomAppBar(
+      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      shape: const CircularNotchedRectangle(),
+      notchMargin: AppSizes.w(6),
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: AppSizes.h(64),
+        child: Row(
+          children: [
+            for (var index = 0; index < 2; index++)
               Expanded(
                 child: _NavItem(
-                  icon: items[0].icon,
-                  label: items[0].label,
-                  active: currentIndex == 0,
-                  onTap: () => onTap(0),
+                  icon: items[index].icon,
+                  label: items[index].label,
+                  active: currentIndex == index,
+                  inactiveColor: itemColor,
+                  onTap: () => onTap(index),
                 ),
               ),
-
+            SizedBox(width: AppSizes.w(56)),
+            for (var index = 2; index < 4; index++)
               Expanded(
                 child: _NavItem(
-                  icon: items[1].icon,
-                  label: items[1].label,
-                  active: currentIndex == 1,
-                  onTap: () => onTap(1),
+                  icon: items[index].icon,
+                  label: items[index].label,
+                  active: currentIndex == index,
+                  inactiveColor: itemColor,
+                  onTap: () => onTap(index),
                 ),
               ),
-
-              const SizedBox(width: 50),
-
-              Expanded(
-                child: _NavItem(
-                  icon: items[2].icon,
-                  label: items[2].label,
-                  active: currentIndex == 2,
-                  onTap: () => onTap(2),
-                ),
-              ),
-
-              Expanded(
-                child: _NavItem(
-                  icon: items[3].icon,
-                  label: items[3].label,
-                  active: currentIndex == 3,
-                  onTap: () => onTap(3),
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -97,80 +73,54 @@ class _NavItem extends StatelessWidget {
   final String icon;
   final String label;
   final bool active;
+  final Color inactiveColor;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
     required this.label,
     required this.active,
+    required this.inactiveColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox.expand(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(
-              icon,
-              width: AppSizes.w(18),
-              height: AppSizes.h(18),
-              colorFilter: ColorFilter.mode(
-                active ? ColorsManager.primaryColor : Colors.grey,
-                BlendMode.srcIn,
-              ),
-            ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = isDark ? Colors.white : ColorsManager.primaryColor;
 
-            if (active)
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: AppSizes.sp(12),
-                  fontWeight: FontWeight.w600,
-                  color: ColorsManager.primaryColor,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox.expand(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                icon,
+                width: AppSizes.w(19),
+                height: AppSizes.h(19),
+                colorFilter: ColorFilter.mode(
+                  active ? activeColor : inactiveColor,
+                  BlendMode.srcIn,
                 ),
               ),
-          ],
+              SizedBox(height: AppSizes.h(3)),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppSizes.sp(10),
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? activeColor : inactiveColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
-  }
-}
-
-class TopFabNotch extends NotchedShape {
-  const TopFabNotch();
-
-  @override
-  Path getOuterPath(Rect host, Rect? guest) {
-    if (guest == null) {
-      return Path()..addRect(host);
-    }
-
-    final double notchRadius = guest.width / 2 + 10;
-    final double center = guest.center.dx;
-
-    final Path path = Path();
-
-    path.moveTo(host.left, host.top);
-
-    path.lineTo(center - notchRadius - 15, host.top);
-
-    path.quadraticBezierTo(
-      center,
-      host.top - notchRadius - 30,
-      center + notchRadius + 15,
-      host.top,
-    );
-
-    path.lineTo(host.right, host.top);
-    path.lineTo(host.right, host.bottom);
-    path.lineTo(host.left, host.bottom);
-    path.close();
-
-    return path;
   }
 }

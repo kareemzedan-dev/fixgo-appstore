@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
-import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/filter_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/home_offers_section.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/home_service_categories_section.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/search_and_filter.dart';
 import 'package:fixgo/features/home/presentation/widgets/home_header.dart';
-import 'package:fixgo/features/stories/presentation/widgets/Stories_bar.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
 import '../../../../../../offers/presentation/manager/offers_cubit/offers_cubit.dart';
@@ -22,6 +20,7 @@ class HomeTabViewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final userCity =
         context
             .read<AppSessionCubit>()
@@ -34,17 +33,33 @@ class HomeTabViewBody extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          const HomeHeader(),
-
-          SizedBox(height: AppSizes.p8),
-          SearchAndFilter(
-            onSearch: (query) => _openSearch(context, query),
-            onFilter: () => _openFilter(context),
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.transparent
+                  : const Color(0xFFF3F6FA),
+              borderRadius: BorderRadius.vertical(
+                bottom: Radius.circular(AppSizes.r(26)),
+              ),
+            ),
+            child: Column(
+              children: [
+                const HomeHeader(),
+                SearchAndFilter(
+                  onSearch: (query) => _openSearch(context, query),
+                  onFilter: () => _openFilter(context),
+                ),
+                SizedBox(height: AppSizes.h(6)),
+              ],
+            ),
           ),
-
-          SizedBox(height: AppSizes.p8),
-          HomeSliderView(),
-          SizedBox(height: AppSizes.p16),
+          SizedBox(height: AppSizes.h(18)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSizes.w(8)),
+            child: HomeSliderView(),
+          ),
+          SizedBox(height: AppSizes.h(22)),
 
           // BlocSelector<AppSessionCubit, AppSessionState, bool>(
           //   selector: (state) {
@@ -66,54 +81,73 @@ class HomeTabViewBody extends StatelessWidget {
             },
           ),
 
-          SizedBox(height: AppSizes.p16),
+          SizedBox(height: AppSizes.h(22)),
 
-          BlocBuilder<OffersCubit, OffersState>(
-            builder: (context, state) {
-              final l10n = AppLocalizations.of(context);
-              return HomeOffersSection(
-                title: l10n.nearbyServices,
-                emptyMessage: l10n.noNearbyServices,
-                offers: state.nearbyOffers,
-                isLoading: state.isLoading,
-                centerLoading: true,
-                userCity: userCity,
-                onShowAll: () => _openOffers(
-                  context,
-                  route: '/all-services/nearby',
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: AppSizes.w(12)),
+            padding: EdgeInsets.symmetric(vertical: AppSizes.h(14)),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF171C26)
+                  : const Color(0xFFF6F8FB),
+              borderRadius: BorderRadius.circular(AppSizes.r(22)),
+            ),
+            child: BlocBuilder<OffersCubit, OffersState>(
+              builder: (context, state) {
+                final l10n = AppLocalizations.of(context);
+                return HomeOffersSection(
                   title: l10n.nearbyServices,
-                  offers: state.nearbyOffersOriginal,
-                  isNear: true,
-                ),
-              );
-            },
+                  emptyMessage: l10n.noNearbyServices,
+                  offers: state.nearbyOffers,
+                  isLoading: state.isLoading,
+                  centerLoading: true,
+                  userCity: userCity,
+                  onShowAll: () => _openOffers(
+                    context,
+                    route: '/all-services/nearby',
+                    title: l10n.nearbyServices,
+                    offers: state.nearbyOffersOriginal,
+                    isNear: true,
+                  ),
+                );
+              },
+            ),
           ),
 
-          SizedBox(height: AppSizes.p16),
+          SizedBox(height: AppSizes.h(18)),
 
-          BlocBuilder<OffersCubit, OffersState>(
-            builder: (context, state) {
-              final l10n = AppLocalizations.of(context);
-              return HomeOffersSection(
-                title: l10n.recommendedServices,
-                emptyMessage: l10n.noRecommendedServices,
-                offers: state.recommendedOffers,
-                isLoading: state.isLoading,
-                centerLoading: false,
-                userCity: userCity,
-                onShowAll: () => _openOffers(
-                  context,
-                  route: '/all-services/recommended',
+          Container(
+            margin: EdgeInsets.symmetric(horizontal: AppSizes.w(12)),
+            padding: EdgeInsets.symmetric(vertical: AppSizes.h(14)),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF171C26)
+                  : const Color(0xFFF6F8FB),
+              borderRadius: BorderRadius.circular(AppSizes.r(22)),
+            ),
+            child: BlocBuilder<OffersCubit, OffersState>(
+              builder: (context, state) {
+                final l10n = AppLocalizations.of(context);
+                return HomeOffersSection(
                   title: l10n.recommendedServices,
-                  offers: state.recommendedOffersOriginal,
-                  isNear: false,
-                ),
-              );
-            },
+                  emptyMessage: l10n.noRecommendedServices,
+                  offers: state.recommendedOffers,
+                  isLoading: state.isLoading,
+                  centerLoading: false,
+                  userCity: userCity,
+                  onShowAll: () => _openOffers(
+                    context,
+                    route: '/all-services/recommended',
+                    title: l10n.recommendedServices,
+                    offers: state.recommendedOffersOriginal,
+                    isNear: false,
+                  ),
+                );
+              },
+            ),
           ),
 
-          SizedBox(height: AppSizes.p24),
-          SizedBox(height: AppSizes.p24),
+          SizedBox(height: AppSizes.h(32)),
         ],
       ),
     );

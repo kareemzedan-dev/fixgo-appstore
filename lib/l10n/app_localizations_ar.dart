@@ -388,6 +388,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneNotRegistered => 'هذا الرقم غير مسجل';
 
   @override
+  String get phoneAlreadyRegistered => 'رقم الهاتف مسجل بالفعل';
+
+  @override
   String get guestNotLoggedIn => 'أنت غير مسجل الآن';
 
   @override
@@ -1303,6 +1306,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get locationPermissionDeniedForever =>
       'تم رفض صلاحية الموقع نهائياً، افتح الإعدادات لتفعيلها';
+
+  @override
+  String get openLocationSettings => 'فتح الإعدادات';
+
+  @override
+  String get continueWithoutLocation => 'المتابعة بدون تحديد الموقع';
+
+  @override
+  String get selectLocationOnMap => 'اضغط على الخريطة لتحديد موقعك';
 
   @override
   String get addressSeparator => '، ';

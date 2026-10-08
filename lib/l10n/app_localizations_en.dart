@@ -395,6 +395,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNotRegistered => 'This number is not registered';
 
   @override
+  String get phoneAlreadyRegistered =>
+      'This phone number is already registered';
+
+  @override
   String get guestNotLoggedIn => 'You are not logged in';
 
   @override
@@ -1329,6 +1333,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationPermissionDeniedForever =>
       'Location permission is permanently denied. Open settings to enable it';
+
+  @override
+  String get openLocationSettings => 'Open settings';
+
+  @override
+  String get continueWithoutLocation => 'Continue without location';
+
+  @override
+  String get selectLocationOnMap => 'Tap the map to select your location';
 
   @override
   String get addressSeparator => ', ';

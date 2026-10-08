@@ -2,6 +2,7 @@
 library;
 
 import '../../features/auth/data/models/user_model.dart';
+import '../../features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 
 abstract class AppSessionState {}
 
@@ -11,8 +12,9 @@ class AppSessionLoading extends AppSessionState {}
 
 class AppSessionAuthenticated extends AppSessionState {
   final UserModel user;
+  final SubscriptionEntity? subscription;
 
-  AppSessionAuthenticated(this.user);
+  AppSessionAuthenticated(this.user, {this.subscription});
 }
 
 class AppSessionUnauthenticated extends AppSessionState {}

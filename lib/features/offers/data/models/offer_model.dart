@@ -39,6 +39,7 @@ class OfferModel extends OfferEntity {
     required super.longitude,
 
     required super.isSponsored,
+    required super.isProviderActive,
 
     required super.sp,
     required super.isViewSponsored,
@@ -51,13 +52,11 @@ class OfferModel extends OfferEntity {
     super.order,
     required super.distance,
 
-    required this.timestamp, required super.isVerified,
-
+    required this.timestamp,
+    required super.isVerified,
   });
 
-  factory OfferModel.fromFirestore(
-    DocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
+  factory OfferModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
 
     return OfferModel(
@@ -66,98 +65,61 @@ class OfferModel extends OfferEntity {
 
       title: data['title'] ?? '',
       location: data['location'] ?? '',
-      neighborhood:
-          data['neighborhood'] ?? '',
+      neighborhood: data['neighborhood'] ?? '',
       category: data['category'] ?? '',
 
-      serviceCategory:
-          data['serviceCategory'] ?? '',
+      serviceCategory: data['serviceCategory'] ?? '',
 
-      description:
-          data['description'] ?? '',
+      description: data['description'] ?? '',
 
-      yearsOfExperience:
-          data['yearsOfExperience'] ?? 0,
+      yearsOfExperience: data['yearsOfExperience'] ?? 0,
 
-      imageUrl:
-          data['imageUrl'] ?? '',
+      imageUrl: data['imageUrl'] ?? '',
 
-      images: List<String>.from(
-        data['images'] ?? [],
-      ),
+      images: List<String>.from(data['images'] ?? []),
 
-      phone:
-          data['phone'] ?? '',
+      phone: data['phone'] ?? '',
 
-      userName:
-          data['userName'],
+      userName: data['userName'],
 
-      userImageUrl:
-          data['userImageUrl'],
+      userImageUrl: data['userImageUrl'],
 
-      profession:
-          data['profession'],
+      profession: data['profession'],
 
-      averageRating:
-          (data['averageRating'] ?? 0)
-              .toDouble(),
+      averageRating: (data['averageRating'] ?? 0).toDouble(),
 
-      ratingsCount:
-          data['ratingsCount'] ?? 0,
+      ratingsCount: data['ratingsCount'] ?? 0,
 
-      latitude:
-          (data['latitude'] ?? 0)
-              .toDouble(),
+      latitude: (data['latitude'] ?? 0).toDouble(),
 
-      longitude:
-          (data['longitude'] ?? 0)
-              .toDouble(),
-              isVerified:  data['isVerified'] ?? false,
- 
-      isSponsored:
-          (data['SP'] ?? false) ||
-              (data['isViewSponsored'] ??
-                  false),
+      longitude: (data['longitude'] ?? 0).toDouble(),
+      isVerified: data['isVerified'] ?? false,
 
-      sp:
-          data['SP'] ?? false,
+      isProviderActive: data['isProviderActive'] ?? false,
 
-      isViewSponsored:
-          data['isViewSponsored'] ??
-              false,
+      isSponsored: (data['SP'] ?? false) || (data['isViewSponsored'] ?? false),
 
-      remainingViews:
-          data['remainingViews'] ?? 0,
+      sp: data['SP'] ?? false,
 
-      totalViews:
-          data['totalViews'] ?? 0,
+      isViewSponsored: data['isViewSponsored'] ?? false,
 
-      lastViewAt:
-          (data['lastViewAt']
-                  as Timestamp?)
-              ?.toDate(),
+      remainingViews: data['remainingViews'] ?? 0,
 
-      viewsExpireAt:
-          (data['viewsExpireAt']
-                  as Timestamp?)
-              ?.toDate(),
+      totalViews: data['totalViews'] ?? 0,
 
-      boostPackageId:
-          data['boostPackageId'],
+      lastViewAt: (data['lastViewAt'] as Timestamp?)?.toDate(),
 
-      professionDetails:
-          data['professionDetalies'],
+      viewsExpireAt: (data['viewsExpireAt'] as Timestamp?)?.toDate(),
 
-      order:
-          data['order'],
+      boostPackageId: data['boostPackageId'],
 
-      distance:
-          (data['distance'] ?? 0)
-              .toDouble(),
+      professionDetails: data['professionDetalies'],
 
-      timestamp:
-          data['timestamp'] ??
-              Timestamp.now(),
+      order: data['order'],
+
+      distance: (data['distance'] ?? 0).toDouble(),
+
+      timestamp: data['timestamp'] ?? Timestamp.now(),
     );
   }
 
@@ -168,90 +130,61 @@ class OfferModel extends OfferEntity {
 
       'title': title,
       'location': location,
-      'neighborhood':
-          neighborhood,
+      'neighborhood': neighborhood,
       'category': category,
 
-      'serviceCategory':
-          serviceCategory,
+      'serviceCategory': serviceCategory,
 
-      'description':
-          description,
+      'description': description,
 
-      'yearsOfExperience':
-          yearsOfExperience,
+      'yearsOfExperience': yearsOfExperience,
 
-      'imageUrl':
-          imageUrl,
-          'isVerified': isVerified,
+      'imageUrl': imageUrl,
+      'isVerified': isVerified,
 
-      'images':
-          images,
+      'images': images,
 
-      'phone':
-          phone,
+      'phone': phone,
 
-      'userName':
-          userName,
+      'userName': userName,
 
-      'userImageUrl':
-          userImageUrl,
+      'userImageUrl': userImageUrl,
 
-      'profession':
-          profession,
+      'profession': profession,
 
-      'averageRating':
-          averageRating,
+      'averageRating': averageRating,
 
-      'ratingsCount':
-          ratingsCount,
+      'ratingsCount': ratingsCount,
 
-      'latitude':
-          latitude,
+      'latitude': latitude,
 
-      'longitude':
-          longitude,
+      'longitude': longitude,
 
-      'SP':
-          sp,
+      'SP': sp,
 
-      'isViewSponsored':
-          isViewSponsored,
+      'isViewSponsored': isViewSponsored,
 
-      'remainingViews':
-          remainingViews,
+      'isProviderActive': isProviderActive,
 
-      'totalViews':
-          totalViews,
+      'remainingViews': remainingViews,
 
-      'lastViewAt':
-          lastViewAt != null
-              ? Timestamp.fromDate(
-                  lastViewAt!,
-                )
-              : null,
+      'totalViews': totalViews,
 
-      'viewsExpireAt':
-          viewsExpireAt != null
-              ? Timestamp.fromDate(
-                  viewsExpireAt!,
-                )
-              : null,
+      'lastViewAt': lastViewAt != null ? Timestamp.fromDate(lastViewAt!) : null,
 
-      'boostPackageId':
-          boostPackageId,
+      'viewsExpireAt': viewsExpireAt != null
+          ? Timestamp.fromDate(viewsExpireAt!)
+          : null,
 
-      'professionDetalies':
-          professionDetails,
+      'boostPackageId': boostPackageId,
 
-      'order':
-          order,
+      'professionDetalies': professionDetails,
 
-      'distance':
-          distance,
+      'order': order,
 
-      'timestamp':
-          timestamp,
+      'distance': distance,
+
+      'timestamp': timestamp,
     };
   }
 
@@ -278,6 +211,7 @@ class OfferModel extends OfferEntity {
     bool? isSponsored,
     bool? sp,
     bool? isViewSponsored,
+    bool? isProviderActive,
     int? remainingViews,
     int? totalViews,
     DateTime? lastViewAt,
@@ -287,114 +221,70 @@ class OfferModel extends OfferEntity {
     int? order,
     double? distance,
     Timestamp? timestamp,
-      bool ?isVerified,
+    bool? isVerified,
   }) {
     return OfferModel(
       id: id ?? this.id,
       userId: userId ?? this.userId,
 
       title: title ?? this.title,
-      location:
-          location ?? this.location,
-      neighborhood:
-          neighborhood ??
-              this.neighborhood,
-      category:
-          category ?? this.category,
+      location: location ?? this.location,
+      neighborhood: neighborhood ?? this.neighborhood,
+      category: category ?? this.category,
 
-      serviceCategory:
-          serviceCategory ??
-              this.serviceCategory,
+      serviceCategory: serviceCategory ?? this.serviceCategory,
 
-      description:
-          description ??
-              this.description,
+      description: description ?? this.description,
 
-      yearsOfExperience:
-          yearsOfExperience ??
-              this.yearsOfExperience,
+      yearsOfExperience: yearsOfExperience ?? this.yearsOfExperience,
 
-      imageUrl:
-          imageUrl ?? this.imageUrl,
+      imageUrl: imageUrl ?? this.imageUrl,
 
-      images:
-          images ?? this.images,
+      images: images ?? this.images,
 
-      phone:
-          phone ?? this.phone,
+      phone: phone ?? this.phone,
 
-      userName:
-          userName ?? this.userName,
+      userName: userName ?? this.userName,
 
-      userImageUrl:
-          userImageUrl ??
-              this.userImageUrl,
+      userImageUrl: userImageUrl ?? this.userImageUrl,
 
-      isVerified:
-          isVerified ?? this.isVerified,
+      isVerified: isVerified ?? this.isVerified,
 
-      profession:
-          profession ??
-              this.profession,
+      isProviderActive: isProviderActive ?? this.isProviderActive,
 
-      averageRating:
-          averageRating ??
-              this.averageRating,
+      profession: profession ?? this.profession,
 
-      ratingsCount:
-          ratingsCount ??
-              this.ratingsCount,
+      averageRating: averageRating ?? this.averageRating,
 
-      latitude:
-          latitude ?? this.latitude,
+      ratingsCount: ratingsCount ?? this.ratingsCount,
 
-      longitude:
-          longitude ??
-              this.longitude,
+      latitude: latitude ?? this.latitude,
 
-      isSponsored:
-          isSponsored ??
-              this.isSponsored,
+      longitude: longitude ?? this.longitude,
+
+      isSponsored: isSponsored ?? this.isSponsored,
 
       sp: sp ?? this.sp,
 
-      isViewSponsored:
-          isViewSponsored ??
-              this.isViewSponsored,
+      isViewSponsored: isViewSponsored ?? this.isViewSponsored,
 
-      remainingViews:
-          remainingViews ??
-              this.remainingViews,
+      remainingViews: remainingViews ?? this.remainingViews,
 
-      totalViews:
-          totalViews ??
-              this.totalViews,
+      totalViews: totalViews ?? this.totalViews,
 
-      lastViewAt:
-          lastViewAt ??
-              this.lastViewAt,
+      lastViewAt: lastViewAt ?? this.lastViewAt,
 
-      viewsExpireAt:
-          viewsExpireAt ??
-              this.viewsExpireAt,
+      viewsExpireAt: viewsExpireAt ?? this.viewsExpireAt,
 
-      boostPackageId:
-          boostPackageId ??
-              this.boostPackageId,
+      boostPackageId: boostPackageId ?? this.boostPackageId,
 
-      professionDetails:
-          professionDetails ??
-              this.professionDetails,
+      professionDetails: professionDetails ?? this.professionDetails,
 
-      order:
-          order ?? this.order,
+      order: order ?? this.order,
 
-      distance:
-          distance ?? this.distance,
+      distance: distance ?? this.distance,
 
-      timestamp:
-          timestamp ??
-              this.timestamp,
+      timestamp: timestamp ?? this.timestamp,
     );
   }
 }

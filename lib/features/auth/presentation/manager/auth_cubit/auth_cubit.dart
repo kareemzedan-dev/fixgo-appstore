@@ -218,10 +218,19 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthLoading());
 
     try {
+      final phoneAlreadyRegistered = await loginWithPhoneUseCase.call(
+        phoneNumber,
+      );
+      if (phoneAlreadyRegistered) {
+        emit(AuthPhoneAlreadyRegistered());
+        return;
+      }
+
       await twilioFlutter.sendSMS(
         toNumber: phoneNumber,
-        messageBody: otp.toString(),
+        messageBody: "Fixgo OTP is ${otp.toString()}",
       );
+      print(otp);
       emit(OtpSent(otp.toString()));
     } catch (e) {
       emit(AuthFailure(_failureMessage(e)));

@@ -1,3 +1,4 @@
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
+import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/account_tab_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/favorite/presentation/views/favorite_tab_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/views/home_tab_view.dart';
@@ -54,8 +56,6 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
-
     final location = GoRouterState.of(context).uri.toString();
 
     int index = 0;
@@ -68,54 +68,47 @@ class _HomeViewState extends State<HomeView> {
       body: pages[index],
       extendBody: true,
 
-      floatingActionButton: isKeyboardOpen
-          ? null
-          : PhysicalModel(
-              color: Colors.transparent,
-              elevation: 12,
-              shadowColor: Colors.black54,
-              shape: BoxShape.circle,
-              child: FloatingActionButton(
-                mini: true,
-                onPressed: () {
-                  final sessionState = context.read<AppSessionCubit>().state;
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          print(
+            context.read<AppSessionCubit>().currentSubscription?.status.value,
+          );
+          final sessionState = context.read<AppSessionCubit>().state;
 
-                  if (sessionState is AppSessionAuthenticated) {
-                    final userType = sessionState.user.type;
+          if (sessionState is AppSessionAuthenticated) {
+            final userType = sessionState.user.type;
 
-                    if (userType == "worker" || userType == 'company') {
-                      AddServiceBottomSheet.show(context);
-                    } else {
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (_) {
-                          return const WorkerRequiredBottomSheet();
-                        },
-                      );
-                    }
-                  } else {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) {
-                        return const WorkerRequiredBottomSheet();
-                      },
-                    );
-                  }
+            if (userType == "worker" || userType == 'company') {
+              AddServiceBottomSheet.show(context);
+            } else {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (_) {
+                  return const WorkerRequiredBottomSheet();
                 },
-                backgroundColor: const Color(0xff29466F),
-                elevation: 0,
-                shape: const CircleBorder(),
-                child: Icon(
-                  Icons.add,
-                  size: AppSizes.w(24),
-                  color: Colors.white,
-                ),
-              ),
-            ),
+              );
+            }
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) {
+                return const WorkerRequiredBottomSheet();
+              },
+            );
+          }
+        },
+
+        backgroundColor: ColorsManager.primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 4,
+        shape: const CircleBorder(),
+        isExtended: false,
+        child: Icon(Icons.add_rounded, size: AppSizes.w(26)),
+      ),
 
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 

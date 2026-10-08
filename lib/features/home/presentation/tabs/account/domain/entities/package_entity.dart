@@ -7,3 +7,36 @@ class PackageEntity {
     required this.freelancerPrice,
   });
 }
+
+enum SubscriptionStatus { trial, active, expired }
+
+extension SubscriptionStatusX on SubscriptionStatus {
+  String get value => name;
+
+  static SubscriptionStatus fromString(String value) {
+    return SubscriptionStatus.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => SubscriptionStatus.expired,
+    );
+  }
+}
+
+class SubscriptionEntity {
+  final String id;
+  final String userId;
+  final DateTime startDate;
+  final DateTime endDate;
+  final SubscriptionStatus status;
+  final double price;
+  final DateTime createdAt;
+
+  const SubscriptionEntity({
+    required this.id,
+    required this.userId,
+    required this.startDate,
+    required this.endDate,
+    required this.status,
+    required this.price,
+    required this.createdAt,
+  });
+}

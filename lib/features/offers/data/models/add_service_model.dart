@@ -14,6 +14,7 @@ class AddServiceModel extends AddServiceEntity {
 
     required super.category,
     required super.serviceCategory,
+    required super.isProviderActive,
 
     /// الجديد
     required super.yearsOfExperience,
@@ -24,9 +25,7 @@ class AddServiceModel extends AddServiceEntity {
     required super.images,
   });
 
-  factory AddServiceModel.fromEntity(
-    AddServiceEntity entity,
-  ) {
+  factory AddServiceModel.fromEntity(AddServiceEntity entity) {
     return AddServiceModel(
       title: entity.title,
       description: entity.description,
@@ -35,12 +34,12 @@ class AddServiceModel extends AddServiceEntity {
       neighborhood: entity.neighborhood,
 
       category: entity.category,
-      serviceCategory:
-          entity.serviceCategory,
+      serviceCategory: entity.serviceCategory,
+
+      isProviderActive: entity.isProviderActive,
 
       /// الجديد
-      yearsOfExperience:
-          entity.yearsOfExperience,
+      yearsOfExperience: entity.yearsOfExperience,
 
       latitude: entity.latitude,
       longitude: entity.longitude,
@@ -55,16 +54,14 @@ class AddServiceModel extends AddServiceEntity {
       "description": description,
 
       "city": city,
-      "neighborhood":
-          neighborhood,
+      "neighborhood": neighborhood,
 
       "category": category,
-      "serviceCategory":
-          serviceCategory,
+      "serviceCategory": serviceCategory,
+      "isProviderActive": isProviderActive,
 
       /// الجديد
-      "yearsOfExperience":
-          yearsOfExperience,
+      "yearsOfExperience": yearsOfExperience,
 
       "latitude": latitude,
       "longitude": longitude,
