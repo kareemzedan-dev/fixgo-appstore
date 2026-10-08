@@ -27,18 +27,18 @@ class CustomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final itemColor = isDark
-        ? Colors.white.withValues(alpha: 0.58)
-        : ColorsManager.darkGrey;
+    final barColor = isDark
+        ? const Color(0xFF101A2C)
+        : ColorsManager.primaryColor;
 
     return BottomAppBar(
-      color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+      color: barColor,
       shape: const CircularNotchedRectangle(),
-      notchMargin: AppSizes.w(6),
-      elevation: 0,
+      notchMargin: AppSizes.w(8),
+      elevation: 12,
       padding: EdgeInsets.zero,
       child: SizedBox(
-        height: AppSizes.h(64),
+        height: AppSizes.h(76),
         child: Row(
           children: [
             for (var index = 0; index < 2; index++)
@@ -47,18 +47,16 @@ class CustomNavBar extends StatelessWidget {
                   icon: items[index].icon,
                   label: items[index].label,
                   active: currentIndex == index,
-                  inactiveColor: itemColor,
                   onTap: () => onTap(index),
                 ),
               ),
-            SizedBox(width: AppSizes.w(56)),
+            SizedBox(width: AppSizes.w(64)),
             for (var index = 2; index < 4; index++)
               Expanded(
                 child: _NavItem(
                   icon: items[index].icon,
                   label: items[index].label,
                   active: currentIndex == index,
-                  inactiveColor: itemColor,
                   onTap: () => onTap(index),
                 ),
               ),
@@ -73,40 +71,61 @@ class _NavItem extends StatelessWidget {
   final String icon;
   final String label;
   final bool active;
-  final Color inactiveColor;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
     required this.label,
     required this.active,
-    required this.inactiveColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = isDark ? Colors.white : ColorsManager.primaryColor;
+    final labelColor = Colors.white.withValues(
+      alpha: active ? 1 : 0.68,
+    );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.r(20)),
+        splashColor: ColorsManager.secondaryColor.withValues(alpha: 0.18),
+        highlightColor: Colors.white.withValues(alpha: 0.06),
         child: SizedBox.expand(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(
-                icon,
-                width: AppSizes.w(19),
-                height: AppSizes.h(19),
-                colorFilter: ColorFilter.mode(
-                  active ? activeColor : inactiveColor,
-                  BlendMode.srcIn,
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutBack,
+                width: AppSizes.w(42),
+                height: AppSizes.h(34),
+                decoration: BoxDecoration(
+                  color: active
+                      ? ColorsManager.secondaryColor
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppSizes.r(18)),
+                ),
+                child: Center(
+                  child: AnimatedScale(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOut,
+                    scale: active ? 1.08 : 1,
+                    child: SvgPicture.asset(
+                      icon,
+                      width: AppSizes.w(20),
+                      height: AppSizes.h(20),
+                      colorFilter: ColorFilter.mode(
+                        Colors.white.withValues(alpha: active ? 1 : 0.78),
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(height: AppSizes.h(3)),
+              SizedBox(height: AppSizes.h(5)),
               Text(
                 label,
                 maxLines: 1,
@@ -114,7 +133,7 @@ class _NavItem extends StatelessWidget {
                 style: TextStyle(
                   fontSize: AppSizes.sp(10),
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? activeColor : inactiveColor,
+                  color: labelColor,
                 ),
               ),
             ],

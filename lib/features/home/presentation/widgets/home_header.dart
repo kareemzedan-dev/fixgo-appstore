@@ -14,7 +14,9 @@ import 'package:fixgo/features/notifications/presentation/manager/notifications_
 import 'package:fixgo/l10n/app_localizations.dart';
 
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key});
+  final bool onDarkBackground;
+
+  const HomeHeader({super.key, this.onDarkBackground = false});
 
   int _getUnreadChatsCount(ChatsState state) {
     if (state is ChatsLoaded) {
@@ -72,7 +74,7 @@ class HomeHeader extends StatelessWidget {
                       height: AppSizes.w(38),
                       decoration: BoxDecoration(
                         color: ColorsManager.secondaryColor.withValues(
-                          alpha: 0.09,
+                          alpha: onDarkBackground ? 0.2 : 0.09,
                         ),
                         borderRadius: BorderRadius.circular(AppSizes.r(13)),
                       ),
@@ -81,6 +83,7 @@ class HomeHeader extends StatelessWidget {
                           AssetsManager.hi,
                           width: AppSizes.w(21),
                           height: AppSizes.w(21),
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -94,7 +97,9 @@ class HomeHeader extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
+                              color: onDarkBackground
+                                  ? Colors.white
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontSize: AppSizes.sp(18),
                               fontWeight: FontWeight.w700,
                               height: 1.35,
@@ -108,7 +113,9 @@ class HomeHeader extends StatelessWidget {
                             style: TextStyle(
                               fontSize: AppSizes.sp(12),
                               fontWeight: FontWeight.w400,
-                              color: isDark
+                              color: onDarkBackground
+                                  ? Colors.white.withValues(alpha: 0.72)
+                                  : isDark
                                   ? Colors.white70
                                   : ColorsManager.darkGrey,
                             ),
@@ -138,6 +145,7 @@ class HomeHeader extends StatelessWidget {
                         child: NotificationIcon(
                           icon: AssetsManager.chatBubbleOutline,
                           count: unreadCount,
+                          onDarkBackground: onDarkBackground,
                         ),
                       ),
 
@@ -167,6 +175,7 @@ class HomeHeader extends StatelessWidget {
                                   child: NotificationIcon(
                                     icon: AssetsManager.settings4,
                                     count: unreadCount,
+                                    onDarkBackground: onDarkBackground,
                                   ),
                                 );
                               },
@@ -191,13 +200,21 @@ class HomeHeader extends StatelessWidget {
 class NotificationIcon extends StatelessWidget {
   final String icon;
   final int count;
+  final bool onDarkBackground;
 
-  const NotificationIcon({super.key, required this.icon, required this.count});
+  const NotificationIcon({
+    super.key,
+    required this.icon,
+    required this.count,
+    this.onDarkBackground = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark
+    final borderColor = onDarkBackground
+        ? Colors.white.withValues(alpha: 0.18)
+        : isDark
         ? Colors.white.withValues(alpha: 0.1)
         : const Color(0xFFE8E8E8);
 
@@ -208,13 +225,19 @@ class NotificationIcon extends StatelessWidget {
           width: AppSizes.w(42),
           height: AppSizes.h(42),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0Xff1E1E1E) : Colors.white,
+            color: onDarkBackground
+                ? Colors.white.withValues(alpha: 0.12)
+                : isDark
+                ? const Color(0Xff1E1E1E)
+                : Colors.white,
             borderRadius: BorderRadius.circular(AppSizes.r(14)),
             border: Border.all(color: borderColor),
           ),
           child: Center(
             child: Image.asset(
-              color: isDark
+              color: onDarkBackground
+                  ? Colors.white
+                  : isDark
                   ? const Color(0xFFF0F0F1)
                   : ColorsManager.primaryColor,
               icon,

@@ -102,7 +102,7 @@ class _HomeViewState extends State<HomeView> {
           }
         },
 
-        backgroundColor: ColorsManager.primaryColor,
+        backgroundColor: ColorsManager.secondaryColor,
         foregroundColor: Colors.white,
         elevation: 4,
         shape: const CircleBorder(),

@@ -14,6 +14,7 @@ class SearchAndFilter extends StatefulWidget {
   final bool openSearchPageOnly;
 
   final bool? showfiler;
+  final bool onBrandBackground;
 
   const SearchAndFilter({
     super.key,
@@ -21,6 +22,7 @@ class SearchAndFilter extends StatefulWidget {
     required this.onFilter,
     this.showfiler = true,
     this.openSearchPageOnly = true,
+    this.onBrandBackground = false,
   });
 
   @override
@@ -45,8 +47,14 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fieldColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final borderColor = isDark
+    final fieldColor = widget.onBrandBackground
+        ? Colors.white
+        : isDark
+        ? const Color(0xFF1E1E1E)
+        : Colors.white;
+    final borderColor = widget.onBrandBackground
+        ? Colors.white.withValues(alpha: 0.7)
+        : isDark
         ? Colors.white.withValues(alpha: 0.1)
         : const Color(0xFFE8E8E8);
 
@@ -79,9 +87,7 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                         decoration: BoxDecoration(
                           color: fieldColor,
                           border: Border.all(color: borderColor),
-                          borderRadius: BorderRadius.circular(
-                            AppSizes.r(16),
-                          ),
+                          borderRadius: BorderRadius.circular(AppSizes.r(16)),
                         ),
                         child: Row(
                           children: [
@@ -164,27 +170,29 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
             ),
           ),
 
-          if (widget.showfiler == true) ...[
-            SizedBox(width: AppSizes.w(10)),
+          // if (widget.showfiler == true) ...[
+          //   SizedBox(width: AppSizes.w(10)),
 
-            /// Filter Button
-            GestureDetector(
-              onTap: widget.onFilter,
-              child: Container(
-                width: AppSizes.w(46),
-                height: AppSizes.h(54),
-                decoration: BoxDecoration(
-                  color: ColorsManager.primaryColor,
-                  borderRadius: BorderRadius.circular(AppSizes.r(16)),
-                ),
-                child: Icon(
-                  Icons.tune_rounded,
-                  color: Colors.white,
-                  size: AppSizes.w(22),
-                ),
-              ),
-            ),
-          ],
+          //   /// Filter Button
+          //   GestureDetector(
+          //     onTap: widget.onFilter,
+          //     child: Container(
+          //       width: AppSizes.w(46),
+          //       height: AppSizes.h(54),
+          //       decoration: BoxDecoration(
+          //         color: widget.onBrandBackground
+          //             ? ColorsManager.secondaryColor
+          //             : ColorsManager.primaryColor,
+          //         borderRadius: BorderRadius.circular(AppSizes.r(16)),
+          //       ),
+          //       child: Icon(
+          //         Icons.tune_rounded,
+          //         color: Colors.white,
+          //         size: AppSizes.w(22),
+          //       ),
+          //     ),
+          //   ),
+          // ],
         ],
       ),
     );
