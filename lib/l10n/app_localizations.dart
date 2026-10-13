@@ -2672,6 +2672,54 @@ abstract class AppLocalizations {
   /// **'تابع إشتراكك'**
   String get subscriptionSubtitle;
 
+  /// No description provided for @subscriptionDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاشتراك'**
+  String get subscriptionDetails;
+
+  /// No description provided for @subscriptionOverview.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص اشتراكك'**
+  String get subscriptionOverview;
+
+  /// No description provided for @subscriptionType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الاشتراك'**
+  String get subscriptionType;
+
+  /// No description provided for @subscriptionTrial.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة تجريبية مجانية'**
+  String get subscriptionTrial;
+
+  /// No description provided for @subscriptionActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get subscriptionActive;
+
+  /// No description provided for @subscriptionInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مفعّل'**
+  String get subscriptionInactive;
+
+  /// No description provided for @subscriptionRenewButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد الاشتراك'**
+  String get subscriptionRenewButton;
+
+  /// No description provided for @subscriptionRenewalMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً، أود تجديد اشتراك {plan}. تاريخ انتهاء الاشتراك الحالي هو {expiryDate}.'**
+  String subscriptionRenewalMessage(String plan, String expiryDate);
+
   /// No description provided for @subscriptionBillingSubtitle.
   ///
   /// In ar, this message translates to:
@@ -2845,6 +2893,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تطبق هذه السياسة على اشتراكات مقدمي الخدمة'**
   String get paymentPolicyFooter;
+
+  /// No description provided for @subscription_expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة اشتراكك. يُرجى تجديد الاشتراك للاستمرار في استخدام خدمات التطبيق والاستفادة من جميع مزاياه.'**
+  String get subscription_expired;
 }
 
 class _AppLocalizationsDelegate

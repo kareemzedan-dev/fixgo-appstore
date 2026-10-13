@@ -529,6 +529,24 @@
   "accountSuspended": "Your account is suspended, Contact with support.",
   "subscription": "Subscription",
   "subscriptionSubtitle": "Follow your subscription",
+  "subscriptionDetails": "Subscription details",
+  "subscriptionOverview": "Your subscription at a glance",
+  "subscriptionType": "Subscription type",
+  "subscriptionTrial": "Free trial",
+  "subscriptionActive": "Active",
+  "subscriptionInactive": "Not active",
+  "subscriptionRenewButton": "Renew subscription",
+  "subscriptionRenewalMessage": "Hello, I would like to renew my {plan} subscription. My current expiry date is {expiryDate}.",
+  "@subscriptionRenewalMessage": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "expiryDate": {
+        "type": "String"
+      }
+    }
+  },
   "subscriptionBillingSubtitle": "Billed monthly. Safe and easy payment.",
   "subscriptionMonthlyPeriod": "Monthly",
   "subscriptionPerMonth": "/ month",
@@ -557,5 +575,6 @@
   "paymentPolicyDuplicateTitle": "Duplicate payments & refunds",
   "paymentPolicyDuplicateDescription": "If the same subscription period is paid more than once by mistake, the duplicate amount is refunded directly to the original payment method.",
   "paymentPolicyDuplicateSupport": "If the refund does not appear, contact our support team through the app.",
-  "paymentPolicyFooter": "This policy applies to service provider subscriptions"
+  "paymentPolicyFooter": "This policy applies to service provider subscriptions",
+  "subscription_expired": "Your subscription has expired. Please renew your subscription to continue using the app’s services and enjoy all its features."
 }

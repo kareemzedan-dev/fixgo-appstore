@@ -1390,6 +1390,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscriptionSubtitle => 'Follow your subscription';
 
   @override
+  String get subscriptionDetails => 'Subscription details';
+
+  @override
+  String get subscriptionOverview => 'Your subscription at a glance';
+
+  @override
+  String get subscriptionType => 'Subscription type';
+
+  @override
+  String get subscriptionTrial => 'Free trial';
+
+  @override
+  String get subscriptionActive => 'Active';
+
+  @override
+  String get subscriptionInactive => 'Not active';
+
+  @override
+  String get subscriptionRenewButton => 'Renew subscription';
+
+  @override
+  String subscriptionRenewalMessage(String plan, String expiryDate) {
+    return 'Hello, I would like to renew my $plan subscription. My current expiry date is $expiryDate.';
+  }
+
+  @override
   String get subscriptionBillingSubtitle =>
       'Billed monthly. Safe and easy payment.';
 
@@ -1488,4 +1514,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentPolicyFooter =>
       'This policy applies to service provider subscriptions';
+
+  @override
+  String get subscription_expired =>
+      'Your subscription has expired. Please renew your subscription to continue using the app’s services and enjoy all its features.';
 }
