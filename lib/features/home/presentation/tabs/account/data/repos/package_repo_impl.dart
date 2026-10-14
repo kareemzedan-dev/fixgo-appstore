@@ -21,4 +21,9 @@ class PackageRepoImpl implements PackageRepo {
     final subscription = await remoteDataSource.getSubscription(userId);
     return subscription?.toEntity();
   }
+
+  @override
+  Future<void> renewSubscription(SubscriptionEntity subscription) async {
+    return await remoteDataSource.renewSubscription(subscription.toModel());
+  }
 }

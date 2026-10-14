@@ -155,9 +155,9 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
 
         category: selectedCategory!,
         serviceCategory: selectedService!,
-        isProviderActive:
-            context.read<AppSessionCubit>().currentSubscription?.status.value !=
-            SubscriptionStatus.expired.value,
+        isProviderActive: _hasActiveSubscription(
+          context.read<AppSessionCubit>().currentSubscription,
+        ),
 
         city: user.city ?? "",
         neighborhood: user.district ?? "",
@@ -174,7 +174,15 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
           _isSubmitting = false;
         });
       }
+
     }
+  }
+
+  bool _hasActiveSubscription(SubscriptionEntity? subscription) {
+    return subscription != null &&
+        (subscription.status == SubscriptionStatus.active ||
+            subscription.status == SubscriptionStatus.trial) &&
+        subscription.endDate.isAfter(DateTime.now());
   }
 
   void showError(String message, {bool isSuccess = false}) {

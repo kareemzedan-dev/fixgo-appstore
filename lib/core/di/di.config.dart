@@ -12,6 +12,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:firebase_storage/firebase_storage.dart' as _i457;
+import 'package:fixgo/features/home/presentation/tabs/account/domain/use_cases/renew_subscription_usecase.dart'
+    as _i10;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:twilio_flutter/twilio_flutter.dart' as _i425;
@@ -475,6 +477,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i10.GetSubscriptionUseCase>(
       () => _i10.GetSubscriptionUseCase(gh<_i851.PackageRepo>()),
     );
+    gh.factory<_i10.RenewSubscriptionUsecase>(
+      () => _i10.RenewSubscriptionUsecase(gh<_i851.PackageRepo>()),
+    );
     gh.factory<_i238.UpdateUserImageUseCase>(
       () => _i238.UpdateUserImageUseCase(gh<_i877.AuthRepo>()),
     );
@@ -638,7 +643,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
     );
     gh.factory<_i772.SubscriptionCubit>(
-      () => _i772.SubscriptionCubit(gh<_i852.GetPackageUseCase>()),
+      () => _i772.SubscriptionCubit(
+        gh<_i852.GetPackageUseCase>(),
+        gh<_i10.RenewSubscriptionUsecase>(),
+      ),
     );
     gh.factory<_i421.GetFavoriteOffersUseCase>(
       () => _i421.GetFavoriteOffersUseCase(gh<_i308.FavoriteRepo>()),

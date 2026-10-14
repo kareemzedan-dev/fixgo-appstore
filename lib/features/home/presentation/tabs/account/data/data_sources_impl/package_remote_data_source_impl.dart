@@ -39,4 +39,12 @@ class PackageRemoteDataSourceImpl implements PackageRemoteDataSource {
     final document = result.docs.first;
     return Subscription.fromMap(document.id, document.data());
   }
+
+  @override
+  Future<void> renewSubscription(Subscription subscription) async {
+    await _firestore
+        .collection("subscriptions")
+        .doc(subscription.id)
+        .update(subscription.toMap());
+  }
 }

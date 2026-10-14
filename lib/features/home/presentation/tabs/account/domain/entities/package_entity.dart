@@ -1,3 +1,5 @@
+import 'package:fixgo/features/home/presentation/tabs/account/data/models/package.dart';
+
 class PackageEntity {
   final String companyPrice;
   final String freelancerPrice;
@@ -39,4 +41,16 @@ class SubscriptionEntity {
     required this.price,
     required this.createdAt,
   });
+
+  Subscription toModel() {
+    return Subscription(
+      id: id,
+      userId: userId,
+      startDate: startDate,
+      endDate: endDate,
+      status: status,
+      price: price,
+      createdAt: createdAt,
+    );
+  }
 }

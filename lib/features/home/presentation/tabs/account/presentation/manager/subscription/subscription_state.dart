@@ -17,3 +17,15 @@ class SubscriptionError extends SubscriptionState {
 
   SubscriptionError(this.message);
 }
+
+class RenewSubscriptionLoading extends SubscriptionState {}
+
+class RenewSubscriptionSuccess extends SubscriptionState {
+  RenewSubscriptionSuccess();
+}
+
+class RenewSubscriptionError extends SubscriptionState {
+  final String message;
+
+  RenewSubscriptionError(this.message);
+}

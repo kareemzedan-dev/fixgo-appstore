@@ -72,6 +72,25 @@ class AppSessionCubit extends Cubit<AppSessionState> {
     }
   }
 
+  Future<void> refreshSubscription() async {
+    final authenticatedState = state;
+    if (authenticatedState is! AppSessionAuthenticated) return;
+
+    final subscription = await _getSubscription(authenticatedState.user);
+    if (isClosed) return;
+
+    final latestState = state;
+    if (latestState is AppSessionAuthenticated &&
+        latestState.user.uid == authenticatedState.user.uid) {
+      emit(
+        AppSessionAuthenticated(
+          latestState.user,
+          subscription: subscription,
+        ),
+      );
+    }
+  }
+
   Future<SubscriptionEntity?> _getSubscription(UserModel user) {
     if (user.type == 'user') {
       return Future.value(null);

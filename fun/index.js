@@ -441,37 +441,84 @@ async function updateProviderOffersActiveStatus(userId, isActive) {
   }
 }
 
+async function hasActiveSubscription(userId, now = new Date()) {
+  const subscriptions = await admin
+    .firestore()
+    .collection("subscriptions")
+    .where("userId", "==", userId)
+    .get();
+
+  return subscriptions.docs.some((document) => {
+    const subscription = document.data();
+    const endDate = subscription.endDate;
+
+    return (
+      (subscription.status === "active" || subscription.status === "trial") &&
+      endDate &&
+      typeof endDate.toDate === "function" &&
+      endDate.toDate() > now
+    );
+  });
+}
+
 exports.onSubscriptionActivated = onDocumentWritten(
   "subscriptions/{subId}",
   async (event) => {
     const before = event.data?.before.data();
     const sub = event.data?.after.data();
-    if (!sub || (before && before.status === sub.status)) return;
+    if (!sub) return;
+    if (
+      before &&
+      before.status === sub.status &&
+      before.userId === sub.userId &&
+      before.endDate?.toMillis?.() === sub.endDate?.toMillis?.()
+    ) {
+      return;
+    }
     if (!sub.userId) {
       throw new Error("Subscription is missing userId.");
     }
 
-    const isActive = sub.status === "active" || sub.status === "trial";
+    const isActive = await hasActiveSubscription(sub.userId);
     await updateProviderOffersActiveStatus(sub.userId, isActive);
   },
 );
 
 exports.checkExpiredSubscriptions = onSchedule(
-  { schedule: "0 0 * * *", timeZone: "Asia/Muscat" },
-  async (event) => {
-    const scheduledMidnight = admin.firestore.Timestamp.fromDate(
-      new Date(event.scheduleTime),
-    );
+  { schedule: "0 0 * * *", timeZone: "Etc/UTC" },
+  async () => {
+    const now = new Date();
     const expiredSubs = await admin
       .firestore()
       .collection("subscriptions")
-      .where("status", "in", ["active", "trial"])
-      .where("endDate", "<", scheduledMidnight)
+      .where("endDate", "<=", admin.firestore.Timestamp.fromDate(now))
       .get();
 
-    for (let offset = 0; offset < expiredSubs.docs.length; offset += 500) {
+    const expiredUsers = new Set();
+    const subscriptionsToExpire = expiredSubs.docs.filter((document) => {
+      const subscription = document.data();
+      const shouldExpire =
+        subscription.status === "active" || subscription.status === "trial";
+
+      if (shouldExpire && subscription.userId) {
+        expiredUsers.add(subscription.userId);
+      } else if (shouldExpire) {
+        console.error(
+          "Cannot update provider visibility for subscription without userId.",
+          document.id,
+        );
+      }
+
+      return shouldExpire;
+    });
+
+    for (
+      let offset = 0;
+      offset < subscriptionsToExpire.length;
+      offset += 500
+    ) {
       const batch = admin.firestore().batch();
-      for (const subscription of expiredSubs.docs.slice(
+      for (const subscription of subscriptionsToExpire.slice(
         offset,
         offset + 500,
       )) {
@@ -479,5 +526,14 @@ exports.checkExpiredSubscriptions = onSchedule(
       }
       await batch.commit();
     }
+
+    for (const userId of expiredUsers) {
+      const isActive = await hasActiveSubscription(userId, now);
+      await updateProviderOffersActiveStatus(userId, isActive);
+    }
+
+    console.log(
+      `Expired ${subscriptionsToExpire.length} subscriptions for ${expiredUsers.size} providers.`,
+    );
   },
 );

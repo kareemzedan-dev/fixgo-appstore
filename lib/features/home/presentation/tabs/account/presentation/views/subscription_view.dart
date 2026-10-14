@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fixgo/core/di/di.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
+import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
@@ -9,6 +11,25 @@ import 'package:fixgo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+DateTime addMonths(DateTime date, int months) {
+  final targetMonth = date.month + months;
+  final lastDayOfTargetMonth = DateTime(date.year, targetMonth + 1, 0).day;
+  final targetDay = date.day > lastDayOfTargetMonth
+      ? lastDayOfTargetMonth
+      : date.day;
+
+  return DateTime(
+    date.year,
+    targetMonth,
+    targetDay,
+    date.hour,
+    date.minute,
+    date.second,
+    date.millisecond,
+    date.microsecond,
+  );
+}
 
 class SubscriptionView extends StatelessWidget {
   const SubscriptionView({super.key});
@@ -22,92 +43,159 @@ class SubscriptionView extends StatelessWidget {
   }
 }
 
-class _SubscriptionPage extends StatelessWidget {
+class _SubscriptionPage extends StatefulWidget {
   const _SubscriptionPage();
+
+  @override
+  State<_SubscriptionPage> createState() => _SubscriptionPageState();
+}
+
+class _SubscriptionPageState extends State<_SubscriptionPage>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshSubscription();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshSubscription();
+    }
+  }
+
+  Future<void> _refreshSubscription() async {
+    try {
+      await context.read<AppSessionCubit>().refreshSubscription();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final session = context.read<AppSessionCubit>();
-    final subscription = session.currentSubscription;
-    final accountType = session.currentUser?.type;
+    return BlocBuilder<AppSessionCubit, AppSessionState>(
+      builder: (context, sessionState) {
+        final subscription = sessionState is AppSessionAuthenticated
+            ? sessionState.subscription
+            : null;
+        final accountType = sessionState is AppSessionAuthenticated
+            ? sessionState.user.type
+            : null;
 
-    return BlocBuilder<SubscriptionCubit, SubscriptionState>(
-      builder: (context, state) {
-        final package = state is SubscriptionLoaded ? state.package : null;
-        final isLoading =
-            state is SubscriptionInitial || state is SubscriptionLoading;
-        final errorMessage = state is SubscriptionError ? state.message : null;
-        final price = package == null
-            ? null
-            : accountType == 'company'
-            ? package.companyPrice
-            : package.freelancerPrice;
+        return BlocBuilder<SubscriptionCubit, SubscriptionState>(
+          builder: (context, state) {
+            final package = state is SubscriptionLoaded ? state.package : null;
+            final isLoading =
+                state is SubscriptionInitial || state is SubscriptionLoading;
+            final errorMessage = state is SubscriptionError
+                ? state.message
+                : null;
+            final price = package == null
+                ? null
+                : accountType == 'company'
+                ? package.companyPrice
+                : package.freelancerPrice;
 
-        return Scaffold(
-          appBar: AppBar(title: Text(l10n.subscription), centerTitle: true),
-          body: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _SubscriptionHero(subscription: subscription),
-                            const SizedBox(height: 20),
-                            _SubscriptionDetails(subscription: subscription),
-                            const SizedBox(height: 16),
-                            _MonthlyPlanCard(
-                              price: price,
-                              isLoading: isLoading,
-                              errorMessage: errorMessage,
-                              onRetry: () => context
-                                  .read<SubscriptionCubit>()
-                                  .fetchSubscription(),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () => _requestRenewal(
-                            context,
-                            accountType: accountType,
-                            subscription: subscription,
-                          ),
-                          icon: const Icon(Icons.autorenew_rounded),
-                          label: Text(l10n.subscriptionRenewButton),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: ColorsManager.primaryColor,
-                            foregroundColor: ColorsManager.white,
-                            minimumSize: const Size.fromHeight(56),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+            return Scaffold(
+              appBar: AppBar(title: Text(l10n.subscription), centerTitle: true),
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 520),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _SubscriptionHero(subscription: subscription),
+                                const SizedBox(height: 20),
+                                _SubscriptionDetails(
+                                  subscription: subscription,
+                                ),
+                                const SizedBox(height: 16),
+                                _MonthlyPlanCard(
+                                  price: price,
+                                  isLoading: isLoading,
+                                  errorMessage: errorMessage,
+                                  onRetry: () => context
+                                      .read<SubscriptionCubit>()
+                                      .fetchSubscription(),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: () async {
+                                final currentSub = context
+                                    .read<AppSessionCubit>()
+                                    .currentSubscription!;
+                                await context
+                                    .read<SubscriptionCubit>()
+                                    .renewSubscription(
+                                      SubscriptionEntity(
+                                        id: currentSub.id,
+                                        userId: currentSub.userId,
+                                        startDate: Timestamp.fromDate(
+                                          DateTime.now(),
+                                        ).toDate(),
+                                        endDate: addMonths(DateTime.now(), 2),
+                                        status: SubscriptionStatus.active,
+                                        price: double.parse(
+                                          package!.freelancerPrice,
+                                        ),
+                                        createdAt: currentSub.createdAt,
+                                      ),
+                                    );
+                              },
+                              icon: const Icon(Icons.autorenew_rounded),
+                              label: Text(l10n.subscriptionRenewButton),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: ColorsManager.primaryColor,
+                                foregroundColor: ColorsManager.white,
+                                minimumSize: const Size.fromHeight(56),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
@@ -389,36 +477,6 @@ class _DetailRow extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: valueColor ?? theme.colorScheme.onSurface,
               fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _BenefitRow extends StatelessWidget {
-  const _BenefitRow({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        const Icon(
-          Icons.check_circle_rounded,
-          color: ColorsManager.primaryColor,
-          size: 20,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface,
             ),
           ),
         ),

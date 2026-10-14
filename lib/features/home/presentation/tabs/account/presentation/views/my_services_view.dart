@@ -73,7 +73,7 @@ class _MyServicesViewState extends State<MyServicesView> {
                         offerId: offer.id,
                         name: offer.userName ?? "",
                         job: offer.serviceCategory,
-                        description: offer.category,
+                        description: offer.description,
                         image: offer.imageUrl,
                         rating: offer.averageRating,
                         experience: "${offer.yearsOfExperience}",
