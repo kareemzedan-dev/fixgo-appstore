@@ -74,6 +74,26 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
               message: l10n.otpResent,
               type: MessageType.success,
             );
+          } else if (state is AuthRateLimited) {
+            startTimer();
+            CustomTopErrorMessage.show(
+              context,
+              message: l10n.localeName == 'ar'
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة إرسال الرمز'
+                  : 'Please wait ${state.waitTimeSeconds} seconds before requesting a new code.',
+            );
+          } else if (state is AuthInvalidCode) {
+            otpKey.currentState?.clearOtp();
+            CustomTopErrorMessage.show(
+              context,
+              message: localizeAuthMessage(l10n, state.message),
+            );
+          } else if (state is AuthCodeExpired) {
+            otpKey.currentState?.clearOtp();
+            CustomTopErrorMessage.show(
+              context,
+              message: localizeAuthMessage(l10n, state.message),
+            );
           } else if (state is AuthFailure) {
             otpKey.currentState?.clearOtp();
             CustomTopErrorMessage.show(

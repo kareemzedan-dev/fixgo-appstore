@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/auth/presentation/widgets/phone_text_field.dart';
 import 'package:fixgo/features/auth/presentation/widgets/worker_extra_fields.dart';

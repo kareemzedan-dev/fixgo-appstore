@@ -17,6 +17,7 @@ import 'package:fixgo/features/auth/presentation/views/login_view.dart';
 import 'package:fixgo/features/auth/presentation/views/otp_view.dart';
 import 'package:fixgo/features/auth/presentation/views/register_view.dart';
 import 'package:fixgo/features/auth/presentation/views/register_otp_view.dart';
+import 'package:fixgo/features/auth/presentation/views/login_otp_view.dart';
 import 'package:fixgo/features/chat/presentation/views/chat_details_view.dart';
 import 'package:fixgo/features/chat/presentation/widgets/following_users_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/account_benefits_view.dart';
@@ -93,13 +94,19 @@ class AppRouter {
           return RegisterOtpView(data: state.extra as Map<String, dynamic>);
         },
       ),
+      GoRoute(
+        path: "/login_otp",
+        builder: (context, state) {
+          return LoginOtpView(data: state.extra as Map<String, dynamic>);
+        },
+      ),
 
       GoRoute(
         path: "/otp",
         builder: (context, state) {
-          // final data = state.extra as Map<String, dynamic>;
-
-          return ForgotPasswordOtpView(phone: "+20 1200745355");
+          final data = state.extra as Map<String, dynamic>?;
+          final phone = data?["phone"] as String? ?? "+20 1200745355";
+          return ForgotPasswordOtpView(phone: phone);
         },
       ),
       GoRoute(

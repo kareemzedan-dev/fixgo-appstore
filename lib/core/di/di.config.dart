@@ -16,7 +16,6 @@ import 'package:fixgo/features/home/presentation/tabs/account/domain/use_cases/r
     as _i10;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:twilio_flutter/twilio_flutter.dart' as _i425;
 
 import '../../features/auth/data/data_sources/auth_remote_data_source.dart'
     as _i25;
@@ -307,7 +306,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i457.FirebaseStorage>(
       () => firebaseModule.firebaseStorage,
     );
-    gh.lazySingleton<_i425.TwilioFlutter>(() => firebaseModule.twilioFlutter);
     gh.lazySingleton<_i255.FirebaseStorageService>(
       () => _i255.FirebaseStorageService(),
     );

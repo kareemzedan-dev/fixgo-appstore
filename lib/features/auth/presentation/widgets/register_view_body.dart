@@ -1,8 +1,7 @@
 /// register_view_body.dart
 library;
 
-import 'dart:math';
-
+import 'package:fixgo/core/helper/phone_number_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -69,15 +68,11 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
   }
 
   String normalizePhoneNumber(AppLocalizations l10n) {
-    String cleaned = cleanText(phoneController.text);
-
-    // /// لازم يكون 9 أرقام
-    if (cleaned.length != 8) {
+    try {
+      return PhoneNumberHelper.normalize(phoneController.text);
+    } catch (_) {
       throw Exception(l10n.phoneNumberNineDigits);
     }
-
-    /// نحول لسعودي
-    return "+968$cleaned";
   }
 
   void _register(BuildContext context) {
@@ -121,12 +116,7 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
         return;
       }
     }
-    context.read<AuthCubit>().sendOtp(phone, generateOtp());
-  }
-
-  int generateOtp() {
-    final random = Random();
-    return (100000 + random.nextInt(900000));
+    context.read<AuthCubit>().sendRegistrationOtp(phone);
   }
 
   @override
@@ -176,6 +166,7 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
               '/register_otp',
               extra: {
                 'verificationId': state.verificationId,
+                'waitTimeSeconds': state.waitTimeSeconds,
                 'name': nameController.text.trim(),
                 'phone': normalizePhoneNumber(l10n),
                 'password': passwordController.text.trim(),
@@ -202,6 +193,18 @@ class _RegisterViewBodyState extends State<RegisterViewBody> {
             CustomTopErrorMessage.show(
               context,
               message: AppLocalizations.of(context).phoneAlreadyRegistered,
+            );
+          }
+          if (state is AuthRateLimited) {
+            setState(() {
+              isLoading = false;
+            });
+
+            CustomTopErrorMessage.show(
+              context,
+              message: l10n.localeName == 'ar'
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة إرسال الرمز'
+                  : 'Please wait ${state.waitTimeSeconds} seconds before requesting a new code.',
             );
           }
           if (state is AuthFailure) {

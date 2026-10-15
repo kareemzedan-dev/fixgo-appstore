@@ -148,7 +148,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                         if (newPhone != oldPhone) {
                           final fullPhone = "+968$newPhone";
 
-                          final verificationId = await context
+                          final result = await context
                               .read<AuthCubit>()
                               .sendOtpUseCase
                               .call(fullPhone);
@@ -157,8 +157,9 @@ class _EditProfileViewState extends State<EditProfileView> {
                           context.push(
                             "/otp",
                             extra: {
-                              "verificationId": verificationId,
+                              "verificationId": result.verificationId,
                               "phone": fullPhone,
+                              "waitTimeSeconds": result.waitTimeSeconds,
                               "isUpdate": true, // 🔥 مهم
                             },
                           );

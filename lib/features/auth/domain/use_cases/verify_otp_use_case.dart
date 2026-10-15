@@ -22,7 +22,8 @@ class VerifyOtpUseCase {
     /// worker only
     String? profession,
     String? serviceCategory,
-   int? yearsOfExperience,
+    int? yearsOfExperience,
+    String? password,
   }) async {
     await authRepo.verifyOtp(
       verificationId: verificationId,
@@ -33,6 +34,7 @@ class VerifyOtpUseCase {
       profession: profession,
       serviceCategory: serviceCategory,
       yearsOfExperience: yearsOfExperience,
+      password: password,
     );
   }
 }

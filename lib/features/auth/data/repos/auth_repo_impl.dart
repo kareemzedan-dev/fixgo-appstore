@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../domain/entities/send_otp_result.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repos/auth_repo.dart';
 import '../data_sources/auth_remote_data_source.dart';
@@ -42,8 +43,8 @@ class AuthRepoImpl implements AuthRepo {
   }
 
   @override
-  Future<String> sendOtp(String phone) async {
-    return await remoteDataSource.sendOtp(phone);
+  Future<SendOtpResult> sendOtp(String phone, {String purpose = 'register'}) async {
+    return await remoteDataSource.sendOtp(phone, purpose: purpose);
   }
 
   /// data/repos/auth_repo_impl.dart
@@ -58,6 +59,7 @@ class AuthRepoImpl implements AuthRepo {
     String? profession,
     String? serviceCategory,
     int? yearsOfExperience,
+    String? password,
   }) async {
     await remoteDataSource.verifyOtp(
       verificationId: verificationId,
@@ -68,6 +70,7 @@ class AuthRepoImpl implements AuthRepo {
       profession: profession,
       serviceCategory: serviceCategory,
       yearsOfExperience: yearsOfExperience,
+      password: password,
     );
   }
 

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Phone verifications: Internal collection used exclusively by Cloud Functions
+    // Direct client access is strictly disallowed for security.
+    match /phone_verifications/{phone} {
+      allow read, write: if false;
+    }
+
+    // Legacy OTP codes: Deny client access
+    match /otp_codes/{phone} {
+      allow read, write: if false;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Fallback for existing collections: allow authenticated users
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

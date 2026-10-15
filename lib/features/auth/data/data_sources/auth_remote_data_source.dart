@@ -3,13 +3,14 @@ library;
 
 import 'package:image_picker/image_picker.dart';
 
+import '../../domain/entities/send_otp_result.dart';
 import '../../domain/entities/user_entity.dart';
 
 abstract class AuthRemoteDataSource {
   Future<bool> checkUserExistsByPhone(String phone);
 
   /// OTP
-  Future<String> sendOtp(String phone);
+  Future<SendOtpResult> sendOtp(String phone, {String purpose = 'register'});
 
   Future<void> verifyOtp({
     required String verificationId,
@@ -20,6 +21,7 @@ abstract class AuthRemoteDataSource {
     String? profession,
     String? serviceCategory,
     int? yearsOfExperience,
+    String? password,
   });
 
   Future<void> verifySignInOtp({
