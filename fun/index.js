@@ -73,6 +73,7 @@ async function sendPushToUser(userId, item) {
 
 const INFOBIP_API_KEY =
   defineSecret("INFOBIP_API_KEY");
+
 /// ===============================
 /// 1. إرسال يدوي من Flutter (Gen2)
 /// ===============================
@@ -448,6 +449,12 @@ async function hasActiveSubscription(userId, now = new Date()) {
     .where("userId", "==", userId)
     .get();
 
+  const todayUtc = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+
   return subscriptions.docs.some((document) => {
     const subscription = document.data();
     const endDate = subscription.endDate;
@@ -456,7 +463,11 @@ async function hasActiveSubscription(userId, now = new Date()) {
       (subscription.status === "active" || subscription.status === "trial") &&
       endDate &&
       typeof endDate.toDate === "function" &&
-      endDate.toDate() > now
+      Date.UTC(
+        endDate.toDate().getUTCFullYear(),
+        endDate.toDate().getUTCMonth(),
+        endDate.toDate().getUTCDate(),
+      ) > todayUtc
     );
   });
 }
@@ -488,10 +499,17 @@ exports.checkExpiredSubscriptions = onSchedule(
   { schedule: "0 0 * * *", timeZone: "Etc/UTC" },
   async () => {
     const now = new Date();
+    const startOfTomorrowUtc = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+    );
     const expiredSubs = await admin
       .firestore()
       .collection("subscriptions")
-      .where("endDate", "<=", admin.firestore.Timestamp.fromDate(now))
+      .where(
+        "endDate",
+        "<",
+        admin.firestore.Timestamp.fromDate(startOfTomorrowUtc),
+      )
       .get();
 
     const expiredUsers = new Set();
@@ -535,5 +553,413 @@ exports.checkExpiredSubscriptions = onSchedule(
     console.log(
       `Expired ${subscriptionsToExpire.length} subscriptions for ${expiredUsers.size} providers.`,
     );
+  },
+);
+
+const THAWANI_API_KEY = defineSecret("THAWANI_API_KEY");
+const THAWANI_PUBLIC_KEY = defineSecret("THAWANI_PUBLIC_KEY");
+const THAWANI_WEBHOOK_SECRET = defineSecret("THAWANI_WEBHOOK_SECRET");
+const THAWANI_API_BASE_URL = "https://uatcheckout.thawani.om/api/v1";
+const THAWANI_CHECKOUT_BASE_URL = "https://uatcheckout.thawani.om/pay";
+
+function addCalendarMonth(date) {
+  const next = new Date(date);
+  const day = next.getUTCDate();
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const lastDay = new Date(
+    Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  next.setUTCDate(Math.min(day, lastDay));
+  return next;
+}
+
+async function authenticateFirebaseRequest(req) {thr 
+  const authorization = req.get("Authorization") || "";
+  const match = authorization.match(/^Bearer (.+)$/);
+  if (!match) return null;
+
+  try {
+    return await admin.auth().verifyIdToken(match[1]);
+  } catch (error) {
+    console.warn("Invalid Firebase ID token for payment request.", error);
+    return null;
+  }
+}
+
+async function readThawaniResponse(response) {
+  const text = await response.text();
+  let payload;
+  try {
+    payload = text ? JSON.parse(text) : {};
+  } catch {
+    if (!response.ok) {
+      const error = new Error(
+        `Thawani rejected the request (HTTP ${response.status}) with a non-JSON response.`,
+      );
+      error.code = "THAWANI_API_ERROR";
+      error.upstreamStatus = response.status;
+      console.error("Thawani API request failed.", {
+        status: response.status,
+        response: text.slice(0, 1000),
+      });
+      throw error;
+    }
+    throw new Error("Thawani returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    console.error("Thawani API request failed.", response.status, payload);
+    const providerMessage =
+      [
+        payload.message,
+        payload.error_description,
+        typeof payload.error === "string" ? payload.error : payload.error?.message,
+      ].find((value) => typeof value === "string" && value.trim()) ||
+      "No reason was provided.";
+    const error = new Error(
+      `Thawani rejected the request (HTTP ${response.status}): ${providerMessage.slice(0, 300)}`,
+    );
+    error.code = "THAWANI_API_ERROR";
+    error.upstreamStatus = response.status;
+    throw error;
+  }
+  return payload;
+}
+
+async function verifyAndActivateThawaniPayment(sessionId) {
+  const paymentRef = admin
+    .firestore()
+    .collection("payment_sessions")
+    .doc(sessionId);
+  const paymentSnapshot = await paymentRef.get();
+  if (!paymentSnapshot.exists) {
+    return { notFound: true };
+  }
+
+  const payment = paymentSnapshot.data();
+  if (payment.status === "paid") {
+    return { paid: true };
+  }
+
+  const thawaniResponse = await fetch(
+    `${THAWANI_API_BASE_URL}/checkout/session/${encodeURIComponent(sessionId)}`,
+    {
+      headers: {
+        Accept: "application/json",
+        "thawani-api-key": THAWANI_API_KEY.value(),
+      },
+    },
+  );
+  const thawaniPayload = await readThawaniResponse(thawaniResponse);
+  const thawaniSession = thawaniPayload.data;
+  if (
+    thawaniSession?.client_reference_id &&
+    thawaniSession.client_reference_id !== payment.clientReferenceId
+  ) {
+    return { error: "Payment reference does not match.", httpStatus: 403 };
+  }
+
+  const reportedAmount =
+    thawaniSession?.total_amount ?? thawaniSession?.amount;
+  if (
+    reportedAmount != null &&
+    Number(reportedAmount) !== payment.unitAmount
+  ) {
+    return { error: "Payment amount does not match.", httpStatus: 409 };
+  }
+
+  const paymentStatus = String(
+    thawaniSession?.payment_status ?? thawaniSession?.status ?? "",
+  ).toLowerCase();
+  if (paymentStatus !== "paid") {
+    return { paid: false, status: paymentStatus };
+  }
+
+  const subscriptionRef = admin
+    .firestore()
+    .collection("subscriptions")
+    .doc(payment.subscriptionId);
+  await admin.firestore().runTransaction(async (transaction) => {
+    const [currentPayment, currentSubscription] = await Promise.all([
+      transaction.get(paymentRef),
+      transaction.get(subscriptionRef),
+    ]);
+    if (!currentPayment.exists || !currentSubscription.exists) {
+      throw new Error("Payment or subscription record no longer exists.");
+    }
+    if (currentPayment.data().status === "paid") return;
+
+    const periodStart = new Date();
+    transaction.update(subscriptionRef, {
+      startDate: admin.firestore.Timestamp.fromDate(periodStart),
+      endDate: admin.firestore.Timestamp.fromDate(
+        addCalendarMonth(periodStart),
+      ),
+      status: "active",
+      price: payment.unitAmount / 1000,
+    });
+    transaction.update(paymentRef, {
+      status: "paid",
+      paidAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  });
+
+  return { paid: true };
+}
+
+exports.createThawaniCheckout = onRequest(
+  { secrets: [THAWANI_API_KEY, THAWANI_PUBLIC_KEY] },
+  (req, res) => {
+    cors(req, res, async () => {
+      if (req.method !== "POST") {
+        return res.status(405).json({ error: "Method not allowed." });
+      }
+
+      try {
+        const firebaseUser = await authenticateFirebaseRequest(req);
+        if (!firebaseUser) {
+          return res.status(401).json({ error: "Authentication required." });
+        }
+
+        const [userSnapshot, packageSnapshot, subscriptionsSnapshot] =
+          await Promise.all([
+            admin.firestore().collection("users").doc(firebaseUser.uid).get(),
+            admin.firestore().collection("subscription_prices").doc("current").get(),
+            admin
+              .firestore()
+              .collection("subscriptions")
+              .where("userId", "==", firebaseUser.uid)
+              .limit(1)
+              .get(),
+          ]);
+
+        if (!userSnapshot.exists) {
+          return res.status(404).json({ error: "User profile not found." });
+        }
+        if (!packageSnapshot.exists || subscriptionsSnapshot.empty) {
+          return res.status(404).json({
+            error: "Subscription plan or subscription record not found.",
+          });
+        }
+
+        const user = userSnapshot.data();
+        const packageData = packageSnapshot.data();
+        const priceField =
+          user.type === "company"
+            ? "companyPrice"
+            : user.type === "worker" || user.type === "freelancer"
+              ? "freelancerPrice"
+              : null;
+        if (!priceField) {
+          return res.status(400).json({
+            error: `Unsupported account type for subscription: ${user.type || "missing"}.`,
+          });
+        }
+
+        const priceValue = packageData[priceField];
+        const price = Number(priceValue);
+        if (!Number.isFinite(price) || price <= 0) {
+          console.error(
+            "Invalid subscription price configuration.",
+            priceField,
+            typeof priceValue,
+          );
+          return res.status(400).json({
+            error: `Invalid subscription price in subscription_prices/current.${priceField}.`,
+          });
+        }
+
+        // Thawani product amounts are sent in baisa (1 OMR = 1000 baisa).
+        const unitAmount = Math.round(price * 1000);
+        const clientReferenceId = `${firebaseUser.uid}-${crypto.randomUUID()}`;
+        const subscriptionDocument = subscriptionsSnapshot.docs[0];
+        const thawaniResponse = await fetch(
+          `${THAWANI_API_BASE_URL}/checkout/session`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+              "thawani-api-key": THAWANI_API_KEY.value(),
+            },
+            body: JSON.stringify({
+              client_reference_id: clientReferenceId,
+              mode: "payment",
+              products: [
+                {
+                  name: "Fixgo monthly subscription",
+                  quantity: 1,
+                  unit_amount: unitAmount,
+                },
+              ],
+              success_url: "https://thw.om/success",
+              cancel_url: "https://thw.om/cancel",
+              metadata: { user_id: firebaseUser.uid },
+            }),
+          },
+        );
+        const thawaniPayload = await readThawaniResponse(thawaniResponse);
+        const sessionId = thawaniPayload.data?.session_id;
+        if (typeof sessionId !== "string" || !sessionId) {
+          console.error("Thawani response did not include a checkout session ID.");
+          return res.status(502).json({
+            error: "Thawani did not return a checkout session.",
+          });
+        }
+
+        const checkoutUrl = new URL(
+          `${THAWANI_CHECKOUT_BASE_URL}/${encodeURIComponent(sessionId)}`,
+        );
+        checkoutUrl.searchParams.set("key", THAWANI_PUBLIC_KEY.value());
+
+        await admin.firestore().collection("payment_sessions").doc(sessionId).set({
+          userId: firebaseUser.uid,
+          subscriptionId: subscriptionDocument.id,
+          clientReferenceId,
+          unitAmount,
+          currency: "OMR",
+          status: "pending",
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+
+        return res.status(200).json({ sessionId, checkoutUrl: checkoutUrl.toString() });
+      } catch (error) {
+        console.error("Could not create Thawani checkout session.", error);
+        return res.status(error.code === "THAWANI_API_ERROR" ? 502 : 500).json({
+          error: error.message || "Could not create checkout session.",
+        });
+      }
+    });
+  },
+);
+
+exports.thawaniPaymentWebhook = onRequest(
+  { secrets: [THAWANI_API_KEY, THAWANI_WEBHOOK_SECRET] },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      return res.status(405).json({ error: "Method not allowed." });
+    }
+
+    const timestamp = req.get("thawani-timestamp") || "";
+    const signature = req.get("thawani-signature") || "";
+    const rawBody = req.rawBody;
+    if (!timestamp || !signature || !Buffer.isBuffer(rawBody)) {
+      return res.status(400).json({ error: "Invalid webhook request." });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", Buffer.from(THAWANI_WEBHOOK_SECRET.value(), "utf8"))
+      .update(Buffer.concat([rawBody, Buffer.from(`-${timestamp}`, "utf8")]))
+      .digest();
+    const receivedSignature = /^[a-f0-9]{64}$/i.test(signature)
+      ? Buffer.from(signature, "hex")
+      : Buffer.alloc(0);
+    if (
+      receivedSignature.length !== expectedSignature.length ||
+      !crypto.timingSafeEqual(receivedSignature, expectedSignature)
+    ) {
+      console.warn("Rejected Thawani webhook with invalid signature.");
+      return res.status(401).json({ error: "Invalid webhook signature." });
+    }
+
+    let event;
+    try {
+      event = JSON.parse(rawBody.toString("utf8"));
+    } catch (error) {
+      console.warn("Rejected Thawani webhook with invalid JSON.", error);
+      return res.status(400).json({ error: "Invalid webhook payload." });
+    }
+
+    if (event.event_type !== "checkout.completed") {
+      return res.status(200).json({
+        received: true,
+        ignored: true,
+        eventType: event.event_type || null,
+      });
+    }
+
+    const sessionId = event.data?.session_id;
+    if (typeof sessionId !== "string" || !sessionId) {
+      return res.status(400).json({ error: "Webhook session_id is required." });
+    }
+
+    try {
+      const result = await verifyAndActivateThawaniPayment(sessionId);
+      if (result.notFound) {
+        console.error(
+          "Thawani webhook arrived before its payment session was stored.",
+          sessionId,
+        );
+        return res.status(503).json({ error: "Payment session is not ready." });
+      }
+      if (result.error) {
+        console.error("Thawani webhook verification failed.", result.error);
+        return res.status(result.httpStatus).json({ error: result.error });
+      }
+      if (!result.paid) {
+        console.warn(
+          "Thawani completed event received before API reports paid.",
+          sessionId,
+          result.status,
+        );
+        return res.status(503).json({ error: "Payment is not confirmed yet." });
+      }
+
+      return res.status(200).json({ received: true, paid: true });
+    } catch (error) {
+      console.error("Could not process Thawani payment webhook.", error);
+      return res.status(500).json({ error: "Could not process webhook." });
+    }
+  },
+);
+
+exports.confirmThawaniPayment = onRequest(
+  { secrets: [THAWANI_API_KEY] },
+  (req, res) => {
+    cors(req, res, async () => {
+      if (req.method !== "POST") {
+        return res.status(405).json({ error: "Method not allowed." });
+      }
+
+      try {
+        const firebaseUser = await authenticateFirebaseRequest(req);
+        if (!firebaseUser) {
+          return res.status(401).json({ error: "Authentication required." });
+        }
+
+        const sessionId = req.body?.sessionId;
+        if (typeof sessionId !== "string" || !sessionId) {
+          return res.status(400).json({ error: "sessionId is required." });
+        }
+
+        const paymentRef = admin
+          .firestore()
+          .collection("payment_sessions")
+          .doc(sessionId);
+        const paymentSnapshot = await paymentRef.get();
+        if (!paymentSnapshot.exists) {
+          return res.status(404).json({ error: "Payment session not found." });
+        }
+
+        const payment = paymentSnapshot.data();
+        if (payment.userId !== firebaseUser.uid) {
+          return res.status(403).json({ error: "Payment session does not belong to this user." });
+        }
+        const result = await verifyAndActivateThawaniPayment(sessionId);
+        if (result.error) {
+          return res.status(result.httpStatus).json({ error: result.error });
+        }
+        if (result.notFound) {
+          return res.status(404).json({ error: "Payment session not found." });
+        }
+        return res.status(200).json(result);
+      } catch (error) {
+        console.error("Could not confirm Thawani payment.", error);
+        return res.status(error.code === "THAWANI_API_ERROR" ? 502 : 500).json({
+          error: error.message || "Could not confirm payment.",
+        });
+      }
+    });
   },
 );

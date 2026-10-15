@@ -1,11 +1,13 @@
 import 'package:fixgo/features/auth/presentation/widgets/otp_fields.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/payment_policy_view.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/subscription_view.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/session/app_session_state.dart';
+import 'package:fixgo/core/helper/check_subscription_exprid.dart';
 import 'package:fixgo/features/auth/presentation/views/choose_role_view.dart';
 import 'package:fixgo/features/auth/presentation/views/confirm_location_view.dart';
 import 'package:fixgo/features/auth/presentation/views/create_new_password_view.dart';
@@ -228,7 +230,7 @@ class AppRouter {
         path: "/chat-details/:userId",
         builder: (context, state) {
           final userId = state.pathParameters["userId"]!;
-          return ChatDetailsView(otherUserId: userId);
+          return _ChatDetailsRoute(otherUserId: userId);
         },
       ),
 
@@ -327,4 +329,42 @@ class AppRouter {
       ),
     ],
   );
+}
+
+class _ChatDetailsRoute extends StatelessWidget {
+  final String otherUserId;
+
+  const _ChatDetailsRoute({required this.otherUserId});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AppSessionCubit, AppSessionState>(
+      builder: (context, state) {
+        if (state is AppSessionInitial || state is AppSessionLoading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (state is! AppSessionAuthenticated) {
+          return const LoginView();
+        }
+
+        final user = state.user;
+        final subscription = state.subscription;
+        final isServiceProvider =
+            user.type == 'worker' || user.type == 'company';
+        final isSubscriptionExpired =
+            subscription?.status == SubscriptionStatus.expired ||
+            (subscription != null &&
+                (checksubscriptionExpired(subscription.endDate) ?? false));
+
+        if (isServiceProvider && isSubscriptionExpired) {
+          return const SubscriptionView();
+        }
+
+        return ChatDetailsView(otherUserId: otherUserId);
+      },
+    );
+  }
 }

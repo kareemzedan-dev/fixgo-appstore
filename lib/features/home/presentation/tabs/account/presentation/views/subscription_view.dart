@@ -1,4 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:fixgo/core/di/di.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/session/app_session_state.dart';
@@ -7,10 +9,12 @@ import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/subscription/subscription_cubit.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/manager/subscription/subscription_state.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/presentation/views/payment_web_view.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
 
 DateTime addMonths(DateTime date, int months) {
   final targetMonth = date.month + months;
@@ -52,6 +56,8 @@ class _SubscriptionPage extends StatefulWidget {
 
 class _SubscriptionPageState extends State<_SubscriptionPage>
     with WidgetsBindingObserver {
+  bool _isStartingPayment = false;
+
   @override
   void initState() {
     super.initState();
@@ -77,6 +83,40 @@ class _SubscriptionPageState extends State<_SubscriptionPage>
         context,
       ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
+  }
+
+  Future<Map<String, dynamic>> _callPaymentFunction(
+    String functionName, {
+    Map<String, Object?> body = const {},
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw StateError('Please sign in before starting a payment.');
+    }
+    final idToken = await user.getIdToken();
+    if (idToken == null) {
+      throw StateError('Could not verify your sign-in. Please sign in again.');
+    }
+
+    final projectId = Firebase.app().options.projectId;
+    final response = await http.post(
+      Uri.https('us-central1-$projectId.cloudfunctions.net', functionName),
+      headers: {
+        'Authorization': 'Bearer $idToken',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(body),
+    );
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      throw StateError('The payment server returned an invalid response.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw StateError(
+        decoded['error']?.toString() ?? 'The payment request failed.',
+      );
+    }
+    return decoded;
   }
 
   @override
@@ -154,28 +194,80 @@ class _SubscriptionPageState extends State<_SubscriptionPage>
                           child: SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
-                              onPressed: () async {
-                                final currentSub = context
-                                    .read<AppSessionCubit>()
-                                    .currentSubscription!;
-                                await context
-                                    .read<SubscriptionCubit>()
-                                    .renewSubscription(
-                                      SubscriptionEntity(
-                                        id: currentSub.id,
-                                        userId: currentSub.userId,
-                                        startDate: Timestamp.fromDate(
-                                          DateTime.now(),
-                                        ).toDate(),
-                                        endDate: addMonths(DateTime.now(), 2),
-                                        status: SubscriptionStatus.active,
-                                        price: double.parse(
-                                          package!.freelancerPrice,
-                                        ),
-                                        createdAt: currentSub.createdAt,
-                                      ),
-                                    );
-                              },
+                              onPressed: _isStartingPayment
+                                  ? null
+                                  : () async {
+                                      final navigator = Navigator.of(context);
+                                      final messenger = ScaffoldMessenger.of(
+                                        context,
+                                      );
+                                      setState(() => _isStartingPayment = true);
+                                      try {
+                                        final checkout =
+                                            await _callPaymentFunction(
+                                              'createThawaniCheckout',
+                                            );
+                                        final checkoutUrl =
+                                            checkout['checkoutUrl'];
+                                        final sessionId = checkout['sessionId'];
+                                        if (checkoutUrl is! String ||
+                                            checkoutUrl.isEmpty ||
+                                            sessionId is! String ||
+                                            sessionId.isEmpty) {
+                                          throw StateError(
+                                            'The payment server returned an invalid checkout session.',
+                                          );
+                                        }
+
+                                        if (!mounted) return;
+                                        final paymentConfirmed = await navigator
+                                            .push<bool>(
+                                              MaterialPageRoute(
+                                                builder: (_) => PaymentWebView(
+                                                  url: checkoutUrl,
+                                                  onPaymentSuccess: () async {
+                                                    final result =
+                                                        await _callPaymentFunction(
+                                                          'confirmThawaniPayment',
+                                                          body: {
+                                                            'sessionId':
+                                                                sessionId,
+                                                          },
+                                                        );
+                                                    return result['paid'] ==
+                                                        true;
+                                                  },
+                                                ),
+                                              ),
+                                            );
+
+                                        if (paymentConfirmed == true) {
+                                          await _refreshSubscription();
+                                          if (!mounted) return;
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                l10n.subscriptionActive,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      } catch (error) {
+                                        if (mounted) {
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(error.toString()),
+                                            ),
+                                          );
+                                        }
+                                      } finally {
+                                        if (mounted) {
+                                          setState(
+                                            () => _isStartingPayment = false,
+                                          );
+                                        }
+                                      }
+                                    },
                               icon: const Icon(Icons.autorenew_rounded),
                               label: Text(l10n.subscriptionRenewButton),
                               style: FilledButton.styleFrom(

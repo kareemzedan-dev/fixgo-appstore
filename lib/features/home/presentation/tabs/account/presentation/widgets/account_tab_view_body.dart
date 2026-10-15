@@ -93,7 +93,20 @@ class AccountTabViewBody extends StatelessWidget {
       onCreateProviderTap: () => context.push('/role_selection'),
       onFollowingTap: () => _open(context, '/following'),
       onSubscriptionTap: () => _open(context, "/subscription"),
-      onNotificationsTap: () => _open(context, '/notifications'),
+      onNotificationsTap: () {
+        if (checksubscriptionExpired(
+              context.read<AppSessionCubit>().currentSubscription?.endDate,
+            ) ??
+            false) {
+          CustomTopMessage.show(
+            context,
+            message: AppLocalizations.of(context).subscription_expired,
+            type: MessageType.warning,
+          );
+          return;
+        }
+        _open(context, '/notifications');
+      },
       onChatsTap: () {
         if (checksubscriptionExpired(
               context.read<AppSessionCubit>().currentSubscription?.endDate,

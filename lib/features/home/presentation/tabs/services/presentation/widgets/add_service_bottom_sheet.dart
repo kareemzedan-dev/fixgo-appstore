@@ -5,6 +5,7 @@
 library;
 
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -154,7 +155,7 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
         description: descriptionController.text.trim(),
 
         category: selectedCategory!,
-        serviceCategory: selectedService!,
+        serviceCategory: ServiceCategories.serviceId(selectedService!),
         isProviderActive: _hasActiveSubscription(
           context.read<AppSessionCubit>().currentSubscription,
         ),
@@ -265,6 +266,7 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
                       onCategoryChanged: (value) {
                         setState(() {
                           selectedCategory = value;
+                          selectedService = null;
                         });
                       },
                       onServiceChanged: (value) {

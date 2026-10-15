@@ -1,8 +1,9 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 bool? checksubscriptionExpired(DateTime? date) {
-  print(date);
-  print(Timestamp.now().toDate());
-  print(date?.isAfter(Timestamp.now().toDate()));
-  return date?.isBefore(Timestamp.now().toDate());
+  if (date == null) return null;
+
+  final today = DateTime.now();
+  final endDate = DateTime(date.year, date.month, date.day);
+  final todayDate = DateTime(today.year, today.month, today.day);
+
+  return !endDate.isAfter(todayDate);
 }
