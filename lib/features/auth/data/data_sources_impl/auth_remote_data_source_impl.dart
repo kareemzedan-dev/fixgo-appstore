@@ -279,7 +279,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final normalizedPhone = PhoneNumberHelper.normalize(phone);
 
     final response = await http.post(
-      _functionUri('VerifyOtp'),
+      _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
     );
@@ -425,7 +425,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final normalizedPhone = PhoneNumberHelper.normalize(phone);
 
     final response = await http.post(
-      _functionUri('SendOtp'),
+      _functionUri('sendOtp'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'phone': normalizedPhone,
@@ -483,7 +483,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final normalizedPhone = PhoneNumberHelper.normalize(phone);
 
     final response = await http.post(
-      _functionUri('VerifyOtp'),
+      _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'phone': normalizedPhone,
@@ -527,7 +527,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final normalizedPhone = PhoneNumberHelper.normalize(phone);
 
     final response = await http.post(
-      _functionUri('VerifyOtp'),
+      _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'phone': normalizedPhone,

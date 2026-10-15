@@ -205,11 +205,13 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final normalized = PhoneNumberHelper.normalize(phoneNumber);
       final result = await sendOtpUseCase.call(normalized, purpose: 'login');
-      emit(OtpSent(
-        result.verificationId,
-        waitTimeSeconds: result.waitTimeSeconds,
-        purpose: 'login',
-      ));
+      emit(
+        OtpSent(
+          result.verificationId,
+          waitTimeSeconds: result.waitTimeSeconds,
+          purpose: 'login',
+        ),
+      );
     } catch (e) {
       emit(_mapErrorToState(e));
     }
@@ -229,11 +231,13 @@ class AuthCubit extends Cubit<AuthState> {
       }
 
       final result = await sendOtpUseCase.call(normalized, purpose: 'register');
-      emit(OtpSent(
-        result.verificationId,
-        waitTimeSeconds: result.waitTimeSeconds,
-        purpose: 'register',
-      ));
+      emit(
+        OtpSent(
+          result.verificationId,
+          waitTimeSeconds: result.waitTimeSeconds,
+          purpose: 'register',
+        ),
+      );
     } catch (e) {
       emit(_mapErrorToState(e));
     }

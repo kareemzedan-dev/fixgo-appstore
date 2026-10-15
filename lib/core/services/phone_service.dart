@@ -7,9 +7,9 @@ class PhoneService {
     /// لو الرقم فيه +
     phone = phone.replaceAll('+', '');
 
-    /// لو مش بيبدأ بـ 968 → ضيفها
-    if (!phone.startsWith('968')) {
-      phone = '968$phone';
+    /// لو مش بيبدأ بـ +968 → ضيفها
+    if (!phone.startsWith('+968')) {
+      phone = '+968$phone';
     }
 
     return phone;
