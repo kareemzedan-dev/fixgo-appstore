@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fixgo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -96,7 +97,10 @@ class _PaymentWebViewState extends State<PaymentWebView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Payment'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).subscription),
+        centerTitle: true,
+      ),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),

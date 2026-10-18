@@ -103,45 +103,45 @@ class LoginFormSection extends StatelessWidget {
           isLoading: isLoading,
           onPressed: onLogin,
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: OutlinedButton(
-            onPressed: isLoading ? null : onLoginWithOtp,
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(
-                color: ColorsManager.primaryColor.withValues(alpha: 0.5),
-                width: 1.2,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSizes.r(14)),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.sms_outlined,
-                  size: AppSizes.w(18),
-                  color: ColorsManager.primaryColor,
-                ),
-                SizedBox(width: AppSizes.w(8)),
-                Text(
-                  l10n.localeName == 'ar'
-                      ? 'تسجيل الدخول عبر رمز التحقق (OTP)'
-                      : 'Login with Phone OTP',
-                  style: TextStyle(
-                    color: ColorsManager.primaryColor,
-                    fontSize: AppSizes.sp(14),
-                    fontFamily: 'Alyamama',
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        // const SizedBox(height: 12),
+        // SizedBox(
+        //   width: double.infinity,
+        //   height: 50,
+        //   child: OutlinedButton(
+        //     onPressed: isLoading ? null : onLoginWithOtp,
+        //     style: OutlinedButton.styleFrom(
+        //       side: BorderSide(
+        //         color: ColorsManager.primaryColor.withValues(alpha: 0.5),
+        //         width: 1.2,
+        //       ),
+        //       shape: RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.circular(AppSizes.r(14)),
+        //       ),
+        //     ),
+        //     child: Row(
+        //       mainAxisAlignment: MainAxisAlignment.center,
+        //       children: [
+        //         Icon(
+        //           Icons.sms_outlined,
+        //           size: AppSizes.w(18),
+        //           color: ColorsManager.primaryColor,
+        //         ),
+        //         SizedBox(width: AppSizes.w(8)),
+        //         Text(
+        //           l10n.localeName == 'ar'
+        //               ? 'تسجيل الدخول عبر رمز التحقق (OTP)'
+        //               : 'Login with Phone OTP',
+        //           style: TextStyle(
+        //             color: ColorsManager.primaryColor,
+        //             fontSize: AppSizes.sp(14),
+        //             fontFamily: 'Alyamama',
+        //             fontWeight: FontWeight.w700,
+        //           ),
+        //         ),
+        //       ],
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
