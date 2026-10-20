@@ -499,9 +499,7 @@ exports.checkExpiredSubscriptions = onSchedule(
   { schedule: "0 0 * * *", timeZone: "Etc/UTC" },
   async () => {
     const now = new Date();
-    const startOfTomorrowUtc = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
-    );
+    const startOfTomorrowUtc = startOfNextUtcDay(now);
     const expiredSubs = await admin
       .firestore()
       .collection("subscriptions")
@@ -562,19 +560,13 @@ const THAWANI_WEBHOOK_SECRET = defineSecret("THAWANI_WEBHOOK_SECRET");
 const THAWANI_API_BASE_URL = "https://uatcheckout.thawani.om/api/v1";
 const THAWANI_CHECKOUT_BASE_URL = "https://uatcheckout.thawani.om/pay";
 
-function addCalendarMonth(date) {
-  const next = new Date(date);
-  const day = next.getUTCDate();
-  next.setUTCDate(1);
-  next.setUTCMonth(next.getUTCMonth() + 1);
-  const lastDay = new Date(
-    Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  next.setUTCDate(Math.min(day, lastDay));
-  return next;
+function startOfNextUtcDay(date) {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1),
+  );
 }
 
-async function authenticateFirebaseRequest(req) {thr 
+async function authenticateFirebaseRequest(req) {
   const authorization = req.get("Authorization") || "";
   const match = authorization.match(/^Bearer (.+)$/);
   if (!match) return null;
@@ -694,7 +686,7 @@ async function verifyAndActivateThawaniPayment(sessionId) {
     transaction.update(subscriptionRef, {
       startDate: admin.firestore.Timestamp.fromDate(periodStart),
       endDate: admin.firestore.Timestamp.fromDate(
-        addCalendarMonth(periodStart),
+        startOfNextUtcDay(periodStart),
       ),
       status: "active",
       price: payment.unitAmount / 1000,

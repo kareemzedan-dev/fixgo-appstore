@@ -11,6 +11,7 @@ class HomeSliderView extends StatelessWidget {
     AssetsManager.slider2,
     AssetsManager.slider3,
     AssetsManager.slider4,
+    AssetsManager.slider5,
   ];
 
   @override

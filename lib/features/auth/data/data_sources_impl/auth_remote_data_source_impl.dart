@@ -97,13 +97,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     if (isSubscriptionAccount) {
       final now = DateTime.now();
+      final nowUtc = now.toUtc();
+      final trialEndDate = DateTime.utc(
+        nowUtc.year,
+        nowUtc.month,
+        nowUtc.day + 1,
+      );
       final subscription = firestore.collection('subscriptions').doc();
       final batch = firestore.batch()
         ..set(doc, userData)
         ..set(subscription, {
           'userId': uid,
           'startDate': Timestamp.fromDate(now),
-          'endDate': Timestamp.fromDate(_addMonths(now, 2)),
+          'endDate': Timestamp.fromDate(trialEndDate),
           'status': SubscriptionStatus.trial.value,
           'price': 0,
           'createdAt': Timestamp.fromDate(now),
@@ -114,25 +120,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
 
     await sessionLocalDataSource.saveUser(user);
-  }
-
-  DateTime _addMonths(DateTime date, int months) {
-    final targetMonth = date.month + months;
-    final lastDayOfTargetMonth = DateTime(date.year, targetMonth + 1, 0).day;
-    final targetDay = date.day > lastDayOfTargetMonth
-        ? lastDayOfTargetMonth
-        : date.day;
-
-    return DateTime(
-      date.year,
-      targetMonth,
-      targetDay,
-      date.hour,
-      date.minute,
-      date.second,
-      date.millisecond,
-      date.microsecond,
-    );
   }
 
   @override

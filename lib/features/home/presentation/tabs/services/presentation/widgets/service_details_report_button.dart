@@ -12,7 +12,7 @@ class ServiceDetailsReportButton extends StatelessWidget {
     return OutlinedButton(
       onPressed: () {
         ContactLauncherService.openWhatsApp(
-          phone: "+201068331194",
+          phone: "+968 9601 0274",
           message: "",
         );
       },

@@ -19,7 +19,7 @@ class ChatsHeaderSection extends StatelessWidget {
         Expanded(
           child: Center(
             child: Text(
-              title ?? AppLocalizations.of(context)!.chatTitle,
+              title ?? AppLocalizations.of(context).chatTitle,
               style: TextStyle(
                 fontSize: AppSizes.sp(16),
                 fontWeight: FontWeight.w700,
