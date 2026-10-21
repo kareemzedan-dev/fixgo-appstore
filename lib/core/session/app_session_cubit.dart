@@ -20,8 +20,7 @@ class AppSessionCubit extends Cubit<AppSessionState> {
     this.local,
     this.checkUserStateUsecase,
     this.getSubscriptionUseCase,
-  )
-    : super(AppSessionInitial());
+  ) : super(AppSessionInitial());
 
   UserModel? get currentUser {
     if (state is AppSessionAuthenticated) {
@@ -43,7 +42,6 @@ class AppSessionCubit extends Cubit<AppSessionState> {
 
     try {
       final user = await local.getUser();
-
       if (user != null) {
         if (await checkUserStateUsecase.call(user.uid)) {
           await logout();
@@ -83,10 +81,7 @@ class AppSessionCubit extends Cubit<AppSessionState> {
     if (latestState is AppSessionAuthenticated &&
         latestState.user.uid == authenticatedState.user.uid) {
       emit(
-        AppSessionAuthenticated(
-          latestState.user,
-          subscription: subscription,
-        ),
+        AppSessionAuthenticated(latestState.user, subscription: subscription),
       );
     }
   }

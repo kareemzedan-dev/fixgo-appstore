@@ -586,12 +586,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<bool> checkUserSuspended(String phone) async {
-    bool isSuspended = false;
-    final normalized = PhoneNumberHelper.normalize(phone);
-    final doc = await firestore.collection("users").doc(normalized).get();
-    if (doc.exists && doc.data()?['state'] == '0') {
-      isSuspended = true;
-    }
-    return isSuspended;
+    bool is_suspended = false;
+    await firestore.collection("users").doc(phone).get().then((value) {
+      if (value.data()?['state'] == '0') {
+        is_suspended = true;
+      }
+    });
+    return is_suspended;
   }
 }
