@@ -924,7 +924,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqIsSupportAvailableAnswer =>
-      'نعم، يوجد دعم فني متاح داخل التطبيق.';
+      'نعم، يوجد دعم فني متاح داخل التطبيق.+96896010274 عبر الواتساب';
 
   @override
   String get faqUseWithoutRegistration =>

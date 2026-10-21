@@ -1847,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqIsSupportAvailableAnswer.
   ///
   /// In ar, this message translates to:
-  /// **'نعم، يوجد دعم فني متاح داخل التطبيق.'**
+  /// **'نعم، يوجد دعم فني متاح داخل التطبيق.+96896010274 عبر الواتساب'**
   String get faqIsSupportAvailableAnswer;
 
   /// No description provided for @faqUseWithoutRegistration.

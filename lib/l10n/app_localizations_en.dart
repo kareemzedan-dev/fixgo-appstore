@@ -946,7 +946,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqIsSupportAvailableAnswer =>
-      'Yes, technical support is available within the app.';
+      'Yes, technical support is available within the app.+96896010274 For WhatsApp';
 
   @override
   String get faqUseWithoutRegistration =>
