@@ -231,6 +231,7 @@ class AuthCubit extends Cubit<AuthState> {
       }
 
       final result = await sendOtpUseCase.call(normalized, purpose: 'register');
+      print(result.message);
       emit(
         OtpSent(
           result.verificationId,
@@ -239,6 +240,7 @@ class AuthCubit extends Cubit<AuthState> {
         ),
       );
     } catch (e) {
+      print(e.toString());
       emit(_mapErrorToState(e));
     }
   }
@@ -363,6 +365,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> resendPasswordResetOtp(String phone) async {
+    emit(AuthLoading());
     try {
       await resendPasswordResetOtpUseCase(phone);
       emit(AuthSuccess('otp_resent'));

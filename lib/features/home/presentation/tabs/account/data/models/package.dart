@@ -30,19 +30,23 @@ class Package {
 class Subscription {
   final String id;
   final String userId;
+  final String username;
   final DateTime startDate;
   final DateTime endDate;
   final SubscriptionStatus status;
   final double price;
+  final double totalPaid;
   final DateTime createdAt;
 
   const Subscription({
     required this.id,
     required this.userId,
+    required this.username,
     required this.startDate,
     required this.endDate,
     required this.status,
     required this.price,
+    required this.totalPaid,
     required this.createdAt,
   });
 
@@ -55,10 +59,12 @@ class Subscription {
     return Subscription(
       id: id,
       userId: map['userId'] as String,
+      username: map['username'] as String,
       startDate: (map['startDate'] as Timestamp).toDate(),
       endDate: (map['endDate'] as Timestamp).toDate(),
       status: SubscriptionStatusX.fromString(map['status'] as String),
       price: (map['price'] as num).toDouble(),
+      totalPaid: (map['totalPaid'] as num?)?.toDouble() ?? 0,
       createdAt: (map['createdAt'] as Timestamp).toDate(),
     );
   }
@@ -66,10 +72,12 @@ class Subscription {
   Map<String, dynamic> toMap() {
     return {
       'userId': userId,
+      'username': username,
       'startDate': Timestamp.fromDate(startDate),
       'endDate': Timestamp.fromDate(endDate),
       'status': status.value,
       'price': price,
+      'totalPaid': totalPaid,
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
@@ -78,10 +86,12 @@ class Subscription {
     return SubscriptionEntity(
       id: id,
       userId: userId,
+      username: username,
       startDate: startDate,
       endDate: endDate,
       status: status,
       price: price,
+      totalPaid: totalPaid,
       createdAt: createdAt,
     );
   }

@@ -87,7 +87,9 @@ class _LoginOtpViewState extends State<LoginOtpView> {
       create: (_) => getIt<AuthCubit>(),
       child: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) async {
-          if (state is AuthSuccess && (state.message == 'login_success' || state.message == 'register_success')) {
+          if (state is AuthSuccess &&
+              (state.message == 'login_success' ||
+                  state.message == 'register_success')) {
             CustomTopMessage.show(
               context,
               message: localizeAuthMessage(l10n, state.message),
@@ -115,8 +117,8 @@ class _LoginOtpViewState extends State<LoginOtpView> {
             CustomTopErrorMessage.show(
               context,
               message: l10n.localeName == 'ar'
-                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة إرسال الرمز'
-                  : 'Please wait ${state.waitTimeSeconds} seconds before requesting a new code.',
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل المحاولة مرة أخرى'
+                  : 'Please wait ${state.waitTimeSeconds} seconds before trying again.',
             );
           } else if (state is AuthInvalidCode) {
             otpKey.currentState?.clearOtp();
@@ -188,9 +190,9 @@ class _LoginOtpViewState extends State<LoginOtpView> {
                       children: [
                         GestureDetector(
                           onTap: canResend && state is! AuthLoading
-                              ? () => context
-                                    .read<AuthCubit>()
-                                    .sendLoginOtp(phone)
+                              ? () => context.read<AuthCubit>().sendLoginOtp(
+                                  phone,
+                                )
                               : null,
                           child: Text(
                             l10n.resendOtp,

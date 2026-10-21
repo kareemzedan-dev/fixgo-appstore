@@ -123,8 +123,8 @@ class _RegisterOtpViewState extends State<RegisterOtpView> {
             CustomTopErrorMessage.show(
               context,
               message: l10n.localeName == 'ar'
-                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة إرسال الرمز'
-                  : 'Please wait ${state.waitTimeSeconds} seconds before requesting a new code.',
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل المحاولة مرة أخرى'
+                  : 'Please wait ${state.waitTimeSeconds} seconds before trying again.',
             );
           } else if (state is AuthInvalidCode) {
             otpKey.currentState?.clearOtp();

@@ -108,6 +108,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         ..set(doc, userData)
         ..set(subscription, {
           'userId': uid,
+          'username': name,
           'startDate': Timestamp.fromDate(now),
           'endDate': Timestamp.fromDate(trialEndDate),
           'status': SubscriptionStatus.trial.value,
@@ -275,10 +276,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (response.statusCode != 200 || data['success'] != true) {
       final code = data['code'];
       final message = data['message']?.toString() ?? 'الكود غير صحيح';
-      if (code == 'code-expired') {
-        throw CodeExpiredException(message);
-      } else if (code == 'max-attempts-exceeded') {
+      if (code == 'max-attempts-exceeded') {
         throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
       } else {
         throw InvalidCodeException(message);
       }
@@ -408,22 +420,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<SendOtpResult> sendOtp(String phone, {String purpose = 'register'}) async {
-    final normalizedPhone = PhoneNumberHelper.normalize(phone);
+  Future<SendOtpResult> sendOtp(
+    String phone, {
+    String purpose = 'register',
+  }) async {
+    final normalizedPhone = phone;
 
     final response = await http.post(
       _functionUri('sendOtp'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'phone': normalizedPhone,
-        'purpose': purpose,
-      }),
+      body: jsonEncode({'phone': normalizedPhone, 'purpose': purpose}),
     );
 
     final data = jsonDecode(response.body);
 
     if (response.statusCode == 404 || data['code'] == 'user-not-found') {
-      throw UserNotFoundException(data['message']?.toString() ?? 'User not found');
+      throw UserNotFoundException(
+        data['message']?.toString() ?? 'User not found',
+      );
     }
 
     if (response.statusCode == 429 || data['code'] == 'rate-limited') {
@@ -472,10 +486,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await http.post(
       _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'phone': normalizedPhone,
-        'otp': otp.trim(),
-      }),
+      body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
     );
 
     final data = jsonDecode(response.body);
@@ -483,10 +494,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (response.statusCode != 200 || data['success'] != true) {
       final code = data['code'];
       final message = data['message']?.toString() ?? 'الكود غير صحيح';
-      if (code == 'code-expired') {
-        throw CodeExpiredException(message);
-      } else if (code == 'max-attempts-exceeded') {
+      if (code == 'max-attempts-exceeded') {
         throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
       } else {
         throw InvalidCodeException(message);
       }
@@ -516,10 +538,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await http.post(
       _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'phone': normalizedPhone,
-        'otp': otp.trim(),
-      }),
+      body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
     );
 
     final data = jsonDecode(response.body);
@@ -527,10 +546,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (response.statusCode != 200 || data['success'] != true) {
       final code = data['code'];
       final message = data['message']?.toString() ?? 'الكود غير صحيح';
-      if (code == 'code-expired') {
-        throw CodeExpiredException(message);
-      } else if (code == 'max-attempts-exceeded') {
+      if (code == 'max-attempts-exceeded') {
         throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
       } else {
         throw InvalidCodeException(message);
       }
