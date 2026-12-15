@@ -1305,7 +1305,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locationPermissionDeniedForever =>
-      'تم رفض صلاحية الموقع نهائياً، افتح الإعدادات لتفعيلها';
+      'الوصول للموقع غير مفعّل. يمكنك المتابعة بدونه، أو تفعيله لاحقاً من الإعدادات.';
 
   @override
   String get openLocationSettings => 'فتح الإعدادات';

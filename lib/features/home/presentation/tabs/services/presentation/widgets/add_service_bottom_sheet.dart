@@ -192,7 +192,10 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
 
   Future<void> selectLocation() async {
     final l10n = AppLocalizations.of(context);
-    final position = await LocationService.getCurrentLocation(context);
+    final position = await LocationService.getCurrentLocation(
+      context,
+      offerSettingsWhenBlocked: true,
+    );
 
     if (position != null) {
       final address = await getAddressFromLatLng(position);

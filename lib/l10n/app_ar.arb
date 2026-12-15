@@ -511,7 +511,7 @@
   },
   "enableGps": "من فضلك قم بتفعيل خدمة الموقع (GPS)",
   "locationPermissionDenied": "تم رفض صلاحية الوصول للموقع",
-  "locationPermissionDeniedForever": "تم رفض صلاحية الموقع نهائياً، افتح الإعدادات لتفعيلها",
+  "locationPermissionDeniedForever": "الوصول للموقع غير مفعّل. يمكنك المتابعة بدونه، أو تفعيله لاحقاً من الإعدادات.",
   "openLocationSettings": "فتح الإعدادات",
   "continueWithoutLocation": "المتابعة بدون تحديد الموقع",
   "selectLocationOnMap": "اضغط على الخريطة لتحديد موقعك",

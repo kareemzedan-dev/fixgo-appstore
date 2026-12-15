@@ -86,11 +86,7 @@ class _LocationPermissionViewState extends State<LocationPermissionView> {
   }
 
   Future<void> _openSettings() async {
-    if (_isLocationServiceDisabled) {
-      await Geolocator.openLocationSettings();
-    } else {
-      await Geolocator.openAppSettings();
-    }
+    await Geolocator.openLocationSettings();
   }
 
   void _continueWithoutLocation() {
@@ -210,7 +206,7 @@ class _LocationPermissionViewState extends State<LocationPermissionView> {
                           ),
                   ),
                 ),
-                if (_showRecoveryOptions) ...[
+                if (_showRecoveryOptions && _isLocationServiceDisabled) ...[
                   SizedBox(height: AppSizes.h(12)),
                   SizedBox(
                     width: double.infinity,
@@ -220,6 +216,8 @@ class _LocationPermissionViewState extends State<LocationPermissionView> {
                       child: Text(l10n.openLocationSettings),
                     ),
                   ),
+                ],
+                if (_showRecoveryOptions) ...[
                   SizedBox(height: AppSizes.h(8)),
                   TextButton(
                     onPressed: _continueWithoutLocation,
