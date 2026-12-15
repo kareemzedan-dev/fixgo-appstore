@@ -424,6 +424,14 @@ exports.verifyOtp = onRequest(
 exports.resetPassword = onRequest((req, res) => {
   cors(req, res, async () => {
     try {
+      if (req.method !== "POST") {
+        return res.status(405).json({
+          success: false,
+          code: "method-not-allowed",
+          message: "Method not allowed",
+        });
+      }
+
       const { phone, password } = req.body || {};
 
       if (!phone || !password) {
@@ -434,7 +442,42 @@ exports.resetPassword = onRequest((req, res) => {
         });
       }
 
+      if (typeof password !== "string" || password.length < 6) {
+        return res.status(400).json({
+          success: false,
+          code: "weak-password",
+          message: "Password must be at least 6 characters",
+        });
+      }
+
       const normalizedPhone = String(phone).trim();
+      const verificationRef = admin
+        .firestore()
+        .collection("phone_verifications")
+        .doc(normalizedPhone);
+      const verification = await verificationRef.get();
+      const verifiedAt = verification.exists
+        ? verification.data().verifiedAt
+        : null;
+      const verificationAgeMs =
+        verifiedAt && typeof verifiedAt.toMillis === "function"
+          ? Date.now() - verifiedAt.toMillis()
+          : null;
+
+      if (
+        !verification.exists ||
+        verification.data().status !== "verified" ||
+        verification.data().purpose !== "password_reset" ||
+        verificationAgeMs === null ||
+        verificationAgeMs < 0 ||
+        verificationAgeMs > 10 * 60 * 1000
+      ) {
+        return res.status(403).json({
+          success: false,
+          code: "otp-not-verified",
+          message: "Verify a recent password reset code before changing the password",
+        });
+      }
 
       const users = await admin
         .firestore()
@@ -451,15 +494,14 @@ exports.resetPassword = onRequest((req, res) => {
         });
       }
 
-      await users.docs[0].ref.update({
+      const user = users.docs[0];
+      await admin.auth().updateUser(user.id, { password });
+
+      await user.ref.update({
         password: hashPassword(password),
       });
 
-      await admin
-        .firestore()
-        .collection("phone_verifications")
-        .doc(normalizedPhone)
-        .delete();
+      await verificationRef.delete();
 
       return res.status(200).json({
         success: true,

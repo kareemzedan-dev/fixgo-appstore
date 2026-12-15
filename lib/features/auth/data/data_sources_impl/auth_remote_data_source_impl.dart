@@ -256,7 +256,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> sendPasswordResetOtp(String phone) async {
-    await sendOtp(phone, purpose: 'login');
+    await sendOtp(phone, purpose: 'password_reset');
   }
 
   @override
@@ -299,7 +299,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> resendPasswordResetOtp(String phone) async {
-    await sendOtp(phone, purpose: 'login');
+    await sendOtp(phone, purpose: 'password_reset');
   }
 
   @override
