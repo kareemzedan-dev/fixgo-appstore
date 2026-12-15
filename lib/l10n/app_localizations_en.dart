@@ -1332,7 +1332,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPermissionDeniedForever =>
-      'Location permission is permanently denied. Open settings to enable it';
+      'Location access is off. You can continue without it, or turn it on later in Settings.';
 
   @override
   String get openLocationSettings => 'Open settings';

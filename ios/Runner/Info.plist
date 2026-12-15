@@ -61,17 +61,17 @@
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
+<key>UIMainStoryboardFile</key>
+<string>Main</string>
 
-/// صلاحيات الموقع
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>نحتاج الوصول إلى موقعك لتحديد عنوانك الحالي للوصول لأقرب مقدمي الخدمات لك</string>
-
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>نحتاج الوصول إلى موقعك لتحديد عنوانك الحالي للوصول لأقرب مقدمي الخدمات لك</string>
-
-
+<!-- صلاحيات الموقع -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>نحتاج الوصول إلى موقعك لتحديد عنوانك الحالي للوصول لأقرب مقدمي الخدمات لك</string>
+<!-- صلاحية الوصول إلى الصور -->
+<key>NSPhotoLibraryUsageDescription</key>
+<string>نحتاج إلى الوصول إلى صورك لاختيار الصور التي تريد استخدامها داخل التطبيق.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>نحتاج الوصول إلى موقعك لتحديد عنوانك الحالي للوصول لأقرب مقدمي الخدمات لك</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

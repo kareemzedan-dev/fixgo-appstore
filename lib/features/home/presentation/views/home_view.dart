@@ -2,7 +2,6 @@ import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/pa
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fixgo/core/services/location_service/location_service.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
@@ -41,17 +40,6 @@ class _HomeViewState extends State<HomeView> {
     super.initState();
 
     currentIndex = widget.initialIndex;
-
-    _getUserLocation();
-  }
-
-  Future<void> _getUserLocation() async {
-    final position = await LocationService.getCurrentLocation(context);
-
-    if (position != null) {
-      print("Latitude: ${position.latitude}");
-      print("Longitude: ${position.longitude}");
-    }
   }
 
   @override
