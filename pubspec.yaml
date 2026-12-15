@@ -1,7 +1,11 @@
 name: fixgo
 description: "A new Flutter project."
 publish_to: "none"
+<<<<<<< HEAD
 version: 1.0.0+3
+=======
+version: 1.0.0+5
+>>>>>>> 545f8a3fcfea9b44284fed8c2da3941186ce3eac
 
 environment:
   sdk: ^3.12.2

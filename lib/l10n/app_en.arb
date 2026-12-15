@@ -511,7 +511,7 @@
   },
   "enableGps": "Please enable location services (GPS)",
   "locationPermissionDenied": "Location permission was denied",
-  "locationPermissionDeniedForever": "Location permission is permanently denied. Open settings to enable it",
+  "locationPermissionDeniedForever": "Location access is off. You can continue without it, or turn it on later in Settings.",
   "openLocationSettings": "Open settings",
   "continueWithoutLocation": "Continue without location",
   "selectLocationOnMap": "Tap the map to select your location",

@@ -2567,7 +2567,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionDeniedForever.
   ///
   /// In ar, this message translates to:
-  /// **'تم رفض صلاحية الموقع نهائياً، افتح الإعدادات لتفعيلها'**
+  /// **'الوصول للموقع غير مفعّل. يمكنك المتابعة بدونه، أو تفعيله لاحقاً من الإعدادات.'**
   String get locationPermissionDeniedForever;
 
   /// No description provided for @openLocationSettings.
