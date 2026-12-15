@@ -2,6 +2,7 @@
 /// تم استخدام CustomTopMessage بدل SnackBar بالكامل
 library;
 
+import 'package:fixgo/core/helper/phone_number_helper.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,24 +38,12 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     super.dispose();
   }
 
-  String cleanText(String text) {
-    return text
-        .replaceAll(' ', '')
-        .replaceAll('-', '')
-        .replaceAll('(', '')
-        .replaceAll(')', '');
-  }
-
   String normalizePhoneNumber(AppLocalizations l10n) {
-    String cleaned = cleanText(phoneController.text);
-
-    /// لازم يكون 9 أرقام
-    if (cleaned.length != 8) {
+    try {
+      return PhoneNumberHelper.normalize(phoneController.text);
+    } catch (_) {
       throw Exception(l10n.phoneNumberNineDigits);
     }
-
-    /// نحول دايمًا لسعودي
-    return "+968$cleaned";
   }
 
   void _login(BuildContext context) {
@@ -92,17 +81,107 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     }
   }
 
+  void _loginWithOtp(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    try {
+      if (phoneController.text.trim().isEmpty) {
+        CustomTopMessage.show(
+          context,
+          message: l10n.enterPhoneNumber,
+          type: MessageType.warning,
+        );
+        return;
+      }
+      final phone = normalizePhoneNumber(l10n);
+
+      context.read<AuthCubit>().sendLoginOtp(phone);
+    } catch (e) {
+      CustomTopMessage.show(
+        context,
+        message: e.toString().replaceAll("Exception: ", ""),
+        type: MessageType.error,
+      );
+    }
+  }
+
+  void _showUserNotFoundDialog(BuildContext context, AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          l10n.phoneNotRegistered,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          l10n.localeName == 'ar'
+              ? 'هذا الرقم غير مسجل في النظام. هل ترغب في إنشاء حساب جديد الآن؟'
+              : 'This phone number is not registered. Would you like to create a new account?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(
+              l10n.localeName == 'ar' ? 'إلغاء' : 'Cancel',
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ColorsManager.primaryColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () {
+              Navigator.pop(dialogCtx);
+              context.push("/role_selection");
+            },
+            child: Text(
+              l10n.createAccount,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) async {
-        /// User Not Found
+        /// User Not Found: Offer to route to registration
         if (state is AuthUserNotFound) {
           CustomTopMessage.show(
             context,
             message: AppLocalizations.of(context).phoneNotRegistered,
             type: MessageType.warning,
+          );
+          _showUserNotFoundDialog(context, l10n);
+        }
+
+        /// Rate limited
+        if (state is AuthRateLimited) {
+          CustomTopMessage.show(
+            context,
+            message: l10n.localeName == 'ar'
+                ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة المحاولة'
+                : 'Please wait ${state.waitTimeSeconds} seconds before trying again.',
+            type: MessageType.warning,
+          );
+        }
+
+        /// OTP Sent for login: Navigate to OTP view
+        if (state is OtpSent) {
+          context.push(
+            "/login_otp",
+            extra: {
+              'phone': normalizePhoneNumber(l10n),
+              'waitTimeSeconds': state.waitTimeSeconds,
+            },
           );
         }
 
@@ -164,9 +243,10 @@ class _LoginViewBodyState extends State<LoginViewBody> {
                     isLoading: isLoading,
                     onForgotPassword: () => context.push("/forgot_password"),
                     onLogin: () => _login(context),
+                    onLoginWithOtp: () => _loginWithOtp(context),
                   ),
                   const SizedBox(height: 20),
-                  Container(
+                  SizedBox(
                     width: double.infinity,
                     height: 52,
                     child: InkWell(
@@ -217,36 +297,3 @@ class _LoginViewBodyState extends State<LoginViewBody> {
     );
   }
 }
-
-
-// TwilioFlutter twilioFlutter = TwilioFlutter(
-//                           accountSid:
-//                               '***REMOVED***', // replace with Account SID
-//                           authToken:
-//                               '***REMOVED***', // replace with Auth Token
-//                           twilioNumber:
-//                               '***REMOVED***', // replace with Twilio Number(With country code)
-//                         );
-//                         // // TwilioResponse response = await twilioFlutter.sendSMS(
-//                         // //   toNumber: '+20 1200745355',
-//                         // //   messageBody: 'hello world',
-//                         // // );
-//                         // TwilioResponse response = await twilioFlutter
-//                         //     .createVerificationService(serviceName: 'OTP');
-//                         // print(response.metadata?['sid']);
-//                         // TwilioResponse response2 = await twilioFlutter
-//                         //     .sendVerificationCode(
-//                         //       verificationServiceId: response.metadata?['sid'],
-//                         //       recipient: '+20 1200745355',
-//                         //       verificationChannel: VerificationChannel.SMS,
-//                         //     );
-//                         // // print(response.toString());
-//                         // print(response2.toString());
-//                         TwilioResponse response = await twilioFlutter
-//                             .verifyCode(
-//                               verificationServiceId:
-//                                   '***REMOVED***',
-//                               recipient: '+20 1200745355',
-//                               code: '100574',
-//                             );
-//                         print(response.metadata);

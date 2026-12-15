@@ -41,10 +41,8 @@ Future<void> main() async {
     await FcmService.initialize();
   }
   await FirebaseAppCheck.instance.activate(
-    androidProvider: AndroidProvider.debug,
-    // providerAndroid: ,
-    // providerApple: AppleDeviceCheckProvider(),
-    appleProvider: AppleProvider.appAttest,
+    providerAndroid: AndroidPlayIntegrityProvider(),
+    providerApple: AppleAppAttestProvider(),
   );
   configureDependencies();
 
@@ -166,23 +164,24 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           }
         },
         child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) {
-          return BlocBuilder<LocaleCubit, Locale>(
-            builder: (context, locale) {
-              return MaterialApp.router(
-                debugShowCheckedModeBanner: false,
-                title: 'Fixgo',
-                locale: locale,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeMode,
-                routerConfig: AppRouter.router,
-              );
-            },
-          );
-        },
+          builder: (context, themeMode) {
+            return BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) {
+                return MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
+                  title: 'Fixgo',
+                  locale: locale,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: themeMode,
+                  routerConfig: AppRouter.router,
+                );
+              },
+            );
+          },
         ),
       ),
     );

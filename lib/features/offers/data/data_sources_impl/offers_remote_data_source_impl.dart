@@ -35,7 +35,10 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
   @override
   Future<List<OfferModel>> getOffers() async {
-    final result = await firestore.collection("offers").get();
+    final result = await firestore
+        .collection("offers")
+        .where("isProviderActive", isEqualTo: true)
+        .get();
 
     return result.docs.map((e) => OfferModel.fromFirestore(e)).toList();
   }
@@ -167,6 +170,10 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     if (!doc.exists) {
       throw Exception("الخدمة غير موجودة");
     }
+
+    // if (doc.data()?["isProviderActive"] != true) {
+    //   throw Exception("الخدمة غير متاحة");
+    // }
 
     return OfferModel.fromFirestore(doc);
   }
@@ -337,15 +344,12 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
   Future<List<OfferModel>> getOffersByCategory(String category) async {
     final serviceId = ServiceCategories.serviceId(category);
     final canonicalService = ServiceCategories.canonicalService(category);
+    final activeOffers = firestore
+        .collection("offers")
+        .where("isProviderActive", isEqualTo: true);
     final snapshots = await Future.wait([
-      firestore
-          .collection("offers")
-          .where("serviceId", isEqualTo: serviceId)
-          .get(),
-      firestore
-          .collection("offers")
-          .where("serviceCategory", isEqualTo: canonicalService)
-          .get(),
+      activeOffers.where("serviceId", isEqualTo: serviceId).get(),
+      activeOffers.where("serviceCategory", isEqualTo: canonicalService).get(),
     ]);
 
     final documents = {
@@ -362,21 +366,18 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     final normalizedQuery = SearchHelper.normalizeArabic(query).trim();
     if (normalizedQuery.isEmpty) return [];
 
+    final activeOffers = firestore
+        .collection("offers")
+        .where("isProviderActive", isEqualTo: true);
     final queries = <Query<Map<String, dynamic>>>{};
     final professionId = SearchHelper.professionId(normalizedQuery);
     if (professionId != null) {
-      queries.add(
-        firestore
-            .collection("offers")
-            .where("professionId", isEqualTo: professionId),
-      );
+      queries.add(activeOffers.where("professionId", isEqualTo: professionId));
     }
 
     final city = SearchHelper.detectCity(normalizedQuery);
     if (city != null) {
-      queries.add(
-        firestore.collection("offers").where("location", isEqualTo: city),
-      );
+      queries.add(activeOffers.where("location", isEqualTo: city));
     }
 
     final serviceId = ServiceCategories.serviceIds.entries
@@ -387,9 +388,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
         .map((entry) => entry.value)
         .firstOrNull;
     if (serviceId != null) {
-      queries.add(
-        firestore.collection("offers").where("serviceId", isEqualTo: serviceId),
-      );
+      queries.add(activeOffers.where("serviceId", isEqualTo: serviceId));
     }
 
     final categoryId = ServiceCategories.categoryIds.entries
@@ -400,19 +399,11 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
         .map((entry) => entry.value)
         .firstOrNull;
     if (categoryId != null) {
-      queries.add(
-        firestore
-            .collection("offers")
-            .where("categoryId", isEqualTo: categoryId),
-      );
+      queries.add(activeOffers.where("categoryId", isEqualTo: categoryId));
     }
 
     for (final token in SearchHelper.searchTokensForQuery(normalizedQuery)) {
-      queries.add(
-        firestore
-            .collection("offers")
-            .where("searchTokens", arrayContains: token),
-      );
+      queries.add(activeOffers.where("searchTokens", arrayContains: token));
     }
 
     if (queries.isEmpty) return [];
@@ -452,6 +443,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     final result = await firestore
         .collection("offers")
         .where("userId", isEqualTo: userId)
+        .where("isProviderActive", isEqualTo: true)
         .get();
 
     return result.docs.map((e) => OfferModel.fromFirestore(e)).toList();
@@ -467,13 +459,12 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
       final canonicalService = ServiceCategories.canonicalService(
         serviceCategory,
       );
+      final activeOffers = firestore
+          .collection("offers")
+          .where("isProviderActive", isEqualTo: true);
       final snapshots = await Future.wait([
-        firestore
-            .collection("offers")
-            .where("serviceId", isEqualTo: serviceId)
-            .get(),
-        firestore
-            .collection("offers")
+        activeOffers.where("serviceId", isEqualTo: serviceId).get(),
+        activeOffers
             .where("serviceCategory", isEqualTo: canonicalService)
             .limit(10)
             .get(),
@@ -574,6 +565,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     final result = await firestore
         .collection("offers")
         .where("userId", whereIn: followingIds)
+        .where("isProviderActive", isEqualTo: true)
         .get();
 
     return result.docs.map((e) => OfferModel.fromFirestore(e)).toList();

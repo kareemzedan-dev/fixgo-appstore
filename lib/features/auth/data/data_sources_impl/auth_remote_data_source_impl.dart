@@ -12,6 +12,10 @@ import 'package:fixgo/core/helper/hashPassword.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import '../../../../core/errors/auth_exceptions.dart';
+import '../../../../core/helper/phone_number_helper.dart';
+import '../../domain/entities/send_otp_result.dart';
 import '../../../../core/session/session_local_data_source.dart';
 import '../data_sources/auth_remote_data_source.dart';
 import '../models/user_model.dart';
@@ -25,6 +29,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   AuthRemoteDataSourceImpl(this.sessionLocalDataSource);
 
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  Uri _functionUri(String functionName) {
+    String projectId = 'fixgo-f6e15';
+    try {
+      projectId = Firebase.app().options.projectId;
+    } catch (_) {}
+    return Uri.https('us-central1-$projectId.cloudfunctions.net', functionName);
+  }
 
   @override
   Future<bool> checkUserExistsByPhone(String phone) async {
@@ -85,13 +97,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     if (isSubscriptionAccount) {
       final now = DateTime.now();
+      final nowUtc = now.toUtc();
+      final trialEndDate = DateTime.utc(
+        nowUtc.year,
+        nowUtc.month,
+        nowUtc.day + 1,
+      );
       final subscription = firestore.collection('subscriptions').doc();
       final batch = firestore.batch()
         ..set(doc, userData)
         ..set(subscription, {
           'userId': uid,
+          'username': name,
           'startDate': Timestamp.fromDate(now),
-          'endDate': Timestamp.fromDate(_addMonths(now, 2)),
+          'endDate': Timestamp.fromDate(trialEndDate),
           'status': SubscriptionStatus.trial.value,
           'price': 0,
           'createdAt': Timestamp.fromDate(now),
@@ -102,25 +121,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
 
     await sessionLocalDataSource.saveUser(user);
-  }
-
-  DateTime _addMonths(DateTime date, int months) {
-    final targetMonth = date.month + months;
-    final lastDayOfTargetMonth = DateTime(date.year, targetMonth + 1, 0).day;
-    final targetDay = date.day > lastDayOfTargetMonth
-        ? lastDayOfTargetMonth
-        : date.day;
-
-    return DateTime(
-      date.year,
-      targetMonth,
-      targetDay,
-      date.hour,
-      date.minute,
-      date.second,
-      date.millisecond,
-      date.microsecond,
-    );
   }
 
   @override
@@ -256,16 +256,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> sendPasswordResetOtp(String phone) async {
-    final response = await http.post(
-      Uri.parse('https://us-central1-mkawlak.cloudfunctions.net/sendOtp'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone': phone}),
-    );
-
-    final data = jsonDecode(response.body);
-    if (response.statusCode != 200) {
-      throw Exception(data['message'] ?? 'حدث خطأ');
-    }
+    await sendOtp(phone, purpose: 'login');
   }
 
   @override
@@ -273,25 +264,42 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String phone,
     required String otp,
   }) async {
+    final normalizedPhone = PhoneNumberHelper.normalize(phone);
+
     final response = await http.post(
-      Uri.parse('https://us-central1-mkawlak.cloudfunctions.net/verifyOtp'),
+      _functionUri('verifyOtp'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone': phone, 'otp': otp}),
+      body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
     );
 
     final data = jsonDecode(response.body);
-    if (response.statusCode != 200) {
-      throw Exception(data['message'] ?? 'الكود غير صحيح');
+    if (response.statusCode != 200 || data['success'] != true) {
+      final code = data['code'];
+      final message = data['message']?.toString() ?? 'الكود غير صحيح';
+      if (code == 'max-attempts-exceeded') {
+        throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
+      } else {
+        throw InvalidCodeException(message);
+      }
     }
   }
 
   @override
   Future<void> resendPasswordResetOtp(String phone) async {
-    await http.post(
-      Uri.parse('https://sendotp-fmhjsrypyq-uc.a.run.app'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone': phone}),
-    );
+    await sendOtp(phone, purpose: 'login');
   }
 
   @override
@@ -299,10 +307,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String phone,
     required String password,
   }) async {
+    final normalizedPhone = PhoneNumberHelper.normalize(phone);
+
     final response = await http.post(
-      Uri.parse('https://us-central1-mkawlak.cloudfunctions.net/resetPassword'),
+      _functionUri('resetPassword'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone': phone, 'password': password}),
+      body: jsonEncode({'phone': normalizedPhone, 'password': password}),
     );
 
     final data = jsonDecode(response.body);
@@ -410,9 +420,53 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> sendOtp(String phone) {
-    // TODO: implement sendOtp
-    throw UnimplementedError();
+  Future<SendOtpResult> sendOtp(
+    String phone, {
+    String purpose = 'register',
+  }) async {
+    final normalizedPhone = phone;
+
+    final response = await http.post(
+      _functionUri('sendOtp'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'phone': normalizedPhone, 'purpose': purpose}),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 404 || data['code'] == 'user-not-found') {
+      throw UserNotFoundException(
+        data['message']?.toString() ?? 'User not found',
+      );
+    }
+
+    if (response.statusCode == 429 || data['code'] == 'rate-limited') {
+      final waitTime = data['waitTimeSeconds'] is num
+          ? (data['waitTimeSeconds'] as num).toInt()
+          : 60;
+      throw RateLimitedException(
+        waitTimeSeconds: waitTime,
+        message: data['message']?.toString() ?? 'Rate limit exceeded',
+      );
+    }
+
+    if (response.statusCode != 200 || data['success'] != true) {
+      throw AuthException(
+        data['message']?.toString() ?? 'Failed to send OTP',
+        code: data['code']?.toString(),
+      );
+    }
+
+    final waitTime = data['waitTimeSeconds'] is num
+        ? (data['waitTimeSeconds'] as num).toInt()
+        : 60;
+
+    return SendOtpResult(
+      success: true,
+      verificationId: normalizedPhone,
+      waitTimeSeconds: waitTime,
+      message: data['message']?.toString(),
+    );
   }
 
   @override
@@ -425,9 +479,52 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     String? profession,
     String? serviceCategory,
     int? yearsOfExperience,
-  }) {
-    // TODO: implement verifyOtp
-    throw UnimplementedError();
+    String? password,
+  }) async {
+    final normalizedPhone = PhoneNumberHelper.normalize(phone);
+
+    final response = await http.post(
+      _functionUri('verifyOtp'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode != 200 || data['success'] != true) {
+      final code = data['code'];
+      final message = data['message']?.toString() ?? 'الكود غير صحيح';
+      if (code == 'max-attempts-exceeded') {
+        throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
+      } else {
+        throw InvalidCodeException(message);
+      }
+    }
+
+    if (password != null && password.isNotEmpty) {
+      await register(
+        name: name,
+        phone: normalizedPhone,
+        password: password,
+        type: type,
+        profession: profession,
+        serviceCategory: serviceCategory,
+        yearsOfExperience: yearsOfExperience,
+      );
+    }
   }
 
   @override
@@ -435,9 +532,56 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String verificationId,
     required String otp,
     required String phone,
-  }) {
-    // TODO: implement verifySignInOtp
-    throw UnimplementedError();
+  }) async {
+    final normalizedPhone = PhoneNumberHelper.normalize(phone);
+
+    final response = await http.post(
+      _functionUri('verifyOtp'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'phone': normalizedPhone, 'otp': otp.trim()}),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode != 200 || data['success'] != true) {
+      final code = data['code'];
+      final message = data['message']?.toString() ?? 'الكود غير صحيح';
+      if (code == 'max-attempts-exceeded') {
+        throw MaxAttemptsExceededException(message);
+      } else if (code == 'code-expired') {
+        throw CodeExpiredException(message);
+      } else if (code == 'rate-limited') {
+        final waitTime = data['waitTimeSeconds'];
+        if (waitTime is num && waitTime > 0) {
+          throw RateLimitedException(
+            waitTimeSeconds: waitTime.toInt(),
+            message: message,
+          );
+        }
+        throw AuthException(message, code: code);
+      } else if (response.statusCode == 429) {
+        throw AuthException(message, code: code?.toString() ?? 'http-429');
+      } else {
+        throw InvalidCodeException(message);
+      }
+    }
+
+    if (data['userExists'] != true || data['user'] == null) {
+      throw const UserNotFoundException('User not found');
+    }
+
+    final customToken = data['customToken'] as String?;
+    if (customToken != null && customToken.isNotEmpty) {
+      await auth.signInWithCustomToken(customToken);
+    }
+
+    final user = UserModel.fromMap(data['user'] as Map<String, dynamic>);
+    if (user.state == "0") {
+      await auth.signOut();
+      throw Exception("suspended");
+    }
+
+    await sessionLocalDataSource.saveUser(user);
   }
 
   @override

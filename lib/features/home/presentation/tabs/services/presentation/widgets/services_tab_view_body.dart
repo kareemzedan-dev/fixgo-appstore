@@ -36,22 +36,6 @@ class ServicesTabViewBody extends StatelessWidget {
       service(l10n.painting, 'دهانات', AssetsManager.service3),
       service(l10n.plumbing, 'سباكة', AssetsManager.service4),
       service(l10n.electricity, 'كهرباء', AssetsManager.service5),
-      service(l10n.blacksmithing, 'حدادة', AssetsManager.service6),
-      service(l10n.finishing, 'تشطيب', AssetsManager.service15),
-      service(l10n.homeAppliances, 'أجهزة منزلية', AssetsManager.service9),
-      service(l10n.washingMachines, 'غسالات', AssetsManager.service10),
-      service(
-        serviceLabel('صيانة سخانات'),
-        'صيانة سخانات',
-        AssetsManager.service11,
-      ),
-      service(serviceLabel('ألوميتال'), 'ألوميتال', AssetsManager.service12),
-      service(serviceLabel('عزل أسطح'), 'عزل أسطح', AssetsManager.service13),
-      service(
-        serviceLabel('تركيب كاميرات'),
-        'تركيب كاميرات',
-        AssetsManager.service14,
-      ),
     ];
     final construction = [
       service(l10n.painting, 'دهانات', AssetsManager.service3),
@@ -59,8 +43,6 @@ class ServicesTabViewBody extends StatelessWidget {
       service(l10n.gypsumBoard, 'جبس بورد', AssetsManager.service29),
       service(l10n.kitchens, 'مطابخ', AssetsManager.service8),
       service(l10n.parquet, 'باركيه', AssetsManager.service16),
-      service(l10n.constructionWork, 'أعمال بناء', AssetsManager.service17),
-      service(l10n.decor, 'ديكور', AssetsManager.service18),
     ];
     final cleaning = [
       service(l10n.homes, 'منازل', AssetsManager.service19),
@@ -68,11 +50,6 @@ class ServicesTabViewBody extends StatelessWidget {
       service(l10n.carpets, 'سجاد', AssetsManager.service21),
       service(l10n.tanks, 'خزانات', AssetsManager.service22),
       service(l10n.glassFacades, 'واجهات زجاج', AssetsManager.service23),
-      service(
-        serviceLabel('مكافحة حشرات'),
-        'مكافحة حشرات',
-        AssetsManager.service24,
-      ),
     ];
     final gardening = [
       service(

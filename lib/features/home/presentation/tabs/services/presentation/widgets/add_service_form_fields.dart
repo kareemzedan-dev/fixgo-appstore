@@ -45,12 +45,13 @@ class AddServiceFormFields extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _CustomDropDownField(
+                key: ValueKey('service-$selectedCategory'),
                 title: l10n.service,
                 hint: l10n.selectService,
                 value: selectedService,
                 items: selectedCategory == null
                     ? []
-                    : ServiceCategories.getServiceIdsByCategory(
+                    : ServiceCategories.getServicesByCategory(
                         selectedCategory!,
                       ),
                 itemLabelBuilder: (value) => ServiceCategories.labelFor(
@@ -80,6 +81,7 @@ class AddServiceFormFields extends StatelessWidget {
 
 class _CustomDropDownField extends StatelessWidget {
   const _CustomDropDownField({
+    super.key,
     required this.title,
     required this.hint,
     required this.value,

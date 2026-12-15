@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/components/custom_button.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/auth/presentation/widgets/phone_text_field.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
@@ -12,6 +11,7 @@ class LoginFormSection extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onForgotPassword;
   final VoidCallback onLogin;
+  final VoidCallback onLoginWithOtp;
 
   const LoginFormSection({
     super.key,
@@ -20,11 +20,11 @@ class LoginFormSection extends StatelessWidget {
     required this.isLoading,
     required this.onForgotPassword,
     required this.onLogin,
+    required this.onLoginWithOtp,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
 
     return Column(
@@ -103,6 +103,45 @@ class LoginFormSection extends StatelessWidget {
           isLoading: isLoading,
           onPressed: onLogin,
         ),
+        // const SizedBox(height: 12),
+        // SizedBox(
+        //   width: double.infinity,
+        //   height: 50,
+        //   child: OutlinedButton(
+        //     onPressed: isLoading ? null : onLoginWithOtp,
+        //     style: OutlinedButton.styleFrom(
+        //       side: BorderSide(
+        //         color: ColorsManager.primaryColor.withValues(alpha: 0.5),
+        //         width: 1.2,
+        //       ),
+        //       shape: RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.circular(AppSizes.r(14)),
+        //       ),
+        //     ),
+        //     child: Row(
+        //       mainAxisAlignment: MainAxisAlignment.center,
+        //       children: [
+        //         Icon(
+        //           Icons.sms_outlined,
+        //           size: AppSizes.w(18),
+        //           color: ColorsManager.primaryColor,
+        //         ),
+        //         SizedBox(width: AppSizes.w(8)),
+        //         Text(
+        //           l10n.localeName == 'ar'
+        //               ? 'تسجيل الدخول عبر رمز التحقق (OTP)'
+        //               : 'Login with Phone OTP',
+        //           style: TextStyle(
+        //             color: ColorsManager.primaryColor,
+        //             fontSize: AppSizes.sp(14),
+        //             fontFamily: 'Alyamama',
+        //             fontWeight: FontWeight.w700,
+        //           ),
+        //         ),
+        //       ],
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }

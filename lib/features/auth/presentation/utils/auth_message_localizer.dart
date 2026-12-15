@@ -24,15 +24,35 @@ String localizeAuthMessage(AppLocalizations l10n, String key) {
     case 'generic_error':
       return l10n.genericError;
     case "no_account":
+    case "user-not-found":
+    case "user_not_found":
       return l10n.phoneNotRegistered;
     case "wrong_password":
       return l10n.wrongPassword;
     case "suspended":
       return l10n.accountSuspended;
+    case "invalid_code":
+    case "invalid-code":
+      return l10n.invalidOtp;
+    case "code_expired":
+    case "code-expired":
+      return l10n.localeName == 'ar'
+          ? "انتهت صلاحية رمز التحقق، يرجى طلب رمز جديد"
+          : "Verification code has expired, please request a new one";
+    case "rate_limited":
+    case "rate-limited":
+      return l10n.localeName == 'ar'
+          ? "تم تجاوز حد الإرسال المسموح به. يرجى الانتظار"
+          : "Rate limit exceeded. Please wait.";
+    case "max_attempts_exceeded":
+    case "max-attempts-exceeded":
+      return l10n.localeName == 'ar'
+          ? "تم تجاوز الحد الأقصى للمحاولات. يرجى طلب رمز جديد"
+          : "Too many attempts. Please request a new code.";
 
     default:
       if (RegExp(r'[\u0600-\u06FF]').hasMatch(key)) {
-        return l10n.genericError;
+        return key;
       }
       return key;
   }

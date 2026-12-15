@@ -1,5 +1,4 @@
-library;
-
+import 'package:fixgo/core/helper/phone_number_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -22,18 +21,8 @@ class ForgotPasswordView extends StatefulWidget {
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   final phoneController = TextEditingController();
 
-  String cleanText(String text) {
-    return text
-        .replaceAll(' ', '')
-        .replaceAll('-', '')
-        .replaceAll('(', '')
-        .replaceAll(')', '');
-  }
-
   String normalizePhoneNumber() {
-    String cleaned = cleanText(phoneController.text);
-
-    return '+968$cleaned';
+    return PhoneNumberHelper.normalize(phoneController.text);
   }
 
   @override
@@ -51,6 +40,14 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               type: MessageType.success,
             );
             context.push('/forgot_password_otp', extra: normalizePhoneNumber());
+          } else if (state is AuthRateLimited) {
+            CustomTopMessage.show(
+              context,
+              message: l10n.localeName == 'ar'
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل إعادة المحاولة'
+                  : 'Please wait ${state.waitTimeSeconds}s before retrying',
+              type: MessageType.error,
+            );
           } else if (state is AuthFailure) {
             CustomTopMessage.show(
               context,

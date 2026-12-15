@@ -1,7 +1,6 @@
 /// presentation/manager/auth_cubit/auth_cubit.dart
 library;
 
-import 'package:fixgo/core/di/di.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -12,8 +11,9 @@ import 'package:fixgo/features/auth/domain/use_cases/register_use_case.dart';
 import 'package:fixgo/features/auth/domain/use_cases/resend_password_reset_otp_use_case.dart';
 import 'package:fixgo/features/auth/domain/use_cases/reset_password_use_case.dart';
 import 'package:fixgo/features/auth/domain/use_cases/send_password_reset_otp_use_case.dart';
+import 'package:fixgo/core/errors/auth_exceptions.dart';
+import 'package:fixgo/core/helper/phone_number_helper.dart';
 import 'package:fixgo/features/auth/domain/use_cases/verify_password_reset_otp_use_case.dart';
-import 'package:twilio_flutter/twilio_flutter.dart';
 
 import '../../../domain/use_cases/login_with_phone_use_case.dart';
 import '../../../domain/use_cases/send_otp_use_case.dart';
@@ -44,7 +44,6 @@ class AuthCubit extends Cubit<AuthState> {
   final UpdateUserImageUseCase updateUserImageUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
   final VerifyUpdatePhoneOtpUseCase verifyUpdatePhoneOtpUseCase;
-  final twilioFlutter = getIt<TwilioFlutter>();
   AuthCubit({
     required this.loginWithPhoneUseCase,
     required this.sendOtpUseCase,
@@ -197,48 +196,61 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> login(String phoneNumber) async {
+    await sendLoginOtp(phoneNumber);
+  }
+
+  Future<void> sendLoginOtp(String phoneNumber) async {
     emit(AuthLoading());
 
     try {
-      final isUserFound = await loginWithPhoneUseCase.call(phoneNumber);
-
-      if (!isUserFound) {
-        emit(AuthUserNotFound());
-        return;
-      }
-
-      final verificationId = await sendOtpUseCase.call(phoneNumber);
-      emit(OtpSent(verificationId));
+      final normalized = PhoneNumberHelper.normalize(phoneNumber);
+      final result = await sendOtpUseCase.call(normalized, purpose: 'login');
+      emit(
+        OtpSent(
+          result.verificationId,
+          waitTimeSeconds: result.waitTimeSeconds,
+          purpose: 'login',
+        ),
+      );
     } catch (e) {
-      emit(AuthFailure(_failureMessage(e)));
+      emit(_mapErrorToState(e));
     }
   }
 
-  Future<void> sendOtp(String phoneNumber, int otp) async {
+  Future<void> sendRegistrationOtp(String phoneNumber) async {
     emit(AuthLoading());
 
     try {
+      final normalized = PhoneNumberHelper.normalize(phoneNumber);
       final phoneAlreadyRegistered = await loginWithPhoneUseCase.call(
-        phoneNumber,
+        normalized,
       );
       if (phoneAlreadyRegistered) {
         emit(AuthPhoneAlreadyRegistered());
         return;
       }
 
-      await twilioFlutter.sendSMS(
-        toNumber: phoneNumber,
-        messageBody: "Fixgo OTP is ${otp.toString()}",
+      final result = await sendOtpUseCase.call(normalized, purpose: 'register');
+      print(result.message);
+      emit(
+        OtpSent(
+          result.verificationId,
+          waitTimeSeconds: result.waitTimeSeconds,
+          purpose: 'register',
+        ),
       );
-      print(otp);
-      emit(OtpSent(otp.toString()));
     } catch (e) {
-      emit(AuthFailure(_failureMessage(e)));
+      print(e.toString());
+      emit(_mapErrorToState(e));
     }
   }
 
+  Future<void> sendOtp(String phoneNumber, [int? otp]) async {
+    await sendRegistrationOtp(phoneNumber);
+  }
+
   Future<void> verifyRegistrationOtp({
-    required String expectedOtp,
+    String? expectedOtp,
     required String phone,
     required String otp,
     required String name,
@@ -251,23 +263,21 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthLoading());
 
     try {
-      if (otp != expectedOtp) {
-        throw Exception('Invalid verification code');
-      }
-
-      await registerUseCase.call(
+      await verifyOtpUseCase.call(
+        verificationId: phone,
+        otp: otp,
         name: name,
         phone: phone,
-        password: password,
         type: type,
         profession: profession,
         serviceCategory: serviceCategory,
         yearsOfExperience: yearsOfExperience,
+        password: password,
       );
 
       emit(AuthSuccess('account_created'));
     } catch (e) {
-      emit(AuthFailure(_failureMessage(e)));
+      emit(_mapErrorToState(e));
     }
   }
 
@@ -280,6 +290,7 @@ class AuthCubit extends Cubit<AuthState> {
     String? profession,
     String? serviceCategory,
     int? yearsOfExperience,
+    String? password,
   }) async {
     emit(AuthLoading());
 
@@ -293,11 +304,12 @@ class AuthCubit extends Cubit<AuthState> {
         profession: profession,
         serviceCategory: serviceCategory,
         yearsOfExperience: yearsOfExperience,
+        password: password,
       );
 
       emit(AuthSuccess('register_success'));
     } catch (e) {
-      emit(AuthFailure(_failureMessage(e)));
+      emit(_mapErrorToState(e));
     }
   }
 
@@ -315,9 +327,9 @@ class AuthCubit extends Cubit<AuthState> {
         phone: phone,
       );
 
-      emit(AuthSuccess('register_success'));
+      emit(AuthSuccess('login_success'));
     } catch (e) {
-      emit(AuthFailure(_failureMessage(e)));
+      emit(_mapErrorToState(e));
     }
   }
 
@@ -326,6 +338,8 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       await sendPasswordResetOtpUseCase(phone);
       emit(AuthSuccess('otp_sent'));
+    } on RateLimitedException catch (e) {
+      emit(AuthRateLimited(waitTimeSeconds: e.waitTimeSeconds));
     } catch (e) {
       emit(AuthFailure(_failureMessage(e)));
     }
@@ -339,15 +353,24 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       await verifyPasswordResetOtpUseCase(phone: phone, otp: otp);
       emit(AuthSuccess('otp_verified'));
+    } on InvalidCodeException {
+      emit(AuthInvalidCode());
+    } on CodeExpiredException {
+      emit(AuthCodeExpired());
+    } on RateLimitedException catch (e) {
+      emit(AuthRateLimited(waitTimeSeconds: e.waitTimeSeconds));
     } catch (e) {
       emit(AuthFailure(_failureMessage(e)));
     }
   }
 
   Future<void> resendPasswordResetOtp(String phone) async {
+    emit(AuthLoading());
     try {
       await resendPasswordResetOtpUseCase(phone);
       emit(AuthSuccess('otp_resent'));
+    } on RateLimitedException catch (e) {
+      emit(AuthRateLimited(waitTimeSeconds: e.waitTimeSeconds));
     } catch (e) {
       emit(AuthFailure(_failureMessage(e)));
     }
@@ -387,10 +410,29 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  AuthState _mapErrorToState(Object e) {
+    if (e is UserNotFoundException) {
+      return AuthUserNotFound();
+    } else if (e is RateLimitedException) {
+      return AuthRateLimited(
+        waitTimeSeconds: e.waitTimeSeconds,
+        message: e.message,
+      );
+    } else if (e is InvalidCodeException) {
+      return AuthInvalidCode(e.message);
+    } else if (e is CodeExpiredException) {
+      return AuthCodeExpired(e.message);
+    } else if (e is MaxAttemptsExceededException) {
+      return AuthFailure('max_attempts_exceeded');
+    } else {
+      return AuthFailure(_failureMessage(e));
+    }
+  }
+
   String _failureMessage(Object e) {
     final msg = e.toString().replaceAll('Exception: ', '');
     if (RegExp(r'[\u0600-\u06FF]').hasMatch(msg)) {
-      return 'generic_error';
+      return msg;
     }
     return msg;
   }

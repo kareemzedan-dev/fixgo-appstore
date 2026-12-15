@@ -1,3 +1,5 @@
+import 'package:fixgo/core/components/custom_top_message.dart';
+import 'package:fixgo/core/helper/check_subscription_exprid.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -91,8 +93,34 @@ class AccountTabViewBody extends StatelessWidget {
       onCreateProviderTap: () => context.push('/role_selection'),
       onFollowingTap: () => _open(context, '/following'),
       onSubscriptionTap: () => _open(context, "/subscription"),
-      onNotificationsTap: () => _open(context, '/notifications'),
-      onChatsTap: () => _open(context, '/chats'),
+      onNotificationsTap: () {
+        if (checksubscriptionExpired(
+              context.read<AppSessionCubit>().currentSubscription?.endDate,
+            ) ??
+            false) {
+          CustomTopMessage.show(
+            context,
+            message: AppLocalizations.of(context).subscription_expired,
+            type: MessageType.warning,
+          );
+          return;
+        }
+        _open(context, '/notifications');
+      },
+      onChatsTap: () {
+        if (checksubscriptionExpired(
+              context.read<AppSessionCubit>().currentSubscription?.endDate,
+            ) ??
+            false) {
+          CustomTopMessage.show(
+            context,
+            message: AppLocalizations.of(context).subscription_expired,
+            type: MessageType.warning,
+          );
+          return;
+        }
+        _open(context, '/chats');
+      },
       onPolicyTap: () => _open(context, '/refund_policy'),
       onPrivacyTap: () => _open(context, '/privacy'),
       onLanguageTap: () => _showLanguagePicker(context),

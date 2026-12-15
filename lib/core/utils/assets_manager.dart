@@ -40,6 +40,7 @@ class AssetsManager {
 
   static const String slider3 = '$baseUrl/slider_image3.png';
   static const String slider4 = '$baseUrl/slider_image4.png';
+  static const String slider5 = '$baseUrl/slider_image5.png';
   static const String payment = '$baseUrl/payment.png';
 
   static const String favoriteBorder = '$baseUrl/favorite_border.png';

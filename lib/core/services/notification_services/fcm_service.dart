@@ -5,11 +5,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fixgo/config/routes/routes_manager.dart';
+import 'package:fixgo/core/di/di.dart';
+import 'package:fixgo/core/helper/check_subscription_exprid.dart';
 import 'package:fixgo/core/services/notification_services/fcm_routes.dart';
+import 'package:fixgo/core/session/app_session_cubit.dart';
 import 'package:fixgo/firebase_options.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get_it/get_it.dart';
 
 const AndroidNotificationChannel fixgoNotificationChannel =
     AndroidNotificationChannel(
@@ -80,11 +84,12 @@ class FcmService {
         >()
         ?.requestNotificationsPermission();
 
-    await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
 
     FirebaseMessaging.onMessage.listen(_showForegroundNotification);
     FirebaseMessaging.onMessageOpenedApp.listen(
@@ -135,6 +140,9 @@ class FcmService {
   }
 
   static void openData(Map<String, dynamic> data) {
+    // if (checksubscriptionExpired() ?? false) {
+    //   return;
+    // }
     final route = routeForFcmData(data);
     if (route == null) return;
 

@@ -1,261 +1,419 @@
 const { onRequest } = require("firebase-functions/v2/https");
-const {
-  onDocumentCreated,
-  onDocumentUpdated,
-  onDocumentWritten,
-} = require("firebase-functions/v2/firestore");
-const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
 const crypto = require("crypto");
 const cors = require("cors")({ origin: true });
+const admin = require("firebase-admin");
+
+admin.initializeApp();
+
 function hashPassword(password) {
   return crypto
     .createHash("sha256")
     .update(password)
     .digest("hex");
 }
-const admin = require("firebase-admin");
 
-admin.initializeApp();
+const TWILIO_ACCOUNT_SID = defineSecret("TWILIO_ACCOUNT_SID");
+const TWILIO_API_KEY = defineSecret("TWILIO_API_KEY");
+const TWILIO_API_SECRET = defineSecret("TWILIO_API_SECRET");
+const TWILIO_AUTH_TOKEN = defineSecret("TWILIO_AUTH_TOKEN");
+const TWILIO_VERIFY_SERVICE_SID = defineSecret("TWILIO_VERIFY_SERVICE_SID");
 
-const {
-  messagePreview,
-  shouldSendInboxPush,
-  buildFcmMessage,
-  localizedField,
-  verificationNotification,
-  isInvalidFcmTokenError,
-} = require("./notification_message");
+const TWILIO_SECRETS = [
+  TWILIO_ACCOUNT_SID,
+  TWILIO_API_KEY,
+  TWILIO_API_SECRET,
+  TWILIO_AUTH_TOKEN,
+  TWILIO_VERIFY_SERVICE_SID,
+];
 
-async function sendPushToUser(userId, item) {
-  const userRef = admin.firestore().collection("users").doc(userId);
-  const userDoc = await userRef.get();
+const ONE_MINUTE_MS = 60 * 1000;
+const TWO_MINUTES_MS = 2 * 60 * 1000;
+const ONE_HOUR_MS = 60 * 60 * 1000;
 
-  if (!userDoc.exists) {
-    console.log("user not found", userId);
-    return false;
-  }
-
-  const userData = userDoc.data() || {};
-  const token = userData.fcmToken;
-
-  if (!token) {
-    console.log("no token", userId);
-    return false;
-  }
-
+function getTwilioAuthHeader() {
+  let apiKey = "";
+  let apiSecret = "";
   try {
-    await admin.messaging().send(
-      buildFcmMessage({
-        token,
-        title: localizedField(userData, item, "title"),
-        body: localizedField(userData, item, "body"),
-        data: {
-          type: item.type,
-          otherUserId: item.otherUserId,
-          chatId: item.chatId,
-          offerId: item.offerId,
-        },
-      }),
-    );
-    return true;
-  } catch (error) {
-    console.error(error);
-    if (isInvalidFcmTokenError(error)) {
-      await userRef.set(
-        { fcmToken: admin.firestore.FieldValue.delete() },
-        { merge: true },
-      );
-    }
-    return false;
+    apiKey = TWILIO_API_KEY.value();
+    apiSecret = TWILIO_API_SECRET.value();
+  } catch (_) {}
+
+  if (apiKey && apiSecret) {
+    return "Basic " + Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
   }
+
+  const accountSid = TWILIO_ACCOUNT_SID.value();
+  const authToken = TWILIO_AUTH_TOKEN.value();
+  if (!accountSid || !authToken) {
+    throw new Error("Missing Twilio credentials in environment/secrets.");
+  }
+  return "Basic " + Buffer.from(`${accountSid}:${authToken}`).toString("base64");
 }
 
-const INFOBIP_API_KEY =
-  defineSecret("INFOBIP_API_KEY");
-/// ===============================
-/// 1. إرسال يدوي من Flutter (Gen2)
-/// ===============================
-exports.sendNotification = onRequest(async (req, res) => {
-  try {
-    const body = req.body || {};
-    const extra = body.data && typeof body.data === "object" ? body.data : {};
+function evaluateRateLimit(sendHistory, now = Date.now()) {
+  const recentSends = (sendHistory || [])
+    .filter((ts) => typeof ts === "number" && now - ts < ONE_HOUR_MS)
+    .sort((a, b) => a - b);
 
-    if (!body.token) {
-      return res.status(400).send("Missing token");
-    }
+  const count = recentSends.length;
 
-    const message = buildFcmMessage({
-      token: body.token,
-      title: body.title,
-      body: body.body,
-      data: {
-        type: body.type || extra.type || "manual",
-        otherUserId: body.otherUserId || extra.otherUserId || "",
-        chatId: body.chatId || extra.chatId || "",
-        offerId: body.offerId || extra.offerId || "",
-      },
-    });
-
-    await admin.messaging().send(message);
-
-    return res.status(200).send({ success: true });
-  } catch (e) {
-    console.error(e);
-    return res.status(500).send(e.toString());
+  if (count === 0) {
+    return {
+      allowed: true,
+      waitTimeSeconds: 0,
+      nextWaitTimeSeconds: 60,
+      recentSends,
+    };
   }
-});
+
+  if (count === 1) {
+    const elapsed = now - recentSends[0];
+    if (elapsed < ONE_MINUTE_MS) {
+      const waitTimeSeconds = Math.ceil((ONE_MINUTE_MS - elapsed) / 1000);
+      return {
+        allowed: false,
+        waitTimeSeconds,
+        nextWaitTimeSeconds: waitTimeSeconds,
+        recentSends,
+      };
+    }
+    return {
+      allowed: true,
+      waitTimeSeconds: 0,
+      nextWaitTimeSeconds: 120,
+      recentSends,
+    };
+  }
+
+  if (count === 2) {
+    const lastSend = recentSends[1];
+    const elapsed = now - lastSend;
+    if (elapsed < TWO_MINUTES_MS) {
+      const waitTimeSeconds = Math.ceil((TWO_MINUTES_MS - elapsed) / 1000);
+      return {
+        allowed: false,
+        waitTimeSeconds,
+        nextWaitTimeSeconds: waitTimeSeconds,
+        recentSends,
+      };
+    }
+    return {
+      allowed: true,
+      waitTimeSeconds: 0,
+      nextWaitTimeSeconds: 3600,
+      recentSends,
+    };
+  }
+
+  const thirdSend = recentSends[2];
+  const waitFromThird = thirdSend + ONE_HOUR_MS - now;
+  const waitFromEarliest = recentSends[recentSends.length - 3] + ONE_HOUR_MS - now;
+  const remainingWaitMs = Math.max(waitFromThird, waitFromEarliest);
+
+  if (remainingWaitMs > 0) {
+    const waitTimeSeconds = Math.ceil(remainingWaitMs / 1000);
+    return {
+      allowed: false,
+      waitTimeSeconds,
+      nextWaitTimeSeconds: waitTimeSeconds,
+      recentSends,
+    };
+  }
+
+  return {
+    allowed: true,
+    waitTimeSeconds: 0,
+    nextWaitTimeSeconds: 60,
+    recentSends,
+  };
+}
+
 exports.sendOtp = onRequest(
   {
-    secrets: [INFOBIP_API_KEY],
+    secrets: TWILIO_SECRETS,
   },
   (req, res) => {
     cors(req, res, async () => {
       try {
-        const { phone } = req.body;
+        if (req.method !== "POST") {
+          return res.status(405).json({
+            success: false,
+            code: "method-not-allowed",
+            message: "Method not allowed",
+          });
+        }
 
-        if (!phone) {
+        const { phone, purpose = "register" } = req.body || {};
+
+        if (!phone || typeof phone !== "string" || !phone.trim()) {
           return res.status(400).json({
             success: false,
+            code: "missing-phone",
             message: "Phone is required",
           });
         }
 
-        const otp = (
-          Math.floor(
-            100000 + Math.random() * 900000
-          )
-        ).toString();
+        const normalizedPhone = phone.trim();
 
-        await admin
+        if (purpose === "login") {
+          const userSnapshot = await admin
+            .firestore()
+            .collection("users")
+            .where("phone", "==", normalizedPhone)
+            .limit(1)
+            .get();
+
+          if (userSnapshot.empty) {
+            return res.status(404).json({
+              success: false,
+              code: "user-not-found",
+              message: "User not found",
+            });
+          }
+        }
+
+        const verificationRef = admin
           .firestore()
-          .collection("otp_codes")
-          .doc(phone)
-          .set({
-            otp,
-            createdAt: Date.now(),
-            expiresAt:
-              Date.now() + (5 * 60 * 1000),
-          });
+          .collection("phone_verifications")
+          .doc(normalizedPhone);
 
-        const response = await fetch(
-          "https://y41jjp.api.infobip.com/sms/3/messages",
+        const verificationDoc = await verificationRef.get();
+        const verificationData = verificationDoc.exists ? verificationDoc.data() : {};
+        const now = Date.now();
+
+        const rateLimitResult = evaluateRateLimit(verificationData.sends, now);
+        if (!rateLimitResult.allowed) {
+          return res.status(429).json({
+            success: false,
+            code: "rate-limited",
+            message: "Rate limit exceeded. Please wait before requesting another OTP.",
+            waitTimeSeconds: rateLimitResult.waitTimeSeconds,
+          });
+        }
+
+        const serviceSid = TWILIO_VERIFY_SERVICE_SID.value();
+        const authHeader = getTwilioAuthHeader();
+
+        const twilioResponse = await fetch(
+          `https://verify.twilio.com/v2/Services/${encodeURIComponent(serviceSid)}/Verifications`,
           {
             method: "POST",
             headers: {
-              Authorization: `App ${INFOBIP_API_KEY.value()}`,
-              "Content-Type": "application/json",
+              Authorization: authHeader,
+              "Content-Type": "application/x-www-form-urlencoded",
               Accept: "application/json",
             },
-            body: JSON.stringify({
-              messages: [
-                {
-                  destinations: [
-                    {
-                      to: phone,
-                    },
-                  ],
-          
-                  content: {
-                    text: `رمز التحقق الخاص بك هو ${otp}`,
-                  },
-                },
-              ],
-            }),
+            body: new URLSearchParams({
+              To: normalizedPhone,
+              Channel: "sms",
+            }).toString(),
           }
         );
 
-        const data = await response.json();
-console.log(
-  "MESSAGE ID =>",
-  data.messages?.[0]?.messageId
-);console.log("PHONE =>", phone);
-console.log("OTP =>", otp);
-console.log("INFOBIP RESPONSE =>", JSON.stringify(data));
-console.log("MESSAGE ID =>", data.messages?.[0]?.messageId);
-        console.log(data);
+        const twilioData = await twilioResponse.json();
 
-        if (!response.ok) {
-          return res.status(400).json({
+        if (!twilioResponse.ok) {
+          console.error("Twilio send verification error:", twilioData);
+          return res.status(twilioResponse.status >= 500 ? 502 : 400).json({
             success: false,
             otpSent: false,
-            data,
+            code: twilioData.code ? `twilio-${twilioData.code}` : "send-failed",
+            message: twilioData.message || "Failed to send OTP",
+            data: twilioData,
           });
         }
+
+        const updatedSends = [...rateLimitResult.recentSends, now];
+        await verificationRef.set(
+          {
+            phone: normalizedPhone,
+            sends: updatedSends,
+            lastSentAt: now,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+            status: "pending",
+            purpose,
+            verifyAttempts: 0,
+            twilioSid: twilioData.sid || null,
+          },
+          { merge: true }
+        );
 
         return res.status(200).json({
           success: true,
           otpSent: true,
-          data,
+          verificationId: normalizedPhone,
+          waitTimeSeconds: rateLimitResult.nextWaitTimeSeconds,
+          message: "OTP sent successfully",
         });
       } catch (e) {
-        console.error(e);
-
+        console.error("sendOtp error:", e);
         return res.status(500).json({
           success: false,
+          code: "internal-error",
           error: e.toString(),
         });
       }
     });
   }
 );
+
 exports.verifyOtp = onRequest(
+  {
+    secrets: TWILIO_SECRETS,
+  },
   (req, res) => {
     cors(req, res, async () => {
       try {
-        const { phone, otp } = req.body;
+        if (req.method !== "POST") {
+          return res.status(405).json({
+            success: false,
+            code: "method-not-allowed",
+            message: "Method not allowed",
+          });
+        }
 
-        if (!phone || !otp) {
+        const { phone, otp, code } = req.body || {};
+        const verificationCode = (otp || code || "").toString().trim();
+
+        if (!phone || !verificationCode) {
           return res.status(400).json({
             success: false,
+            code: "missing-parameters",
             message: "Phone and OTP are required",
           });
         }
 
-        const doc = await admin
+        const normalizedPhone = String(phone).trim();
+
+        const verificationRef = admin
           .firestore()
-          .collection("otp_codes")
-          .doc(phone)
-          .get();
+          .collection("phone_verifications")
+          .doc(normalizedPhone);
 
-        if (!doc.exists) {
-          return res.status(400).json({
+        const verificationDoc = await verificationRef.get();
+        const verificationData = verificationDoc.exists ? verificationDoc.data() : {};
+
+        const currentAttempts = verificationData.verifyAttempts || 0;
+        if (currentAttempts >= 5) {
+          return res.status(429).json({
             success: false,
-            message: "OTP not found",
+            code: "max-attempts-exceeded",
+            message: "Too many failed attempts. Please request a new code.",
           });
         }
 
-        const data = doc.data();
+        const serviceSid = TWILIO_VERIFY_SERVICE_SID.value();
+        const authHeader = getTwilioAuthHeader();
 
-        if (Date.now() > data.expiresAt) {
+        const twilioResponse = await fetch(
+          `https://verify.twilio.com/v2/Services/${encodeURIComponent(serviceSid)}/VerificationCheck`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: authHeader,
+              "Content-Type": "application/x-www-form-urlencoded",
+              Accept: "application/json",
+            },
+            body: new URLSearchParams({
+              To: normalizedPhone,
+              Code: verificationCode,
+            }).toString(),
+          }
+        );
+
+        const twilioData = await twilioResponse.json();
+
+        if (!twilioResponse.ok) {
+          if (twilioResponse.status === 404) {
+            const expired =
+              twilioData.status === "expired" ||
+              (typeof twilioData.message === "string" &&
+                /expired/i.test(twilioData.message));
+            return res.status(400).json({
+              success: false,
+              code: expired ? "code-expired" : "invalid-code",
+              message: expired ? "OTP expired" : "Invalid OTP",
+            });
+          }
+
+          if (twilioData.code === 60203) {
+            return res.status(429).json({
+              success: false,
+              code: "max-attempts-exceeded",
+              message: "Too many failed attempts. Please request a new code.",
+            });
+          }
+
+          await verificationRef.set(
+            {
+              verifyAttempts: admin.firestore.FieldValue.increment(1),
+            },
+            { merge: true }
+          );
+
           return res.status(400).json({
             success: false,
-            message: "OTP expired",
+            code: twilioData.code ? `twilio-${twilioData.code}` : "verification-failed",
+            message: twilioData.message || "Invalid OTP",
           });
         }
 
-        if (data.otp !== otp) {
+        if (twilioData.status !== "approved") {
+          await verificationRef.set(
+            {
+              verifyAttempts: admin.firestore.FieldValue.increment(1),
+            },
+            { merge: true }
+          );
           return res.status(400).json({
             success: false,
+            code: "invalid-code",
             message: "Invalid OTP",
           });
         }
 
-        await admin
+        await verificationRef.set(
+          {
+            status: "verified",
+            verifyAttempts: 0,
+            verifiedAt: admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        const userSnapshot = await admin
           .firestore()
-          .collection("otp_codes")
-          .doc(phone)
-          .delete();
+          .collection("users")
+          .where("phone", "==", normalizedPhone)
+          .limit(1)
+          .get();
+
+        let userData = null;
+        let customToken = null;
+
+        if (!userSnapshot.empty) {
+          const userDoc = userSnapshot.docs[0];
+          userData = { uid: userDoc.id, ...userDoc.data() };
+          try {
+            customToken = await admin.auth().createCustomToken(userDoc.id);
+          } catch (tokenErr) {
+            console.error("Could not create custom token:", tokenErr);
+          }
+        }
 
         return res.status(200).json({
           success: true,
           verified: true,
+          userExists: !userSnapshot.empty,
+          customToken,
+          user: userData,
         });
       } catch (e) {
-        console.error(e);
-
+        console.error("verifyOtp error:", e);
         return res.status(500).json({
           success: false,
+          code: "internal-error",
           error: e.toString(),
         });
       }
@@ -263,221 +421,56 @@ exports.verifyOtp = onRequest(
   }
 );
 
-exports.resetPassword = onRequest(
-  (req, res) => {
-    cors(req, res, async () => {
-      try {
-        const { phone, password } = req.body;
-
-        if (!phone || !password) {
-          return res.status(400).json({
-            success: false,
-            message: "Phone and password are required",
-          });
-        }
-
-        const users = await admin
-          .firestore()
-          .collection("users")
-          .where("phone", "==", phone)
-          .limit(1)
-          .get();
-
-        if (users.empty) {
-          return res.status(404).json({
-            success: false,
-            message: "User not found",
-          });
-        }
-
-        await users.docs[0].ref.update({
-          password: hashPassword(password),
-        });
-
-        await admin
-          .firestore()
-          .collection("otp_codes")
-          .doc(phone)
-          .delete();
-
-        return res.status(200).json({
-          success: true,
-          message: "Password updated successfully",
-        });
-      } catch (e) {
-        console.error(e);
-
-        return res.status(500).json({
-          success: false,
-          error: e.toString(),
-        });
-      }
-    });
-  }
-);
-/// ===============================
-/// 2. إشعار عند رسالة جديدة + حفظه 🔥
-/// ===============================
-exports.onNewMessage = onDocumentCreated(
-  "chats/{chatId}/messages/{messageId}",
-  async (event) => {
-    console.log("🔥 FUNCTION START");
-
+exports.resetPassword = onRequest((req, res) => {
+  cors(req, res, async () => {
     try {
-      const snap = event.data;
-      if (!snap) {
-        console.log("❌ no snap");
-        return;
+      const { phone, password } = req.body || {};
+
+      if (!phone || !password) {
+        return res.status(400).json({
+          success: false,
+          code: "missing-parameters",
+          message: "Phone and password are required",
+        });
       }
 
-      const message = snap.data();
-      console.log("📩 MESSAGE:", message);
+      const normalizedPhone = String(phone).trim();
 
-      const receiverId = message.receiverId;
-      const senderId = message.senderId;
-
-      console.log("receiverId:", receiverId);
-      console.log("senderId:", senderId);
-
-      if (!receiverId || !senderId || receiverId === senderId) {
-        console.log("❌ missing receiverId or senderId");
-        return;
-      }
-
-      /// 👇 هات بيانات المستقبل
-      const userDoc = await admin.firestore()
+      const users = await admin
+        .firestore()
         .collection("users")
-        .doc(receiverId)
+        .where("phone", "==", normalizedPhone)
+        .limit(1)
         .get();
 
-      if (!userDoc.exists) {
-        console.log("❌ user not found");
-        return;
-      }
-
-      const preview = messagePreview(message);
-      const item = {
-        title: "رسالة جديدة",
-        title_ar: "رسالة جديدة",
-        title_en: "New message",
-        body: preview,
-        body_ar: preview,
-        body_en: preview,
-        type: "chat",
-        otherUserId: senderId,
-        chatId: event.params.chatId,
-      };
-
-      const sent = await sendPushToUser(receiverId, item);
-      console.log(sent ? "✅ NOTIFICATION SENT" : "❌ notification not sent");
-
-      await admin.firestore()
-        .collection("notifications")
-        .doc(receiverId)
-        .collection("items")
-        .add({
-          ...item,
-          isRead: false,
-          pushSent: sent,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      if (users.empty) {
+        return res.status(404).json({
+          success: false,
+          code: "user-not-found",
+          message: "User not found",
         });
-
-      console.log("✅ NOTIFICATION SAVED");
-
-    } catch (e) {
-      console.error("🔥 ERROR:", e);
-    }
-  }
-);
-
-exports.onInboxNotification = onDocumentCreated(
-  "notifications/{userId}/items/{itemId}",
-  async (event) => {
-    const item = event.data && event.data.data();
-    if (!shouldSendInboxPush(item)) return;
-
-    const sent = await sendPushToUser(event.params.userId, item);
-    if (!sent) return;
-
-    await event.data.ref.set({ pushSent: true }, { merge: true });
-  },
-);
-
-exports.onVerificationStatusChanged = onDocumentUpdated(
-  "users/{userId}",
-  async (event) => {
-    const before = event.data.before.data() || {};
-    const after = event.data.after.data() || {};
-
-    if (before.verificationStatus === after.verificationStatus) return;
-
-    const item = verificationNotification(after.verificationStatus);
-    if (!item) return;
-
-    await admin
-      .firestore()
-      .collection("notifications")
-      .doc(event.params.userId)
-      .collection("items")
-      .add({
-        ...item,
-        isRead: false,
-        pushSent: false,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-  },
-);
-
-async function updateProviderOffersActiveStatus(userId, isActive) {
-  const offers = admin.firestore().collection("offers");
-  const offersSnap = await offers.where("userId", "==", userId).get();
-
-  for (let offset = 0; offset < offersSnap.docs.length; offset += 500) {
-    const batch = admin.firestore().batch();
-    for (const offer of offersSnap.docs.slice(offset, offset + 500)) {
-      batch.update(offer.ref, { isProviderActive: isActive });
-    }
-    await batch.commit();
-  }
-}
-
-exports.onSubscriptionActivated = onDocumentWritten(
-  "subscriptions/{subId}",
-  async (event) => {
-    const before = event.data?.before.data();
-    const sub = event.data?.after.data();
-    if (!sub || (before && before.status === sub.status)) return;
-    if (!sub.userId) {
-      throw new Error("Subscription is missing userId.");
-    }
-
-    const isActive = sub.status === "active" || sub.status === "trial";
-    await updateProviderOffersActiveStatus(sub.userId, isActive);
-  },
-);
-
-exports.checkExpiredSubscriptions = onSchedule(
-  { schedule: "0 0 * * *", timeZone: "Asia/Muscat" },
-  async (event) => {
-    const scheduledMidnight = admin.firestore.Timestamp.fromDate(
-      new Date(event.scheduleTime),
-    );
-    const expiredSubs = await admin
-      .firestore()
-      .collection("subscriptions")
-      .where("status", "in", ["active", "trial"])
-      .where("endDate", "<", scheduledMidnight)
-      .get();
-
-    for (let offset = 0; offset < expiredSubs.docs.length; offset += 500) {
-      const batch = admin.firestore().batch();
-      for (const subscription of expiredSubs.docs.slice(
-        offset,
-        offset + 500,
-      )) {
-        batch.update(subscription.ref, { status: "expired" });
       }
-      await batch.commit();
+
+      await users.docs[0].ref.update({
+        password: hashPassword(password),
+      });
+
+      await admin
+        .firestore()
+        .collection("phone_verifications")
+        .doc(normalizedPhone)
+        .delete();
+
+      return res.status(200).json({
+        success: true,
+        message: "Password updated successfully",
+      });
+    } catch (e) {
+      console.error(e);
+      return res.status(500).json({
+        success: false,
+        error: e.toString(),
+      });
     }
-  },
-);
+  });
+});

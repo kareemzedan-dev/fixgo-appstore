@@ -924,7 +924,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faqIsSupportAvailableAnswer =>
-      'نعم، يوجد دعم فني متاح داخل التطبيق.';
+      'نعم، يوجد دعم فني متاح داخل التطبيق.+96896010274 عبر الواتساب';
 
   @override
   String get faqUseWithoutRegistration =>
@@ -1362,6 +1362,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subscriptionSubtitle => 'تابع إشتراكك';
 
   @override
+  String get subscriptionDetails => 'تفاصيل الاشتراك';
+
+  @override
+  String get subscriptionOverview => 'ملخص اشتراكك';
+
+  @override
+  String get subscriptionType => 'نوع الاشتراك';
+
+  @override
+  String get subscriptionTrial => 'فترة تجريبية مجانية';
+
+  @override
+  String get subscriptionActive => 'مفعّل';
+
+  @override
+  String get subscriptionInactive => 'غير مفعّل';
+
+  @override
+  String get subscriptionRenewButton => 'تجديد الاشتراك';
+
+  @override
+  String subscriptionRenewalMessage(String plan, String expiryDate) {
+    return 'مرحباً، أود تجديد اشتراك $plan. تاريخ انتهاء الاشتراك الحالي هو $expiryDate.';
+  }
+
+  @override
   String get subscriptionBillingSubtitle => 'يتم التجديد شهريًا. دفع آمن وسهل.';
 
   @override
@@ -1458,4 +1484,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get paymentPolicyFooter =>
       'تطبق هذه السياسة على اشتراكات مقدمي الخدمة';
+
+  @override
+  String get subscription_expired =>
+      'انتهت مدة اشتراكك. يُرجى تجديد الاشتراك للاستمرار في استخدام خدمات التطبيق والاستفادة من جميع مزاياه.';
 }

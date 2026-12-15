@@ -28,7 +28,7 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
   String enteredOtp = '';
   int seconds = 60;
   bool canResend = false;
-  late Timer timer;
+  Timer? timer;
   final GlobalKey<OtpFieldsState> otpKey = GlobalKey<OtpFieldsState>();
 
   @override
@@ -37,23 +37,31 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
     startTimer();
   }
 
-  void startTimer() {
+  void startTimer([int waitDuration = 60]) {
+    timer?.cancel();
     canResend = false;
-    seconds = 60;
+    seconds = waitDuration;
 
     timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (seconds == 0) {
-        setState(() => canResend = true);
+      if (seconds <= 1) {
+        if (mounted) {
+          setState(() {
+            canResend = true;
+            seconds = 0;
+          });
+        }
         t.cancel();
       } else {
-        setState(() => seconds--);
+        if (mounted) {
+          setState(() => seconds--);
+        }
       }
     });
   }
 
   @override
   void dispose() {
-    timer.cancel();
+    timer?.cancel();
     super.dispose();
   }
 
@@ -68,11 +76,31 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
           if (state is AuthSuccess && state.message == 'otp_verified') {
             context.push('/create_new_password', extra: widget.phone);
           } else if (state is AuthSuccess && state.message == 'otp_resent') {
-            startTimer();
+            // startTimer();
             CustomTopMessage.show(
               context,
               message: l10n.otpResent,
               type: MessageType.success,
+            );
+          } else if (state is AuthRateLimited) {
+            // startTimer(state.waitTimeSeconds);
+            CustomTopErrorMessage.show(
+              context,
+              message: l10n.localeName == 'ar'
+                  ? 'يرجى الانتظار ${state.waitTimeSeconds} ثانية قبل المحاولة مرة أخرى'
+                  : 'Please wait ${state.waitTimeSeconds} seconds before trying again.',
+            );
+          } else if (state is AuthInvalidCode) {
+            otpKey.currentState?.clearOtp();
+            CustomTopErrorMessage.show(
+              context,
+              message: localizeAuthMessage(l10n, state.message),
+            );
+          } else if (state is AuthCodeExpired) {
+            otpKey.currentState?.clearOtp();
+            CustomTopErrorMessage.show(
+              context,
+              message: localizeAuthMessage(l10n, state.message),
             );
           } else if (state is AuthFailure) {
             otpKey.currentState?.clearOtp();
@@ -123,7 +151,7 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         GestureDetector(
-                          onTap: canResend
+                          onTap: canResend && state is! AuthLoading
                               ? () => context
                                     .read<AuthCubit>()
                                     .resendPasswordResetOtp(widget.phone)
@@ -133,7 +161,9 @@ class _ForgotPasswordOtpViewState extends State<ForgotPasswordOtpView> {
                             style: TextStyle(
                               fontSize: AppSizes.sp(16),
                               fontWeight: FontWeight.w500,
-                              color: canResend ? Colors.blue : Colors.grey,
+                              color: canResend && state is! AuthLoading
+                                  ? Colors.blue
+                                  : Colors.grey,
                             ),
                           ),
                         ),

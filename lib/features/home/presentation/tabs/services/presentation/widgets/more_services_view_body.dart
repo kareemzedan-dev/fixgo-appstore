@@ -16,6 +16,7 @@ class MoreServicesViewBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      physics: BouncingScrollPhysics(),
       child: Column(
         children: [
           SearchAndFilter(onSearch: (String value) {}, onFilter: () {}),

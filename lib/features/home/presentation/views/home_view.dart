@@ -1,3 +1,6 @@
+import 'package:fixgo/core/components/custom_top_message.dart';
+import 'package:fixgo/core/helper/check_subscription_exprid.dart';
+import 'package:fixgo/features/auth/presentation/utils/auth_message_localizer.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,9 +61,17 @@ class _HomeViewState extends State<HomeView> {
 
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          print(
-            context.read<AppSessionCubit>().currentSubscription?.status.value,
-          );
+          if (checksubscriptionExpired(
+                context.read<AppSessionCubit>().currentSubscription?.endDate,
+              ) ??
+              false) {
+            CustomTopMessage.show(
+              context,
+              message: AppLocalizations.of(context).subscription_expired,
+              type: MessageType.warning,
+            );
+            return;
+          }
           final sessionState = context.read<AppSessionCubit>().state;
 
           if (sessionState is AppSessionAuthenticated) {

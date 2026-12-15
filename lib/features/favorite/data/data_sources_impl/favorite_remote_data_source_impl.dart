@@ -6,62 +6,42 @@ import '../data_sources/favorite_remote_data_source.dart';
 import '../models/favorite_offer_model.dart';
 
 @Injectable(as: FavoriteRemoteDataSource)
-class FavoriteRemoteDataSourceImpl
-    implements FavoriteRemoteDataSource {
+class FavoriteRemoteDataSourceImpl implements FavoriteRemoteDataSource {
   final FirebaseFirestore firestore;
   final FirebaseAuth auth;
 
-  FavoriteRemoteDataSourceImpl(
-    this.firestore,
-    this.auth,
-  );
+  FavoriteRemoteDataSourceImpl(this.firestore, this.auth);
 
   /// =========================
   /// GET FAVORITE OFFERS
   /// =========================
 
   @override
-  Future<List<FavoriteOfferModel>>
-      getFavoriteOffers() async {
+  Future<List<FavoriteOfferModel>> getFavoriteOffers() async {
     final user = auth.currentUser;
 
     if (user == null) return [];
 
-    final userDoc = await firestore
-        .collection("users")
-        .doc(user.uid)
-        .get();
+    final userDoc = await firestore.collection("users").doc(user.uid).get();
 
     List<dynamic> favoriteIds = [];
 
-    if (userDoc.exists &&
-        userDoc.data()!
-            .containsKey("favorites")) {
-      favoriteIds =
-          userDoc["favorites"] ?? [];
+    if (userDoc.exists && userDoc.data()!.containsKey("favorites")) {
+      favoriteIds = userDoc["favorites"] ?? [];
     }
 
     if (favoriteIds.isEmpty) {
       return [];
     }
 
-    final offersSnapshot =
-        await firestore
-            .collection("offers")
-            .where(
-              FieldPath.documentId,
-              whereIn: favoriteIds,
-            )
-            .get();
+    final offersSnapshot = await firestore
+        .collection("offers")
+        .where(FieldPath.documentId, whereIn: favoriteIds)
+        .where("isProviderActive", isEqualTo: true)
+        .get();
 
     return offersSnapshot.docs
-        .map(
-          (doc) =>
-              FavoriteOfferModel.fromMap(
-            doc.data(),
-            doc.id,
-          ),
-        )
+        .map((doc) => FavoriteOfferModel.fromMap(doc.data(), doc.id))
         .toList();
   }
 
@@ -70,47 +50,31 @@ class FavoriteRemoteDataSourceImpl
   /// =========================
 
   @override
-  Future<void> toggleFavorite(
-    String offerId,
-  ) async {
+  Future<void> toggleFavorite(String offerId) async {
     final user = auth.currentUser;
 
     if (user == null) return;
 
-    final userRef = firestore
-        .collection("users")
-        .doc(user.uid);
+    final userRef = firestore.collection("users").doc(user.uid);
 
-    final userDoc =
-        await userRef.get();
+    final userDoc = await userRef.get();
 
     List<dynamic> favorites = [];
 
-    if (userDoc.exists &&
-        userDoc.data()!
-            .containsKey("favorites")) {
-      favorites =
-          userDoc["favorites"] ?? [];
+    if (userDoc.exists && userDoc.data()!.containsKey("favorites")) {
+      favorites = userDoc["favorites"] ?? [];
     }
 
     /// لو موجود → احذفه
     if (favorites.contains(offerId)) {
       favorites.remove(offerId);
     }
-
     /// لو مش موجود → ضيفه
     else {
       favorites.add(offerId);
     }
 
-    await userRef.set(
-      {
-        "favorites": favorites,
-      },
-      SetOptions(
-        merge: true,
-      ),
-    );
+    await userRef.set({"favorites": favorites}, SetOptions(merge: true));
   }
 
   /// =========================
@@ -118,16 +82,12 @@ class FavoriteRemoteDataSourceImpl
   /// =========================
 
   @override
-  Future<List<String>>
-      getUserFavorites() async {
+  Future<List<String>> getUserFavorites() async {
     final user = auth.currentUser;
 
     if (user == null) return [];
 
-    final userDoc = await firestore
-        .collection("users")
-        .doc(user.uid)
-        .get();
+    final userDoc = await firestore.collection("users").doc(user.uid).get();
 
     if (!userDoc.exists) {
       return [];
@@ -135,13 +95,10 @@ class FavoriteRemoteDataSourceImpl
 
     final data = userDoc.data();
 
-    if (data == null ||
-        !data.containsKey("favorites")) {
+    if (data == null || !data.containsKey("favorites")) {
       return [];
     }
 
-    return List<String>.from(
-      data["favorites"] ?? [],
-    );
+    return List<String>.from(data["favorites"] ?? []);
   }
 }

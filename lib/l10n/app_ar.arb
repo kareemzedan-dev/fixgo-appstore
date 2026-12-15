@@ -356,7 +356,7 @@
   "faqHowReportProblem": "كيف أبلغ عن مشكلة؟",
   "faqHowReportProblemAnswer": "يمكنك التواصل معنا من داخل التطبيق.",
   "faqIsSupportAvailable": "هل يوجد دعم فني؟",
-  "faqIsSupportAvailableAnswer": "نعم، يوجد دعم فني متاح داخل التطبيق.",
+  "faqIsSupportAvailableAnswer": "نعم، يوجد دعم فني متاح داخل التطبيق.+96896010274 عبر الواتساب",
   "faqUseWithoutRegistration": "هل يمكنني استخدام التطبيق بدون تسجيل؟",
   "faqUseWithoutRegistrationAnswer": "بعض الميزات تتطلب تسجيل الدخول.",
   "privacyWelcomeTitle": "مرحبًا بك في تطبيق \"Fixgo\"",
@@ -529,6 +529,24 @@
   "accountSuspended": "تم حظر حسابك، يرجى التواصل مع الدعم.",
   "subscription": "الاشترك",
   "subscriptionSubtitle": "تابع إشتراكك",
+  "subscriptionDetails": "تفاصيل الاشتراك",
+  "subscriptionOverview": "ملخص اشتراكك",
+  "subscriptionType": "نوع الاشتراك",
+  "subscriptionTrial": "فترة تجريبية مجانية",
+  "subscriptionActive": "مفعّل",
+  "subscriptionInactive": "غير مفعّل",
+  "subscriptionRenewButton": "تجديد الاشتراك",
+  "subscriptionRenewalMessage": "مرحباً، أود تجديد اشتراك {plan}. تاريخ انتهاء الاشتراك الحالي هو {expiryDate}.",
+  "@subscriptionRenewalMessage": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "expiryDate": {
+        "type": "String"
+      }
+    }
+  },
   "subscriptionBillingSubtitle": "يتم التجديد شهريًا. دفع آمن وسهل.",
   "subscriptionMonthlyPeriod": "شهري",
   "subscriptionPerMonth": "/ شهريًا",
@@ -557,5 +575,6 @@
   "paymentPolicyDuplicateTitle": "الدفع المكرر والاسترجاع",
   "paymentPolicyDuplicateDescription": "إذا تم سداد الاشتراك أكثر من مرة عن طريق الخطأ لنفس الفترة، يتم استرداد المبلغ المكرر مباشرة إلى وسيلة الدفع الأصلية.",
   "paymentPolicyDuplicateSupport": "إذا لم يظهر المبلغ المسترد، يمكن التواصل مع فريق الدعم عبر التطبيق.",
-  "paymentPolicyFooter": "تطبق هذه السياسة على اشتراكات مقدمي الخدمة"
+  "paymentPolicyFooter": "تطبق هذه السياسة على اشتراكات مقدمي الخدمة",
+  "subscription_expired": "انتهت مدة اشتراكك. يُرجى تجديد الاشتراك للاستمرار في استخدام خدمات التطبيق والاستفادة من جميع مزاياه."
 }

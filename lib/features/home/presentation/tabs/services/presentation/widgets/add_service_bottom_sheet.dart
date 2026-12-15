@@ -5,6 +5,7 @@
 library;
 
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -154,10 +155,10 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
         description: descriptionController.text.trim(),
 
         category: selectedCategory!,
-        serviceCategory: selectedService!,
-        isProviderActive:
-            context.read<AppSessionCubit>().currentSubscription?.status.value !=
-            SubscriptionStatus.expired.value,
+        serviceCategory: ServiceCategories.serviceId(selectedService!),
+        isProviderActive: _hasActiveSubscription(
+          context.read<AppSessionCubit>().currentSubscription,
+        ),
 
         city: user.city ?? "",
         neighborhood: user.district ?? "",
@@ -174,7 +175,15 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
           _isSubmitting = false;
         });
       }
+
     }
+  }
+
+  bool _hasActiveSubscription(SubscriptionEntity? subscription) {
+    return subscription != null &&
+        (subscription.status == SubscriptionStatus.active ||
+            subscription.status == SubscriptionStatus.trial) &&
+        subscription.endDate.isAfter(DateTime.now());
   }
 
   void showError(String message, {bool isSuccess = false}) {
@@ -260,6 +269,7 @@ class _AddServiceSheetState extends State<_AddServiceSheet> {
                       onCategoryChanged: (value) {
                         setState(() {
                           selectedCategory = value;
+                          selectedService = null;
                         });
                       },
                       onServiceChanged: (value) {

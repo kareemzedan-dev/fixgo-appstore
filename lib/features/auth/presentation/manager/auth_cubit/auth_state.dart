@@ -14,8 +14,39 @@ class AuthLoading extends AuthState {}
 /// عند إرسال OTP بنجاح
 class OtpSent extends AuthState {
   final String verificationId;
+  final int waitTimeSeconds;
+  final String purpose;
 
-  OtpSent(this.verificationId);
+  OtpSent(
+    this.verificationId, {
+    this.waitTimeSeconds = 60,
+    this.purpose = 'register',
+  });
+}
+
+/// تم تجاوز الحد المسموح به للإرسال (Rate Limited)
+class AuthRateLimited extends AuthState {
+  final int waitTimeSeconds;
+  final String message;
+
+  AuthRateLimited({
+    required this.waitTimeSeconds,
+    this.message = 'rate_limited',
+  });
+}
+
+/// كود التحقق غير صحيح
+class AuthInvalidCode extends AuthState {
+  final String message;
+
+  AuthInvalidCode([this.message = 'invalid_code']);
+}
+
+/// انتهت صلاحية كود التحقق
+class AuthCodeExpired extends AuthState {
+  final String message;
+
+  AuthCodeExpired([this.message = 'code_expired']);
 }
 
 /// نجاح العملية (Login / Register / Verify)
@@ -28,8 +59,9 @@ class AuthSuccess extends AuthState {
 /// فشل العملية
 class AuthFailure extends AuthState {
   final String message;
+  final String? code;
 
-  AuthFailure(this.message);
+  AuthFailure(this.message, {this.code});
 }
 
 /// المستخدم غير موجود أثناء تسجيل الدخول
