@@ -49,12 +49,24 @@ class ServiceItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
-            Image.asset(image, height: AppSizes.h(80), width: AppSizes.w(80)),
+            // Flexible so the image gives up height instead of the card
+            // overflowing the fixed-height horizontal list.
+            Flexible(
+              child: Image.asset(
+                image,
+                height: AppSizes.h(80),
+                width: AppSizes.w(80),
+                fit: BoxFit.contain,
+              ),
+            ),
 
-            const SizedBox(height: 8),
+            SizedBox(height: AppSizes.h(6)),
 
             Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: AppSizes.sp(12),
                 fontWeight: FontWeight.w700,

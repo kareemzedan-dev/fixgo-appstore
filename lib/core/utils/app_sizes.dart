@@ -1,31 +1,32 @@
 import 'package:flutter/material.dart';
 
 class AppSizes {
-  static late MediaQueryData _mediaQuery;
-
   static late double screenWidth;
   static late double screenHeight;
 
   static late double scaleFactor;
 
+  /// Lower/upper bounds for [scaleFactor] so very small phones and large or
+  /// landscape screens don't shrink/blow up the UI past what fixed-height
+  /// containers (app bars, nav bar, cards) can hold.
+  static const double _minScale = 0.8;
+  static const double _maxScale = 1.3;
+
   static void init(BuildContext context) {
-    _mediaQuery = MediaQuery.of(context);
+    // sizeOf (not of) so keyboard/inset changes don't rebuild the whole app.
+    final size = MediaQuery.sizeOf(context);
 
-    screenWidth = _mediaQuery.size.width;
-    screenHeight = _mediaQuery.size.height;
+    screenWidth = size.width;
+    screenHeight = size.height;
 
-    
+    // Scale from the shortest side: identical in portrait and landscape, so
+    // rotating a phone/tablet doesn't inflate every size by ~2x.
+    final shortestSide = size.shortestSide;
+    final designBase = shortestSide < 600
+        ? 390.0 // Mobile design width
+        : 700.0; // Tablet design width
 
-    if (screenWidth < 600) {
-      // Mobile
-      scaleFactor = screenWidth / 390;
-    } else if (screenWidth < 1100) {
-      // Tablet
-      scaleFactor = screenWidth / 700;
-    } else {
-      // Desktop/Web
-      scaleFactor = screenWidth / 1440;
-    }
+    scaleFactor = (shortestSide / designBase).clamp(_minScale, _maxScale);
   }
 
   // =========================
@@ -56,9 +57,9 @@ class AppSizes {
   static double get p6 => w(6);
   static double get p8 => w(8);
   static double get p10 => w(10);
-  
+
   static double get p12 => w(12);
- static double get p14 => w(14);
+  static double get p14 => w(14);
   static double get p16 => w(16);
   static double get p18 => w(18);
   static double get p20 => w(20);
@@ -106,10 +107,7 @@ class AppSizes {
 
   static bool get isMobile => screenWidth < 600;
 
-  static bool get isTablet =>
-      screenWidth >= 600 &&
-      screenWidth < 1100;
+  static bool get isTablet => screenWidth >= 600 && screenWidth < 1100;
 
-  static bool get isDesktop =>
-      screenWidth >= 1100;
+  static bool get isDesktop => screenWidth >= 1100;
 }

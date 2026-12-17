@@ -188,6 +188,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   darkTheme: AppTheme.darkTheme,
                   themeMode: themeMode,
                   routerConfig: AppRouter.router,
+                  builder: (context, child) {
+                    // Respect the system font size, but cap it so very large
+                    // accessibility settings can't overflow fixed layouts.
+                    final mediaQuery = MediaQuery.of(context);
+                    return MediaQuery(
+                      data: mediaQuery.copyWith(
+                        textScaler: mediaQuery.textScaler.clamp(
+                          minScaleFactor: 0.9,
+                          maxScaleFactor: 1.2,
+                        ),
+                      ),
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
                 );
               },
             );

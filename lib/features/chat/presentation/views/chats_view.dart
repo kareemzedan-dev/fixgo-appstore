@@ -62,7 +62,6 @@ class ChatsViewState extends State<ChatsView> {
 
                     return ListView.separated(
                       itemCount: state.chats.length,
-
                       separatorBuilder: (_, __) =>
                           SizedBox(height: AppSizes.h(12)),
 
