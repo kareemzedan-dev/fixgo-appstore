@@ -2,6 +2,7 @@ library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/features/offers/domain/entities/offer_entity.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_offers_by_category_use_case.dart';
@@ -50,7 +51,7 @@ class ServiceCategoryCubit extends Cubit<ServiceCategoryState> {
       final text = [
         offer.userName,
         offer.profession,
-        offer.serviceCategory,
+        ServiceCategories.searchNamesFor(offer.serviceCategory),
         offer.neighborhood,
         offer.location,
       ].whereType<String>().join(' ');

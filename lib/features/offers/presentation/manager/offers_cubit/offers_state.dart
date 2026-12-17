@@ -28,6 +28,11 @@ class OffersState extends Equatable {
   final List<String> followingIds;
   final List<OfferEntity> followingOffers;
 
+  /// A filter is applied to the home lists / the following list. Part of
+  /// the state so the UI updates even when the filter leaves the list as is.
+  final bool isHomeFilterActive;
+  final bool isFollowingFilterActive;
+
   const OffersState({
     this.isLoading = false,
     this.isSimilarLoading = false,
@@ -45,6 +50,8 @@ class OffersState extends Equatable {
     this.followingIds = const [],
     this.followingOffers = const [],
     this.myServices = const [],
+    this.isHomeFilterActive = false,
+    this.isFollowingFilterActive = false,
   });
 
   OffersState copyWith({
@@ -64,6 +71,8 @@ class OffersState extends Equatable {
     List<String>? followingIds,
     List<OfferEntity>? followingOffers,
     List<UserModel>? followingUsers,
+    bool? isHomeFilterActive,
+    bool? isFollowingFilterActive,
   }) {
     return OffersState(
       isLoading: isLoading ?? this.isLoading,
@@ -83,6 +92,9 @@ class OffersState extends Equatable {
       recommendedOffersOriginal:
           recommendedOffersOriginal ?? this.recommendedOffersOriginal,
       followingUsers: followingUsers ?? this.followingUsers,
+      isHomeFilterActive: isHomeFilterActive ?? this.isHomeFilterActive,
+      isFollowingFilterActive:
+          isFollowingFilterActive ?? this.isFollowingFilterActive,
     );
   }
 
@@ -110,5 +122,8 @@ class OffersState extends Equatable {
     followingUsers,
 
     myServices,
+
+    isHomeFilterActive,
+    isFollowingFilterActive,
   ];
 }

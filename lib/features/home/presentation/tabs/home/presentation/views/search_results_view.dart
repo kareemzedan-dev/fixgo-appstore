@@ -200,42 +200,47 @@ class _SearchResultsViewState extends State<SearchResultsView> {
               ),
             ),
 
-            FilterSortBar(
-              onSort: () {
-                final currentState = context.read<SearchCubit>().state;
-                showSortBottomSheet(
-                  context,
-                  onApply: (sortType) {
-                    context.read<SearchCubit>().applySort(sortType);
+            BlocBuilder<SearchCubit, SearchState>(
+              buildWhen: (previous, current) =>
+                  previous.isFilterActive != current.isFilterActive,
+              builder: (context, searchState) {
+                final cubit = context.read<SearchCubit>();
+                return FilterSortBar(
+                  isFilterActive: searchState.isFilterActive,
+                  onClearFilter: cubit.resetFilter,
+                  onSort: () {
+                    showSortBottomSheet(
+                      context,
+                      onApply: cubit.applySort,
+                      state: cubit.state,
+                    );
                   },
-                  state: currentState,
-                );
-              },
 
-              onFilter: () {
-                final currentState = context.read<SearchCubit>().state;
-
-                showFilterBottomSheet(
-                  context,
-                  state: currentState,
-                  onApply:
-                      ({
-                        required minRating,
-                        required maxRating,
-                        required minExperience,
-                        required maxExperience,
-                        required minDistance,
-                        required maxDistance,
-                      }) {
-                        context.read<SearchCubit>().applyFilter(
-                          minRating: minRating,
-                          maxRating: maxRating,
-                          minExperience: minExperience,
-                          maxExperience: maxExperience,
-                          minDistance: minDistance,
-                          maxDistance: maxDistance,
-                        );
-                      },
+                  onFilter: () {
+                    showFilterBottomSheet(
+                      context,
+                      state: cubit.state,
+                      onReset: cubit.resetFilter,
+                      onApply:
+                          ({
+                            required minRating,
+                            required maxRating,
+                            required minExperience,
+                            required maxExperience,
+                            required minDistance,
+                            required maxDistance,
+                          }) {
+                            cubit.applyFilter(
+                              minRating: minRating,
+                              maxRating: maxRating,
+                              minExperience: minExperience,
+                              maxExperience: maxExperience,
+                              minDistance: minDistance,
+                              maxDistance: maxDistance,
+                            );
+                          },
+                    );
+                  },
                 );
               },
             ),

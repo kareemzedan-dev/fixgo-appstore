@@ -11,8 +11,13 @@ class PhoneService {
     return phone;
   }
 
-  static Future<void> openWhatsApp(String phone) async {
-    final formatted = _formatPhone(phone);
+  /// A provider without a saved number must not dial "+968" or crash on null.
+  static bool hasPhone(String? phone) =>
+      phone != null && phone.replaceAll(RegExp(r'[\s+]'), '').isNotEmpty;
+
+  static Future<void> openWhatsApp(String? phone) async {
+    if (!hasPhone(phone)) return;
+    final formatted = _formatPhone(phone!);
 
     final url = Uri.parse("https://wa.me/$formatted");
 
@@ -23,8 +28,9 @@ class PhoneService {
     }
   }
 
-  static Future<void> makeCall(String phone) async {
-    final formatted = _formatPhone(phone);
+  static Future<void> makeCall(String? phone) async {
+    if (!hasPhone(phone)) return;
+    final formatted = _formatPhone(phone!);
 
     final url = Uri.parse("tel:+$formatted");
 

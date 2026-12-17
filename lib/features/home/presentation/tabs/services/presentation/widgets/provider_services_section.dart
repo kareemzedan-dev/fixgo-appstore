@@ -8,15 +8,20 @@ import 'package:fixgo/l10n/app_localizations.dart';
 
 class ProviderServicesSection extends StatelessWidget {
   final List<OfferEntity> services;
-  final int yearsOfExperience;
   final ValueChanged<OfferEntity> onServiceTap;
 
   const ProviderServicesSection({
     super.key,
     required this.services,
-    required this.yearsOfExperience,
     required this.onServiceTap,
   });
+
+  /// The offer's own service; the provider's registration profession is only
+  /// a fallback for old offers saved without one.
+  static String _serviceOf(OfferEntity service) =>
+      service.serviceCategory.trim().isNotEmpty
+      ? service.serviceCategory
+      : (service.profession ?? "");
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +61,12 @@ class ProviderServicesSection extends StatelessWidget {
                                   width: 80,
                                   height: 80,
                                   fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(
+                                    width: 80,
+                                    height: 80,
+                                    color: Colors.grey.shade300,
+                                    child: const Icon(Icons.image_outlined),
+                                  ),
                                 ),
                               ),
                               SizedBox(width: AppSizes.w(16)),
@@ -64,8 +75,8 @@ class ProviderServicesSection extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      ServiceCategories.labelFor(
-                                        service.profession ?? "",
+                                      ServiceCategories.serviceLabelFor(
+                                        _serviceOf(service),
                                         arabic:
                                             AppLocalizations.of(
                                               context,
@@ -101,7 +112,9 @@ class ProviderServicesSection extends StatelessWidget {
                                             Text(
                                               AppLocalizations.of(
                                                 context,
-                                              ).yearValue(yearsOfExperience),
+                                              ).yearValue(
+                                                service.yearsOfExperience,
+                                              ),
                                               style: const TextStyle(
                                                 color: Colors.grey,
                                                 fontSize: 14,
@@ -111,7 +124,13 @@ class ProviderServicesSection extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    Text(service.description),
+                                    Text(
+                                      service.title.trim().isNotEmpty
+                                          ? service.title
+                                          : service.description,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ],
                                 ),
                               ),

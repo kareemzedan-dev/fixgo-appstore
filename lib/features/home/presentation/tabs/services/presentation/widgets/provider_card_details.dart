@@ -77,7 +77,10 @@ class ProviderCardDetails extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  ServiceCategories.canonicalCategory(offer.category),
+                  ServiceCategories.labelFor(
+                    offer.category,
+                    arabic: AppLocalizations.of(context).localeName == 'ar',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -101,8 +104,12 @@ class ProviderCardDetails extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  ServiceCategories.labelFor(
-                    offer.profession,
+                  // This offer's service, not the provider's registration
+                  // profession (a plumber may also offer AC maintenance).
+                  ServiceCategories.serviceLabelFor(
+                    (offer.serviceCategory ?? "").toString().trim().isNotEmpty
+                        ? offer.serviceCategory
+                        : (offer.profession ?? ""),
                     arabic: AppLocalizations.of(context).localeName == 'ar',
                   ),
 
@@ -132,7 +139,13 @@ class ProviderCardDetails extends StatelessWidget {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        offer.location ?? "",
+                        // Several work areas are stored comma-joined.
+                        (offer.location ?? "")
+                            .toString()
+                            .split(',')
+                            .map((e) => e.trim())
+                            .where((e) => e.isNotEmpty)
+                            .join('، '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

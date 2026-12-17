@@ -32,7 +32,6 @@ class ServicesTabViewBody extends StatelessWidget {
 
     final maintenance = [
       service(l10n.airConditioning, 'مكيفات', AssetsManager.service1),
-      service(l10n.carpentry, 'نجارة', AssetsManager.service2),
       service(l10n.painting, 'دهانات', AssetsManager.service3),
       service(l10n.plumbing, 'سباكة', AssetsManager.service4),
       service(l10n.electricity, 'كهرباء', AssetsManager.service5),
@@ -42,7 +41,6 @@ class ServicesTabViewBody extends StatelessWidget {
       service(l10n.ceramic, 'سيراميك', AssetsManager.service7),
       service(l10n.gypsumBoard, 'جبس بورد', AssetsManager.service29),
       service(l10n.kitchens, 'مطابخ', AssetsManager.service8),
-      service(l10n.parquet, 'باركيه', AssetsManager.service16),
     ];
     final cleaning = [
       service(l10n.homes, 'منازل', AssetsManager.service19),
@@ -50,6 +48,11 @@ class ServicesTabViewBody extends StatelessWidget {
       service(l10n.carpets, 'سجاد', AssetsManager.service21),
       service(l10n.tanks, 'خزانات', AssetsManager.service22),
       service(l10n.glassFacades, 'واجهات زجاج', AssetsManager.service23),
+      service(
+        serviceLabel('مكافحة حشرات'),
+        'مكافحة حشرات',
+        AssetsManager.service24,
+      ),
     ];
     final gardening = [
       service(
@@ -87,7 +90,7 @@ class ServicesTabViewBody extends StatelessWidget {
           showOnViewAll: false,
           title: l10n.transportDeliveryServices,
           services: [
-            service(l10n.furnitureMoving, 'نقل عفش', AssetsManager.service25),
+            service(l10n.furnitureMoving, 'نقل أثاث', AssetsManager.service25),
             service(
               l10n.furnitureRelocation,
               'تحريك أثاث',

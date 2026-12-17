@@ -37,8 +37,14 @@ class _EditServiceViewState extends State<EditServiceView> {
   @override
   void initState() {
     super.initState();
-    selectedCategory = widget.offer.category.isNotEmpty
-        ? ServiceCategories.categoryId(widget.offer.category)
+    // Old offers may hold a category the app no longer knows; fall back to
+    // the first category so the service list is never empty.
+    final storedCategoryId = ServiceCategories.categoryId(
+      widget.offer.category,
+    );
+    selectedCategory =
+        ServiceCategories.mainCategoryIds.contains(storedCategoryId)
+        ? storedCategoryId
         : ServiceCategories.mainCategoryIds.first;
 
     final availableServices = ServiceCategories.getServiceIdsByCategory(
@@ -137,11 +143,11 @@ class _EditServiceViewState extends State<EditServiceView> {
           isLoading: isLoading,
           onCategoryChanged: (value) {
             if (value == null) return;
+            final services = ServiceCategories.getServiceIdsByCategory(value);
+            if (services.isEmpty) return;
             setState(() {
               selectedCategory = value;
-              selectedService = ServiceCategories.getServiceIdsByCategory(
-                value,
-              ).first;
+              selectedService = services.first;
             });
           },
           onServiceChanged: (value) {
@@ -169,9 +175,7 @@ class _EditServiceViewState extends State<EditServiceView> {
     if (state is UpdateOfferSuccess) {
       setState(() => isLoading = false);
       final offersCubit = context.read<OffersCubit>();
-      await offersCubit.getOffers();
-      await offersCubit.getNearbyOffers();
-      await offersCubit.getRecommendedOffers();
+      await offersCubit.loadHomeOffers();
 
       if (!context.mounted) return;
       CustomTopErrorMessage.show(

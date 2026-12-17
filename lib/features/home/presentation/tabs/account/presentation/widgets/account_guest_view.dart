@@ -6,6 +6,7 @@ import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/section_title.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/settings_section.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/settings_tile.dart';
+import 'package:fixgo/features/support/presentation/widgets/support_settings_section.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
 class AccountGuestView extends StatelessWidget {
@@ -63,16 +64,7 @@ class AccountGuestView extends StatelessWidget {
             const SizedBox(height: 12),
             SectionTitle(title: l10n.supportSection),
             const SizedBox(height: 12),
-            SettingsSection(
-              items: [
-                SettingsItem(
-                  title: l10n.helpAndSupport,
-                  subtitle: l10n.helpAndSupportSubtitle,
-                  icon: AssetsManager.settings7,
-                  onTap: onHelpTap,
-                ),
-              ],
-            ),
+            SupportSettingsSection(onHelpTap: onHelpTap),
             const SizedBox(height: 12),
             SectionTitle(title: l10n.settings),
             const SizedBox(height: 12),

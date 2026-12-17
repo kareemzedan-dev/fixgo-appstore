@@ -29,7 +29,12 @@ class _ServiceDetailsAreaSectionState extends State<ServiceDetailsAreaSection> {
     /// 👇 لو عندك location واحدة
     /// حولها list
     if (widget.offer.location is String) {
-      areas = [widget.offer.location];
+      // addArea() saves several areas comma-joined: show one chip each.
+      areas = (widget.offer.location as String)
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
     } else {
       areas = List<String>.from(widget.offer.location ?? []);
     }

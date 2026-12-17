@@ -3,26 +3,59 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../domain/entities/package_entity.dart';
 
 class Package {
+  /// Trial length used when `subscription_prices` has no valid `trialDays`.
+  static const int defaultTrialDays = 7;
+
+  /// Prices are in OMR with 3 decimals (1 OMR = 1000 baisa), e.g. "5.500".
   final String companyPrice;
   final String freelancerPrice;
+  final int trialDays;
 
-  const Package({required this.companyPrice, required this.freelancerPrice});
+  const Package({
+    required this.companyPrice,
+    required this.freelancerPrice,
+    required this.trialDays,
+  });
 
   factory Package.fromMap(Map<String, dynamic> map) {
     return Package(
-      companyPrice: map['companyPrice']?.toString() ?? '',
-      freelancerPrice: map['freelancerPrice']?.toString() ?? '',
+      companyPrice: formatPrice(map['companyPrice']),
+      freelancerPrice: formatPrice(map['freelancerPrice']),
+      trialDays: parseTrialDays(map['trialDays']),
     );
   }
 
+  /// Formats a price with exactly 3 decimal places (baisa precision).
+  /// Returns an empty string when the value is missing or not a number.
+  static String formatPrice(dynamic value) {
+    final number = value is num
+        ? value
+        : num.tryParse(value?.toString().trim() ?? '');
+    if (number == null) return '';
+    return number.toStringAsFixed(3);
+  }
+
+  static int parseTrialDays(dynamic value) {
+    final days = value is num
+        ? value.toInt()
+        : int.tryParse(value?.toString().trim() ?? '');
+    if (days == null || days < 0) return defaultTrialDays;
+    return days;
+  }
+
   Map<String, dynamic> toMap() {
-    return {'companyPrice': companyPrice, 'freelancerPrice': freelancerPrice};
+    return {
+      'companyPrice': companyPrice,
+      'freelancerPrice': freelancerPrice,
+      'trialDays': trialDays,
+    };
   }
 
   PackageEntity toEntity() {
     return PackageEntity(
       companyPrice: companyPrice,
       freelancerPrice: freelancerPrice,
+      trialDays: trialDays,
     );
   }
 }

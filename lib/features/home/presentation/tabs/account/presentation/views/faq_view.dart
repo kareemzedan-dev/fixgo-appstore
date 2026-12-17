@@ -29,18 +29,18 @@ class FaqView extends StatelessWidget {
               l10n.faqMultipleWorkAreas,
               l10n.faqMultipleWorkAreasAnswer,
             ),
-            _faqItem(l10n.faqIsAppFree, l10n.faqIsAppFreeAnswer),
-            _faqItem(l10n.faqCanEditPhone, l10n.faqCanEditPhoneAnswer),
+            // _faqItem(l10n.faqIsAppFree, l10n.faqIsAppFreeAnswer),
+            // _faqItem(l10n.faqCanEditPhone, l10n.faqCanEditPhoneAnswer),
             _faqItem(l10n.faqHowVerifyAccount, l10n.faqHowVerifyAccountAnswer),
             _faqItem(
               l10n.faqCanChangeServiceType,
               l10n.faqCanChangeServiceTypeAnswer,
             ),
             _faqItem(l10n.faqHowReportProblem, l10n.faqHowReportProblemAnswer),
-            _faqItem(
-              l10n.faqIsSupportAvailable,
-              l10n.faqIsSupportAvailableAnswer,
-            ),
+            // _faqItem(
+            //   l10n.faqIsSupportAvailable,
+            //   l10n.faqIsSupportAvailableAnswer,
+            // ),
             _faqItem(
               l10n.faqUseWithoutRegistration,
               l10n.faqUseWithoutRegistrationAnswer,

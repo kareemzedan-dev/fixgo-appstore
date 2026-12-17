@@ -45,14 +45,18 @@ class ServiceDetailsProviderCard extends StatelessWidget {
         child: Row(
           children: [
             ClipOval(
-              child: Image.network(
-                offer.imageUrl,
-                fit: BoxFit.cover,
-                height: AppSizes.r(80),
-                width: AppSizes.r(80),
-                errorBuilder: (context, error, stackTrace) =>
-                    CircleAvatar(radius: AppSizes.r(40)),
-              ),
+              // The provider's own photo; offer.imageUrl is the service's
+              // cover image and is already shown in the header above.
+              child: (offer.userImageUrl ?? "").toString().isNotEmpty
+                  ? Image.network(
+                      offer.userImageUrl,
+                      fit: BoxFit.cover,
+                      height: AppSizes.r(80),
+                      width: AppSizes.r(80),
+                      errorBuilder: (context, error, stackTrace) =>
+                          _avatarFallback(),
+                    )
+                  : _avatarFallback(),
             ),
             SizedBox(width: AppSizes.w(12)),
             Expanded(
@@ -77,6 +81,20 @@ class ServiceDetailsProviderCard extends StatelessWidget {
             SizedBox(width: AppSizes.w(12)),
             Icon(Icons.arrow_forward_ios_outlined, size: AppSizes.w(18)),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _avatarFallback() {
+    final name = (offer.userName ?? "").toString().trim();
+    return CircleAvatar(
+      radius: AppSizes.r(40),
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : "?",
+        style: TextStyle(
+          fontSize: AppSizes.sp(24),
+          fontWeight: FontWeight.bold,
         ),
       ),
     );

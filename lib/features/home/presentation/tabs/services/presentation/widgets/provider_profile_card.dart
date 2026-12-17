@@ -6,8 +6,15 @@ import 'package:fixgo/l10n/app_localizations.dart';
 
 class ProviderProfileCard extends StatelessWidget {
   final Map provider;
+  final double averageRating;
+  final int ratingsCount;
 
-  const ProviderProfileCard({super.key, required this.provider});
+  const ProviderProfileCard({
+    super.key,
+    required this.provider,
+    required this.averageRating,
+    required this.ratingsCount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +71,7 @@ class ProviderProfileCard extends StatelessWidget {
                   ),
                   value: AppLocalizations.of(
                     context,
-                  ).yearValue(provider["yearsOfExperience"] ?? 0),
+                  ).yearValue((provider["yearsOfExperience"] as num?)?.toInt() ?? 0),
                   label: AppLocalizations.of(context).scientificExperience,
                 ),
                 SizedBox(height: AppSizes.h(8)),
@@ -76,9 +83,7 @@ class ProviderProfileCard extends StatelessWidget {
                     height: AppSizes.w(16),
                     color: colorScheme.primary,
                   ),
-                  value: location.isNotEmpty
-                      ? location
-                      : AppLocalizations.of(context).area,
+                  value: location.isNotEmpty ? location : '-',
                   label: AppLocalizations.of(context).area,
                 ),
                 SizedBox(height: AppSizes.h(8)),
@@ -89,10 +94,10 @@ class ProviderProfileCard extends StatelessWidget {
                     size: AppSizes.w(16),
                     color: Colors.orange,
                   ),
-                  value: (provider["averageRating"] ?? 0).toStringAsFixed(1),
+                  value: averageRating.toStringAsFixed(1),
                   label: AppLocalizations.of(
                     context,
-                  ).ratingsCount(provider["ratingsCount"] ?? 0),
+                  ).ratingsCount(ratingsCount),
                 ),
               ],
             ),

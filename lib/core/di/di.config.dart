@@ -12,8 +12,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart' as _i974;
 import 'package:firebase_auth/firebase_auth.dart' as _i59;
 import 'package:firebase_storage/firebase_storage.dart' as _i457;
-import 'package:fixgo/features/home/presentation/tabs/account/domain/use_cases/renew_subscription_usecase.dart'
-    as _i10;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -102,6 +100,8 @@ import '../../features/home/presentation/tabs/account/domain/use_cases/get_packa
     as _i852;
 import '../../features/home/presentation/tabs/account/domain/use_cases/get_subscription_use_case.dart'
     as _i10;
+import '../../features/home/presentation/tabs/account/domain/use_cases/renew_subscription_usecase.dart'
+    as _i742;
 import '../../features/home/presentation/tabs/account/presentation/manager/subscription/subscription_cubit.dart'
     as _i772;
 import '../../features/notifications/data/data_sources/notifications_remote_data_source.dart'
@@ -239,6 +239,16 @@ import '../../features/stories/domain/use_cases/upload_story_image_use_case.dart
     as _i693;
 import '../../features/stories/presentation/manager/stories_cubit/stories_cubit.dart'
     as _i387;
+import '../../features/support/data/data_sources/support_remote_data_source.dart'
+    as _i75;
+import '../../features/support/data/data_sources_impl/support_remote_data_source_impl.dart'
+    as _i719;
+import '../../features/support/data/repos/support_repo_impl.dart' as _i173;
+import '../../features/support/domain/repos/support_repo.dart' as _i467;
+import '../../features/support/domain/use_cases/watch_support_phone_use_case.dart'
+    as _i927;
+import '../../features/support/presentation/manager/support_phone_cubit.dart'
+    as _i240;
 import '../../features/verification/data/data_sources/verification_remote_data_source.dart'
     as _i615;
 import '../../features/verification/data/data_sources_impl/verification_remote_data_source_impl.dart'
@@ -365,6 +375,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i877.AuthRepo>(
       () => _i152.AuthRepoImpl(gh<_i25.AuthRemoteDataSource>()),
     );
+    gh.factory<_i75.SupportRemoteDataSource>(
+      () => _i719.SupportRemoteDataSourceImpl(gh<_i974.FirebaseFirestore>()),
+    );
     gh.factory<_i749.FavoriteRemoteDataSource>(
       () => _i805.FavoriteRemoteDataSourceImpl(
         gh<_i974.FirebaseFirestore>(),
@@ -475,8 +488,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i10.GetSubscriptionUseCase>(
       () => _i10.GetSubscriptionUseCase(gh<_i851.PackageRepo>()),
     );
-    gh.factory<_i10.RenewSubscriptionUsecase>(
-      () => _i10.RenewSubscriptionUsecase(gh<_i851.PackageRepo>()),
+    gh.factory<_i742.RenewSubscriptionUsecase>(
+      () => _i742.RenewSubscriptionUsecase(gh<_i851.PackageRepo>()),
     );
     gh.factory<_i238.UpdateUserImageUseCase>(
       () => _i238.UpdateUserImageUseCase(gh<_i877.AuthRepo>()),
@@ -511,6 +524,9 @@ extension GetItInjectableX on _i174.GetIt {
         updateUserLocationUseCase: gh<_i136.UpdateUserLocationUseCase>(),
         verifyUpdatePhoneOtpUseCase: gh<_i637.VerifyUpdatePhoneOtpUseCase>(),
       ),
+    );
+    gh.factory<_i467.SupportRepo>(
+      () => _i173.SupportRepoImpl(gh<_i75.SupportRemoteDataSource>()),
     );
     gh.factory<_i308.FavoriteRepo>(
       () => _i487.FavoriteRepoImpl(gh<_i749.FavoriteRemoteDataSource>()),
@@ -615,7 +631,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i624.WatchBoostOfferStatusUseCase>(
       () => _i624.WatchBoostOfferStatusUseCase(gh<_i1063.OffersRepo>()),
     );
-    gh.factory<_i472.AppSessionCubit>(
+    gh.lazySingleton<_i472.AppSessionCubit>(
       () => _i472.AppSessionCubit(
         gh<_i332.SessionLocalDataSource>(),
         gh<_i931.CheckUserStateUsecase>(),
@@ -639,12 +655,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i693.UploadStoryImageUseCase>(
       () => _i693.UploadStoryImageUseCase(gh<_i65.StoriesRepo>()),
-    );
-    gh.factory<_i772.SubscriptionCubit>(
-      () => _i772.SubscriptionCubit(
-        gh<_i852.GetPackageUseCase>(),
-        gh<_i10.RenewSubscriptionUsecase>(),
-      ),
     );
     gh.factory<_i421.GetFavoriteOffersUseCase>(
       () => _i421.GetFavoriteOffersUseCase(gh<_i308.FavoriteRepo>()),
@@ -670,6 +680,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i572.GetAllBoostPackageViewModel>(
       () => _i572.GetAllBoostPackageViewModel(
         gh<_i804.GetBoostPackagesUseCase>(),
+      ),
+    );
+    gh.factory<_i772.SubscriptionCubit>(
+      () => _i772.SubscriptionCubit(
+        gh<_i852.GetPackageUseCase>(),
+        gh<_i742.RenewSubscriptionUsecase>(),
       ),
     );
     gh.factory<_i327.SearchCubit>(
@@ -734,6 +750,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i89.SubmitVerificationUseCase>(),
         gh<_i719.PickVerificationImageUseCase>(),
       ),
+    );
+    gh.factory<_i927.WatchSupportPhoneUseCase>(
+      () => _i927.WatchSupportPhoneUseCase(gh<_i467.SupportRepo>()),
     );
     gh.factory<_i716.DeleteChatUseCase>(
       () => _i716.DeleteChatUseCase(gh<_i1044.ChatRepo>()),
@@ -801,6 +820,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i322.UpdateReviewUseCase>(),
         gh<_i35.CreateReviewNotificationUseCase>(),
       ),
+    );
+    gh.factory<_i240.SupportPhoneCubit>(
+      () => _i240.SupportPhoneCubit(gh<_i927.WatchSupportPhoneUseCase>()),
     );
     return this;
   }

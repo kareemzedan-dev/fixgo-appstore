@@ -342,13 +342,13 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
 
   @override
   Future<List<OfferModel>> getOffersByCategory(String category) async {
-    final serviceId = ServiceCategories.serviceId(category);
+    final serviceIds = ServiceCategories.serviceIdsForQuery(category);
     final canonicalService = ServiceCategories.canonicalService(category);
     final activeOffers = firestore
         .collection("offers")
         .where("isProviderActive", isEqualTo: true);
     final snapshots = await Future.wait([
-      activeOffers.where("serviceId", isEqualTo: serviceId).get(),
+      activeOffers.where("serviceId", whereIn: serviceIds).get(),
       activeOffers.where("serviceCategory", isEqualTo: canonicalService).get(),
     ]);
 
@@ -380,15 +380,19 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
       queries.add(activeOffers.where("location", isEqualTo: city));
     }
 
-    final serviceId = ServiceCategories.serviceIds.entries
+    final matchedService = ServiceCategories.serviceIds.keys
         .where(
-          (entry) =>
-              ServiceCategories.matchesService(normalizedQuery, entry.key),
+          (service) =>
+              ServiceCategories.matchesService(normalizedQuery, service),
         )
-        .map((entry) => entry.value)
         .firstOrNull;
-    if (serviceId != null) {
-      queries.add(activeOffers.where("serviceId", isEqualTo: serviceId));
+    if (matchedService != null) {
+      queries.add(
+        activeOffers.where(
+          "serviceId",
+          whereIn: ServiceCategories.serviceIdsForQuery(matchedService),
+        ),
+      );
     }
 
     final categoryId = ServiceCategories.categoryIds.entries
@@ -455,7 +459,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     required String serviceCategory,
   }) async {
     try {
-      final serviceId = ServiceCategories.serviceId(serviceCategory);
+      final serviceIds = ServiceCategories.serviceIdsForQuery(serviceCategory);
       final canonicalService = ServiceCategories.canonicalService(
         serviceCategory,
       );
@@ -463,7 +467,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
           .collection("offers")
           .where("isProviderActive", isEqualTo: true);
       final snapshots = await Future.wait([
-        activeOffers.where("serviceId", isEqualTo: serviceId).get(),
+        activeOffers.where("serviceId", whereIn: serviceIds).get(),
         activeOffers
             .where("serviceCategory", isEqualTo: canonicalService)
             .limit(10)

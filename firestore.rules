@@ -22,9 +22,20 @@ service cloud.firestore {
       allow update, delete: if request.auth != null;
     }
 
+    // App settings managed from the dashboard (e.g. app_settings/general.supportPhone).
+    // Everyone (including guests) can read; no client can write.
+    // The dashboard must write through the Admin SDK / Cloud Functions, which bypass rules.
+    match /app_settings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Fallback for existing app collections (offers, chats, subscriptions, etc.)
+    // Rules are OR'ed, so app_settings is excluded from writes here; otherwise this
+    // catch-all would re-allow writes to it.
     match /{document=**} {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if document[0] != 'app_settings';
     }
   }
 }

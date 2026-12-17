@@ -3,10 +3,12 @@ import 'package:fixgo/features/home/presentation/tabs/account/data/models/packag
 class PackageEntity {
   final String companyPrice;
   final String freelancerPrice;
+  final int trialDays;
 
   const PackageEntity({
     required this.companyPrice,
     required this.freelancerPrice,
+    required this.trialDays,
   });
 }
 

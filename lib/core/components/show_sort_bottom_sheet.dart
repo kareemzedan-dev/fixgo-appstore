@@ -153,6 +153,10 @@ void showFilterBottomSheet(
     required double maxDistance,
   })
   onApply,
+
+  /// Called by the "Clear filter" button, which is shown only while a
+  /// filter is applied. Should restore every result.
+  VoidCallback? onReset,
 }) {
   final l10n = AppLocalizations.of(context);
   RangeValues ratingRange = RangeValues(state.minRating, state.maxRating);
@@ -162,8 +166,8 @@ void showFilterBottomSheet(
     state.maxExperience.toDouble(),
   );
 
-  final min = 1.0;
-  final max = 50.0;
+  const min = SearchState.distanceMin;
+  const max = SearchState.distanceMax;
   final isDark = Theme.of(context).brightness == Brightness.dark;
 
   double start = state.minDistance.clamp(min, max);
@@ -310,6 +314,20 @@ void showFilterBottomSheet(
                     ),
                   ],
                 ),
+                if (onReset != null && state.isFilterActive) ...[
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: () {
+                      onReset();
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.filter_alt_off_outlined),
+                    label: Text(l10n.clearFilter),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.redAccent,
+                    ),
+                  ),
+                ],
               ],
             ),
           );

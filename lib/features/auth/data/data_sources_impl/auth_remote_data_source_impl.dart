@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:fixgo/features/home/presentation/tabs/account/data/models/package.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/domain/entities/package_entity.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -36,6 +37,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       projectId = Firebase.app().options.projectId;
     } catch (_) {}
     return Uri.https('us-central1-$projectId.cloudfunctions.net', functionName);
+  }
+
+  /// Reads the trial length from `subscription_prices/current`.
+  /// Falls back to [Package.defaultTrialDays] so registration never fails
+  /// because the pricing document is missing or unreadable.
+  Future<int> _getTrialDays() async {
+    try {
+      final snapshot = await firestore
+          .collection('subscription_prices')
+          .doc('current')
+          .get();
+      return Package.parseTrialDays(snapshot.data()?['trialDays']);
+    } catch (_) {
+      return Package.defaultTrialDays;
+    }
   }
 
   @override
@@ -96,12 +112,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     };
 
     if (isSubscriptionAccount) {
+      final trialDays = await _getTrialDays();
       final now = DateTime.now();
       final nowUtc = now.toUtc();
       final trialEndDate = DateTime.utc(
         nowUtc.year,
         nowUtc.month,
-        nowUtc.day + 1,
+        nowUtc.day + trialDays,
       );
       final subscription = firestore.collection('subscriptions').doc();
       final batch = firestore.batch()
@@ -177,6 +194,24 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         'serviceCategoryId': ServiceCategories.categoryId(serviceCategory),
       if (yearsOfExperience != null) 'yearsOfExperience': yearsOfExperience,
     });
+
+    // Offers keep their own copy of the provider's name and phone, which is
+    // what other users see and call: keep those copies in step.
+    final offerUpdate = {
+      if (name != null) 'userName': name,
+      if (phone != null) 'phone': phone,
+    };
+    if (offerUpdate.isNotEmpty) {
+      final offers = await firestore
+          .collection('offers')
+          .where('userId', isEqualTo: uid)
+          .get();
+      final batch = firestore.batch();
+      for (final offer in offers.docs) {
+        batch.update(offer.reference, offerUpdate);
+      }
+      await batch.commit();
+    }
 
     final userDoc = await firestore.collection('users').doc(uid).get();
 

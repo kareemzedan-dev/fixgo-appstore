@@ -143,6 +143,13 @@ class HomeTabViewBody extends StatelessWidget {
                 ],
               ),
               child: BlocBuilder<OffersCubit, OffersState>(
+                // Only this section's data: following, favorites, similar
+                // offers etc. no longer rebuild the home lists.
+                buildWhen: (previous, current) =>
+                    previous.nearbyOffers != current.nearbyOffers ||
+                    previous.nearbyOffersOriginal !=
+                        current.nearbyOffersOriginal ||
+                    previous.isLoading != current.isLoading,
                 builder: (context, state) {
                   final l10n = AppLocalizations.of(context);
                   return HomeOffersSection(
@@ -186,6 +193,11 @@ class HomeTabViewBody extends StatelessWidget {
                 ],
               ),
               child: BlocBuilder<OffersCubit, OffersState>(
+                buildWhen: (previous, current) =>
+                    previous.recommendedOffers != current.recommendedOffers ||
+                    previous.recommendedOffersOriginal !=
+                        current.recommendedOffersOriginal ||
+                    previous.isLoading != current.isLoading,
                 builder: (context, state) {
                   final l10n = AppLocalizations.of(context);
                   return HomeOffersSection(

@@ -10,7 +10,7 @@ import '../../features/auth/data/models/user_model.dart';
 import 'app_session_state.dart';
 import 'session_local_data_source.dart';
 
-@injectable
+@lazySingleton // one session for the whole app: cubits that inject it must see the logged-in user
 class AppSessionCubit extends Cubit<AppSessionState> {
   final SessionLocalDataSource local;
   final CheckUserStateUsecase checkUserStateUsecase;

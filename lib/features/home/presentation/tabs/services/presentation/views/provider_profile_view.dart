@@ -45,11 +45,44 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
           builder: (context, state) {
             final provider = state.provider;
             if (provider == null) {
+              if (state.error != null && !state.isLoading) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(state.error!, textAlign: TextAlign.center),
+                      SizedBox(height: AppSizes.h(12)),
+                      TextButton(
+                        onPressed: () => context
+                            .read<ProviderCubit>()
+                            .getProviderData(widget.userId),
+                        child: Text(AppLocalizations.of(context).retry),
+                      ),
+                    ],
+                  ),
+                );
+              }
               return const Center(child: CircularProgressIndicator());
             }
 
             final isFollowing =
                 (provider["following"] as List?)?.contains(myId) ?? false;
+            final isSelf = myId != null && myId == provider["id"];
+
+            // Ratings are stored per offer, never on the user document, so
+            // the provider's rating is the weighted average of their offers.
+            final ratingsCount = state.services.fold<int>(
+              0,
+              (sum, s) => sum + s.ratingsCount,
+            );
+            final averageRating = ratingsCount == 0
+                ? 0.0
+                : state.services.fold<double>(
+                        0,
+                        (sum, s) => sum + s.averageRating * s.ratingsCount,
+                      ) /
+                      ratingsCount;
+            final String? phone = provider["phone"]?.toString();
             return Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -66,10 +99,13 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
                       context.read<OffersCubit>().toggleFollow(provider["id"]);
                     },
                   ),
-                  ProviderProfileCard(provider: provider),
+                  ProviderProfileCard(
+                    provider: provider,
+                    averageRating: averageRating,
+                    ratingsCount: ratingsCount,
+                  ),
                   ProviderServicesSection(
                     services: state.services,
-                    yearsOfExperience: provider["yearsOfExperience"] ?? 0,
                     onServiceTap: (service) {
                       final route =
                           "/service-details/${service.id}/${service.userId}";
@@ -80,12 +116,12 @@ class _ProviderProfileViewState extends State<ProviderProfileView> {
                       }
                     },
                   ),
-                  ContactActionsSection(
-                    onCall: () => PhoneService.makeCall(provider["phone"]),
-                    onChat: () => _openChat(context, provider, isGuest),
-                    onWhatsapp: () =>
-                        PhoneService.openWhatsApp(provider["phone"]),
-                  ),
+                  if (!isSelf)
+                    ContactActionsSection(
+                      onCall: () => PhoneService.makeCall(phone),
+                      onChat: () => _openChat(context, provider, isGuest),
+                      onWhatsapp: () => PhoneService.openWhatsApp(phone),
+                    ),
                 ],
               ),
             );

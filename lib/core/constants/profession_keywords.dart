@@ -196,9 +196,10 @@ final Map<String, List<String>> professionKeywords = {
     "construction contractor",
     "renovation",
     "finishing",
-    "construction",
+    // Not "construction" / "construction services": those are the
+    // construction category's ID and name, so every offer in that category
+    // (plumbers, AC, …) was being detected as a contractor.
     "building",
-    "construction services",
     "renovation contractor",
   ],
 
@@ -214,7 +215,6 @@ final Map<String, List<String>> professionKeywords = {
     "فني مكيفات",
     "شباك",
     "سبليت",
-    "مركزي",
     "كاسيت",
     "صحراوي",
     "صيانة مكيف",
@@ -222,7 +222,8 @@ final Map<String, List<String>> professionKeywords = {
     "تنظيف مكيف",
     "تعطيل مكيف",
     "تركيب مكيف",
-    "فك وتركيب",
+    // "فك وتركيب" and "مركزي" removed: too generic ("فك وتركيب" is also a
+    // furniture-moving keyword), they made moving offers match AC searches.
     "فريون",
     "تعبئة فريون",
     "ضاغط",

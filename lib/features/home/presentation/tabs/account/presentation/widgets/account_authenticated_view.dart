@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/core/utils/assets_manager.dart';
 import 'package:fixgo/features/auth/domain/entities/user_entity.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/account_actions_row.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/account_authenticated_sections.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/account_header_card.dart';
 import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/section_title.dart';
-import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/settings_section.dart';
-import 'package:fixgo/features/home/presentation/tabs/account/presentation/widgets/settings_tile.dart';
+import 'package:fixgo/features/support/presentation/widgets/support_settings_section.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
 class AccountAuthenticatedView extends StatelessWidget {
@@ -91,16 +89,7 @@ class AccountAuthenticatedView extends StatelessWidget {
           ),
           SizedBox(height: AppSizes.h(24)),
           SectionTitle(title: l10n.supportSection),
-          SettingsSection(
-            items: [
-              SettingsItem(
-                title: l10n.helpAndSupport,
-                subtitle: l10n.helpAndSupportSubtitle,
-                icon: AssetsManager.settings7,
-                onTap: onHelpTap,
-              ),
-            ],
-          ),
+          SupportSettingsSection(onHelpTap: onHelpTap),
           SizedBox(height: AppSizes.h(24)),
           AccountActionsRow(
             onLogoutTap: onLogoutTap,

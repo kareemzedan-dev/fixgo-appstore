@@ -22,24 +22,60 @@ class SearchHelper {
     "على",
   ];
 
-  static String normalizeArabic(String text) {
-    text = text.toLowerCase();
+  /// Same rules as [ServiceCategories.normalize]: one normalizer everywhere.
+  ///
+  /// It used to collapse repeated letters with `replaceAll(.., r'\1')`, but
+  /// Dart's replaceAll does not expand `\1`, so it wrote a literal "\1"
+  /// ("كهربائي" -> "كهربا\1", "glass" -> "gla\1") and broke those words.
+  static String normalizeArabic(String text) =>
+      ServiceCategories.normalize(text);
 
-    /// توحيد الهمزات
-    text = text.replaceAll(RegExp(r'[أإآ]'), 'ا');
+  static const String _wordChars = r'a-z0-9\u0600-\u06ff';
+  static final Map<String, RegExp> _phraseCache = {};
 
-    /// تحويل ة → ه
-    text = text.replaceAll('ة', 'ه');
+  /// Matches a phrase as whole word(s) in normalized text, allowing the
+  /// Arabic prefixes ال / بال / وال / و / ب before it. So "ac" no longer
+  /// matches inside "facade", but "الكهرباء" still matches "كهرباء".
+  static RegExp _phraseRegex(String normalizedPhrase) {
+    return _phraseCache.putIfAbsent(
+      normalizedPhrase,
+      () => RegExp(
+        '(^|[^$_wordChars])(?:ال|بال|وال|و|ب)?'
+        '${RegExp.escape(normalizedPhrase)}'
+        '(\$|[^$_wordChars])',
+      ),
+    );
+  }
 
-    /// حذف التشكيل
-    text = text.replaceAll(RegExp(r'[ًٌٍَُِّْـ]'), '');
+  static bool containsPhrase(String text, String phrase) {
+    final normalizedPhrase = normalizeArabic(phrase);
+    if (normalizedPhrase.isEmpty) return false;
+    return _phraseRegex(normalizedPhrase).hasMatch(normalizeArabic(text));
+  }
 
-    text = text.replaceAll('ى', 'ي').replaceAll('ؤ', 'و').replaceAll('ئ', 'ي');
+  /// The profession whose keyword matches the query best: the longest
+  /// matching keyword wins across all professions, so "نقل اثاث" is furniture
+  /// moving, not carpentry (which also lists "اثاث").
+  static ({String profession, String keyword})? _bestProfessionMatch(
+    String query,
+  ) {
+    final normalizedQuery = normalizeArabic(query);
+    ({String profession, String keyword})? best;
 
-    /// حذف تكرار الحروف
-    text = text.replaceAll(RegExp(r'(.)\1+'), r'\1');
+    for (final entry in professionKeywords.entries) {
+      for (final keyword in entry.value) {
+        final normalizedKeyword = normalizeArabic(keyword);
+        if (normalizedKeyword.isEmpty) continue;
+        if (best != null && normalizedKeyword.length <= best.keyword.length) {
+          continue;
+        }
+        if (_phraseRegex(normalizedKeyword).hasMatch(normalizedQuery)) {
+          best = (profession: entry.key, keyword: normalizedKeyword);
+        }
+      }
+    }
 
-    return text;
+    return best;
   }
 
   static String? detectCity(String query) {
@@ -55,23 +91,7 @@ class SearchHelper {
   }
 
   static String? detectProfession(String query) {
-    final normalizedQuery = normalizeArabic(query);
-
-    for (final entry in professionKeywords.entries) {
-      final keywords = [...entry.value]
-        ..sort(
-          (a, b) =>
-              normalizeArabic(b).length.compareTo(normalizeArabic(a).length),
-        );
-
-      for (final keyword in keywords) {
-        if (normalizedQuery.contains(normalizeArabic(keyword))) {
-          return entry.key;
-        }
-      }
-    }
-
-    return null;
+    return _bestProfessionMatch(query)?.profession;
   }
 
   static String? professionId(String value) {
@@ -107,17 +127,19 @@ class SearchHelper {
 
       tokens.addAll(_tokenize(normalizeArabic(value)));
 
+      // Keywords and aliases are normalized like the query is, otherwise
+      // "أجهزة" is stored but the user's "اجهزه" never matches it.
       final profession = detectProfession(value);
       if (profession != null) {
         for (final keyword in professionKeywords[profession]!) {
-          tokens.addAll(_tokenize(keyword));
+          tokens.addAll(_tokenize(normalizeArabic(keyword)));
         }
       }
 
       final service = ServiceCategories.canonicalService(value);
       final serviceAliases = ServiceCategories.aliases[service] ?? const [];
       for (final alias in serviceAliases) {
-        tokens.addAll(_tokenize(alias));
+        tokens.addAll(_tokenize(normalizeArabic(alias)));
       }
     }
 
@@ -147,33 +169,27 @@ class SearchHelper {
     if (profession == null) return false;
 
     final normalizedText = normalizeArabic(text);
-    return professionKeywords[profession]!.any(
-      (keyword) => normalizedText.contains(normalizeArabic(keyword)),
-    );
+    return professionKeywords[profession]!.any((keyword) {
+      final normalizedKeyword = normalizeArabic(keyword);
+      return normalizedKeyword.isNotEmpty &&
+          _phraseRegex(normalizedKeyword).hasMatch(normalizedText);
+    });
   }
 
   static bool smartSearch(String query, String text) {
     final normalizedText = normalizeArabic(text);
     var normalizedQuery = normalizeArabic(query);
 
-    final profession = detectProfession(normalizedQuery);
-    if (profession != null) {
-      final keywords = [...professionKeywords[profession]!]
-        ..sort(
-          (a, b) =>
-              normalizeArabic(b).length.compareTo(normalizeArabic(a).length),
-        );
-      final matchingKeyword = keywords.firstWhere(
-        (keyword) => normalizedQuery.contains(normalizeArabic(keyword)),
-        orElse: () => profession,
-      );
-
+    final match = _bestProfessionMatch(normalizedQuery);
+    if (match != null) {
       if (!matchesProfession(normalizedQuery, normalizedText)) {
         return false;
       }
 
+      // Remove the profession words (and any ال/ب prefix) from the query;
+      // what is left (e.g. a city) must still match the text.
       normalizedQuery = normalizedQuery.replaceFirst(
-        normalizeArabic(matchingKeyword),
+        _phraseRegex(match.keyword),
         ' ',
       );
 

@@ -872,6 +872,36 @@ abstract class AppLocalizations {
   /// **'الأسئلة الشائعة والتواصل'**
   String get helpAndSupportSubtitle;
 
+  /// No description provided for @technicalSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم الفني'**
+  String get technicalSupport;
+
+  /// No description provided for @supportCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get supportCall;
+
+  /// No description provided for @supportWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get supportWhatsApp;
+
+  /// No description provided for @supportUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الدعم الفني غير متاح حاليًا، حاول مرة أخرى لاحقًا.'**
+  String get supportUnavailable;
+
+  /// No description provided for @supportContactFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح التطبيق المطلوب على هذا الجهاز.'**
+  String get supportContactFailed;
+
   /// No description provided for @myServices.
   ///
   /// In ar, this message translates to:
@@ -1321,6 +1351,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تطبيق الفلترة'**
   String get applyFilter;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الفلتر'**
+  String get clearFilter;
 
   /// No description provided for @enterYearsOfExperience.
   ///
@@ -2501,7 +2537,7 @@ abstract class AppLocalizations {
   /// No description provided for @furnitureMoving.
   ///
   /// In ar, this message translates to:
-  /// **'نقل عفش'**
+  /// **'نقل أثاث'**
   String get furnitureMoving;
 
   /// No description provided for @furnitureRelocation.

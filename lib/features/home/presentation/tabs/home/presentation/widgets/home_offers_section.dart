@@ -29,14 +29,10 @@ class HomeOffersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final visibleOffers = offers
-        .where(
-          (offer) =>
-              !offer.isSponsored &&
-              (userCity.isEmpty ||
-                  offer.location.toLowerCase().contains(userCity)),
-        )
-        .toList();
+    // The cubit already picks nearby / same-city offers and removes ads.
+    // Filtering again here by city name hid nearby offers just across a
+    // city line, and an all-hidden list showed as a blank strip.
+    final visibleOffers = offers.where((offer) => !offer.isSponsored).toList();
 
     return Column(
       children: [
@@ -105,14 +101,14 @@ class HomeOffersSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: AppSizes.h(12)),
-        if (isLoading && offers.isEmpty)
+        if (isLoading && visibleOffers.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
             child: centerLoading
                 ? const Center(child: WorkerShimmerListHorizontal())
                 : const WorkerShimmerListHorizontal(),
           )
-        else if (offers.isEmpty)
+        else if (visibleOffers.isEmpty)
           Padding(
             padding: EdgeInsets.all(AppSizes.w(24)),
             child: Center(
@@ -147,9 +143,13 @@ class HomeOffersSection extends StatelessWidget {
                       job: offer.profession ?? '',
                       rating: offer.averageRating,
                       experience: offer.yearsOfExperience.toString(),
-                      distance: AppLocalizations.of(context).distanceKilometers(
-                        (offer.distance / 1000).toStringAsFixed(1),
-                      ),
+                      // Without a saved location every distance is 0:
+                      // show the offer's area instead of "0.0 km".
+                      distance: offer.distance > 0
+                          ? AppLocalizations.of(context).distanceKilometers(
+                              (offer.distance / 1000).toStringAsFixed(1),
+                            )
+                          : offer.location,
                       description: offer.description,
                       image: offer.imageUrl,
                     ),

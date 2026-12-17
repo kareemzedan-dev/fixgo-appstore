@@ -12,23 +12,31 @@ class ProviderCubit extends Cubit<ProviderState> {
   ProviderCubit(this.getProviderServicesUseCase, this.getProviderDataUseCase)
     : super(const ProviderState());
 
+  /// The profile currently being shown. One cubit serves every profile page
+  /// (it is provided app-wide), so a response for a profile the user has
+  /// already left must not overwrite the one on screen.
+  String? _requestedUserId;
+
   Future<void> getProviderData(String userId) async {
-    emit(state.copyWith(isLoading: true));
+    _requestedUserId = userId;
+
+    // Start clean: otherwise the previous provider's name, phone and services
+    // are shown (and callable) until the new ones arrive.
+    emit(const ProviderState(isLoading: true));
 
     try {
-      final services = await getProviderServicesUseCase(userId);
-
-      final provider = await getProviderDataUseCase(userId); // 👈 الصح
+      final (services, provider) = await (
+        getProviderServicesUseCase(userId),
+        getProviderDataUseCase(userId),
+      ).wait;
+      if (isClosed || _requestedUserId != userId) return;
 
       emit(
-        state.copyWith(
-          isLoading: false,
-          services: services,
-          provider: provider,
-        ),
+        ProviderState(isLoading: false, services: services, provider: provider),
       );
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+      if (isClosed || _requestedUserId != userId) return;
+      emit(ProviderState(isLoading: false, error: e.toString()));
     }
   }
 }

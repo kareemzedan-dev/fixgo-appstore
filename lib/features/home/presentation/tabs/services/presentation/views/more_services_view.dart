@@ -29,7 +29,6 @@ class MoreServicesView extends StatelessWidget {
         title = l10n.homeMaintenanceServices;
         services = [
           service(l10n.airConditioning, 'مكيفات', AssetsManager.service1),
-          service(l10n.carpentry, 'نجارة', AssetsManager.service2),
           service(l10n.painting, 'دهانات', AssetsManager.service3),
           service(l10n.plumbing, 'سباكة', AssetsManager.service4),
           service(l10n.electricity, 'كهرباء', AssetsManager.service5),
@@ -66,7 +65,6 @@ class MoreServicesView extends StatelessWidget {
           service(l10n.ceramic, 'سيراميك', AssetsManager.service7),
           service(l10n.gypsumBoard, 'جبس بورد', AssetsManager.service29),
           service(l10n.kitchens, 'مطابخ', AssetsManager.service8),
-          service(l10n.parquet, 'باركيه', AssetsManager.service16),
           service(l10n.constructionWork, 'أعمال بناء', AssetsManager.service17),
           service(l10n.decor, 'ديكور', AssetsManager.service18),
         ];

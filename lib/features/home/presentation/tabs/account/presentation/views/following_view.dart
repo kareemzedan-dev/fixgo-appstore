@@ -6,7 +6,6 @@ import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/
 import 'package:fixgo/features/home/presentation/tabs/services/presentation/widgets/filter_sort_bar.dart';
 import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_cubit.dart';
 import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_state.dart';
-import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_state.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
 
 class FollowingView extends StatelessWidget {
@@ -73,41 +72,47 @@ class FollowingView extends StatelessWidget {
             ),
 
             /// 🔥 SORT + FILTER
-            FilterSortBar(
-              onSort: () {
-                showSortBottomSheet(
-                  context,
-                  state: cubit.searchState,
-                  onApply: (type) {
-                    cubit.sortFollowing(type);
-                  },
-                );
-              },
+            BlocBuilder<OffersCubit, OffersState>(
+              buildWhen: (previous, current) =>
+                  previous.isFollowingFilterActive !=
+                  current.isFollowingFilterActive,
+              builder: (context, state) => FilterSortBar(
+                isFilterActive: state.isFollowingFilterActive,
+                onClearFilter: cubit.resetFollowingFilter,
+                onSort: () {
+                  showSortBottomSheet(
+                    context,
+                    state: cubit.searchState,
+                    onApply: cubit.sortFollowing,
+                  );
+                },
 
-              onFilter: () {
-                showFilterBottomSheet(
-                  context,
-                  state: cubit.searchState,
-                  onApply:
-                      ({
-                        required minRating,
-                        required maxRating,
-                        required minExperience,
-                        required maxExperience,
-                        required minDistance,
-                        required maxDistance,
-                      }) {
-                        cubit.filterFollowing(
-                          minRating: minRating,
-                          maxRating: maxRating,
-                          minExperience: minExperience,
-                          maxExperience: maxExperience,
-                          minDistance: minDistance,
-                          maxDistance: maxDistance,
-                        );
-                      },
-                );
-              },
+                onFilter: () {
+                  showFilterBottomSheet(
+                    context,
+                    state: cubit.searchState,
+                    onReset: cubit.resetFollowingFilter,
+                    onApply:
+                        ({
+                          required minRating,
+                          required maxRating,
+                          required minExperience,
+                          required maxExperience,
+                          required minDistance,
+                          required maxDistance,
+                        }) {
+                          cubit.filterFollowing(
+                            minRating: minRating,
+                            maxRating: maxRating,
+                            minExperience: minExperience,
+                            maxExperience: maxExperience,
+                            minDistance: minDistance,
+                            maxDistance: maxDistance,
+                          );
+                        },
+                  );
+                },
+              ),
             ),
           ],
         ),

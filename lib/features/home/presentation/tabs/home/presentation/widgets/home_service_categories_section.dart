@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
+import 'package:fixgo/core/constants/service_images.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/core/utils/assets_manager.dart';
+import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_cubit.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/models/service_model.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
@@ -18,37 +21,26 @@ class HomeServiceCategoriesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    // "الأكثر طلباً": the 6 services with the most active offers right now
+    // (from the offers the home screen already loaded), topped up with
+    // common services while there are few offers. Only rebuilds when the
+    // offers change.
+    final allOffers = context.select(
+      (OffersCubit cubit) => cubit.state.allOffers,
+    );
+    final topServices = ServiceCategories.popularServices(
+      allOffers.map((offer) => offer.serviceCategory),
+      limit: 6,
+    );
     final services = [
-      ServiceModel(
-        title: l10n.airConditioning,
-        image: AssetsManager.service1,
-        onTap: () => onCategorySelected('مكيفات'),
-      ),
-      ServiceModel(
-        title: l10n.carpentry,
-        image: AssetsManager.service2,
-        onTap: () => onCategorySelected('نجارة'),
-      ),
-      ServiceModel(
-        title: l10n.painting,
-        image: AssetsManager.service3,
-        onTap: () => onCategorySelected('دهانات'),
-      ),
-      ServiceModel(
-        title: l10n.plumbing,
-        image: AssetsManager.service4,
-        onTap: () => onCategorySelected('سباكة'),
-      ),
-      ServiceModel(
-        title: l10n.electricity,
-        image: AssetsManager.service5,
-        onTap: () => onCategorySelected('كهرباء'),
-      ),
-      ServiceModel(
-        title: l10n.blacksmithing,
-        image: AssetsManager.service6,
-        onTap: () => onCategorySelected('حدادة'),
-      ),
+      for (final service in topServices)
+        ServiceModel(
+          title: ServiceCategories.serviceLabelFor(service, arabic: isArabic),
+          image: ServiceImages.of(service),
+          onTap: () => onCategorySelected(service),
+        ),
     ];
 
     return Column(

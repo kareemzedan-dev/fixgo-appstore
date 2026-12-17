@@ -53,7 +53,7 @@ class WorkerCardMainInfo extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      ServiceCategories.labelFor(
+                      ServiceCategories.serviceLabelFor(
                         job,
                         arabic: AppLocalizations.of(context).localeName == 'ar',
                       ),

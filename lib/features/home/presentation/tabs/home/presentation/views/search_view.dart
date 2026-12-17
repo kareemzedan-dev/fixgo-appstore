@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/search_view_sections.dart';
+import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_cubit.dart';
+import 'package:fixgo/features/offers/presentation/manager/offers_cubit/offers_state.dart';
 import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_cubit.dart';
 import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_state.dart';
-import 'package:fixgo/l10n/app_localizations.dart';
 
 class SearchView extends StatefulWidget {
   const SearchView({super.key});
@@ -46,17 +48,7 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final popularSearches = [
-      l10n.popularSearchPlumber,
-      l10n.popularSearchHomeElectrician,
-      l10n.popularSearchProfessionalBlacksmith,
-      l10n.popularSearchGypsumBoardInstaller,
-      l10n.popularSearchFinishingContractor,
-      l10n.popularSearchRenovationContractor,
-      l10n.popularSearchAcTechnician,
-      l10n.popularSearchHomePainter,
-    ];
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       body: SafeArea(
@@ -94,9 +86,30 @@ class _SearchViewState extends State<SearchView> {
                       },
                     ),
                     SizedBox(height: AppSizes.h(16)),
-                    PopularSearchesSection(
-                      searches: popularSearches,
-                      onSelect: _submitSearch,
+                    /// الأكثر رواجاً: the services with the most active
+                    /// offers right now (from the offers already loaded on
+                    /// the home screen), topped up with common services.
+                    BlocBuilder<OffersCubit, OffersState>(
+                      buildWhen: (previous, current) =>
+                          previous.allOffers != current.allOffers,
+                      builder: (context, offersState) {
+                        final popular = ServiceCategories.popularServices(
+                          offersState.allOffers.map(
+                            (offer) => offer.serviceCategory,
+                          ),
+                        );
+                        return PopularSearchesSection(
+                          searches: popular
+                              .map(
+                                (service) => ServiceCategories.serviceLabelFor(
+                                  service,
+                                  arabic: isArabic,
+                                ),
+                              )
+                              .toList(),
+                          onSelect: _submitSearch,
+                        );
+                      },
                     ),
                   ],
                 ),

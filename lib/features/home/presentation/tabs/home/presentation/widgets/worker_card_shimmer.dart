@@ -82,9 +82,11 @@ class WorkerCardShimmer extends StatelessWidget {
                               /// job + rating
                               Row(
                                 children: [
-                                  _shimmerBox(
-                                    height: AppSizes.h(12),
-                                    width: AppSizes.w(60),
+                                  Flexible(
+                                    child: _shimmerBox(
+                                      height: AppSizes.h(12),
+                                      width: AppSizes.w(60),
+                                    ),
                                   ),
 
                                   SizedBox(width: AppSizes.w(8)),

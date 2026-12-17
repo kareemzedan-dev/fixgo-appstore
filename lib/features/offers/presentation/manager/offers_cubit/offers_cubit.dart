@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
+import 'package:fixgo/core/session/app_session_state.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_following_users_data_use_case.dart';
 import 'package:fixgo/features/offers/domain/use_cases/get_my_services_use_case.dart';
 import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_state.dart';
@@ -49,7 +52,9 @@ class OffersCubit extends Cubit<OffersState> {
     this.appSessionCubit,
     this.getMyServicesUseCase,
     this.getFollowingUsersDataUseCase,
-  ) : super(const OffersState());
+  ) : super(const OffersState()) {
+    _listenToSession();
+  }
   List<OfferEntity> _originalFollowing = [];
   SearchState searchState = SearchState();
 
@@ -60,18 +65,15 @@ class OffersCubit extends Cubit<OffersState> {
   Future<void> init() async {
     emit(state.copyWith(isLoading: true, error: null));
 
+    // The home sections only need the offers: show them as soon as they
+    // are loaded instead of also waiting for the following data.
+    await loadHomeOffers();
+    emit(state.copyWith(isLoading: false));
+
     try {
-      await getOffers();
-      await getNearbyOffers();
-      await getRecommendedOffers();
-
-      /// الجديد
-      await getFollowingUsers();
-      await getFollowingOffers();
-
-      emit(state.copyWith(isLoading: false));
+      await Future.wait([getFollowingUsers(), getFollowingOffers()]);
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+      emit(state.copyWith(error: e.toString()));
     }
   }
 
@@ -96,144 +98,130 @@ class OffersCubit extends Cubit<OffersState> {
   }
 
   /// ===================================
-  /// GET ALL OFFERS
+  /// HOME OFFERS
   /// ===================================
-  Future<void> getOffers() async {
+
+  /// Max offers per home section; "show all" opens the full list.
+  static const int _homeSectionLimit = 10;
+
+  /// Offers farther than this are not "nearby".
+  static const double _nearbyRadiusMeters = 50000;
+
+  /// Loads the home screen with ONE Firestore read.
+  ///
+  /// It used to read the whole offers collection three times (getOffers,
+  /// then getNearbyOffers and getRecommendedOffers, which each called
+  /// getOffers again), and "nearby" waited for a live GPS fix even though
+  /// the distance shown came from the saved location anyway.
+  Future<void> loadHomeOffers() async {
     try {
-      final result = await getOffersUseCase();
-
-      /// 👇 هات المستخدم
-      final user = appSessionCubit.currentUser;
-
-      if (user == null || user.latitude == null) {
-        emit(state.copyWith(allOffers: result));
-        return;
-      }
-
-      final userLat = user.latitude!;
-      final userLng = user.longitude!;
-
-      /// 👇 احسب المسافة لكل offer
-      final updated = result.map((offer) {
-        final distance = Geolocator.distanceBetween(
-          userLat,
-          userLng,
-          offer.latitude,
-          offer.longitude,
-        );
-
-        return offer.copyWith(distance: distance);
-      }).toList();
-
-      emit(state.copyWith(allOffers: updated));
+      _rawOffers = await getOffersUseCase();
+      _buildHomeSections();
     } catch (e) {
       emit(state.copyWith(error: e.toString()));
     }
   }
 
-  Future<void> getNearbyOffers() async {
-    try {
-      final result = await getNearbyOffersUseCase();
+  /// Offers as downloaded (without distance), so the sections can be
+  /// rebuilt for a new user / location without reading Firestore again.
+  List<OfferEntity>? _rawOffers;
 
-      final user = appSessionCubit.currentUser;
-      if (user == null || user.latitude == null) {
-        /// 👇 الأصل فيه الإعلانات
-        final original = result;
+  StreamSubscription<AppSessionState>? _sessionSubscription;
+  String? _lastSessionKey;
 
-        /// 👇 الهوم بدون إعلانات
-        final filtered = result
-            .where((offer) => offer.isSponsored != true)
-            .toList();
+  /// The home lists depend on who is logged in and where they are. The
+  /// session usually finishes loading after the offers (and changes on
+  /// login, logout or a new saved location), so rebuild when it changes.
+  void _listenToSession() {
+    _lastSessionKey = _sessionKey();
+    _sessionSubscription = appSessionCubit.stream.listen((_) {
+      final key = _sessionKey();
+      if (key == _lastSessionKey) return;
+      final userChanged =
+          key.split('|').first != (_lastSessionKey ?? '').split('|').first;
+      _lastSessionKey = key;
 
-        emit(
-          state.copyWith(
-            nearbyOffers: filtered,
-            nearbyOffersOriginal: original,
-          ),
-        );
-
-        return;
+      if (_rawOffers != null) _buildHomeSections();
+      if (userChanged) {
+        getFollowingUsers();
+        getFollowingOffers();
       }
-
-      final userLat = user.latitude!;
-      final userLng = user.longitude!;
-
-      final updated = result.map((offer) {
-        final distance = Geolocator.distanceBetween(
-          userLat,
-          userLng,
-          offer.latitude,
-          offer.longitude,
-        );
-
-        return offer.copyWith(distance: distance);
-      }).toList();
-
-      final original = updated;
-
-      final filtered = updated
-          .where((offer) => offer.isSponsored != true)
-          .toList();
-
-      emit(
-        state.copyWith(nearbyOffers: filtered, nearbyOffersOriginal: original),
-      );
-    } catch (e) {
-      emit(state.copyWith(error: e.toString()));
-    }
+    });
   }
 
-  Future<void> getRecommendedOffers() async {
-    try {
-      final result = await getRecommendedOffersUseCase();
+  String _sessionKey() {
+    final user = appSessionCubit.currentUser;
+    return '${user?.uid}|${user?.latitude}|${user?.longitude}|${user?.city}';
+  }
 
+  @override
+  Future<void> close() {
+    _sessionSubscription?.cancel();
+    return super.close();
+  }
+
+  void _buildHomeSections() {
+    final rawOffers = _rawOffers;
+    if (rawOffers == null) return;
+    {
+      final offers = _withDistance(rawOffers);
       final user = appSessionCubit.currentUser;
-      if (user == null || user.latitude == null) {
-        final original = result;
+      final city = (user?.city ?? '').trim().toLowerCase();
 
-        final filtered = result
-            .where((offer) => offer.isSponsored != true)
-            .toList();
+      bool inUserCity(OfferEntity offer) =>
+          city.isNotEmpty && offer.location.toLowerCase().contains(city);
 
-        emit(
-          state.copyWith(
-            recommendedOffers: filtered,
-            recommendedOffersOriginal: original,
-          ),
-        );
-
-        return;
+      // Nearby: by distance from the saved location. Without one, offers in
+      // the user's city (or all offers when no city is set either).
+      final List<OfferEntity> nearby;
+      if (_distanceKnown) {
+        nearby =
+            offers
+                .where((offer) => offer.distance <= _nearbyRadiusMeters)
+                .toList()
+              ..sort((a, b) => a.distance.compareTo(b.distance));
+      } else {
+        final sameCity = offers.where(inUserCity).toList();
+        nearby = city.isEmpty ? offers : sameCity;
       }
-      final userLat = user.latitude!;
-      final userLng = user.longitude!;
 
-      final updated = result.map((offer) {
-        final distance = Geolocator.distanceBetween(
-          userLat,
-          userLng,
-          offer.latitude,
-          offer.longitude,
-        );
+      // Recommended: best rated in the user's area: within the nearby radius
+      // when the location is known (a 5.0 worker 20 km away in the next
+      // city counts), else in the user's city, else everywhere.
+      final sameCity = offers.where(inUserCity).toList();
+      final area = _distanceKnown
+          ? nearby
+          : (sameCity.isNotEmpty ? sameCity : offers);
+      final recommended = (area.isNotEmpty ? [...area] : [...offers])
+        ..sort((a, b) => b.averageRating.compareTo(a.averageRating));
 
-        return offer.copyWith(distance: distance);
-      }).toList();
-
-      final original = updated;
-
-      final filtered = updated
-          .where((offer) => offer.isSponsored != true)
-          .toList();
+      bool notSponsored(OfferEntity offer) => offer.isSponsored != true;
 
       emit(
         state.copyWith(
-          recommendedOffers: filtered,
-          recommendedOffersOriginal: original,
+          allOffers: offers,
+          // "Original" lists feed "show all" (sponsored included).
+          nearbyOffersOriginal: nearby,
+          recommendedOffersOriginal: recommended,
+          // Home sections: no ads, limited to a few cards.
+          nearbyOffers: nearby
+              .where(notSponsored)
+              .take(_homeSectionLimit)
+              .toList(),
+          recommendedOffers: recommended
+              .where(notSponsored)
+              .take(_homeSectionLimit)
+              .toList(),
+          isHomeFilterActive: false,
         ),
       );
-    } catch (e) {
-      emit(state.copyWith(error: e.toString()));
     }
   }
+
+  /// Kept for existing callers; all three now do the single home load.
+  Future<void> getOffers() => loadHomeOffers();
+  Future<void> getNearbyOffers() => loadHomeOffers();
+  Future<void> getRecommendedOffers() => loadHomeOffers();
 
   Future<void> getSimilarOffers({
     required String offerId,
@@ -278,36 +266,66 @@ class OffersCubit extends Cubit<OffersState> {
     try {
       final result = await getFollowingOffersUseCase();
 
-      _originalFollowing = result; // ✅ حفظ الأصل
+      _originalFollowing = _withDistance(result); // ✅ حفظ الأصل
 
-      emit(state.copyWith(followingOffers: result));
+      _emitFollowing();
     } catch (e) {
       emit(state.copyWith(error: e.toString()));
     }
   }
 
+  /// True once the user picked a sort for the following list.
+  bool _followingSorted = false;
+
+  bool get _distanceKnown {
+    final user = appSessionCubit.currentUser;
+    return user?.latitude != null && user?.longitude != null;
+  }
+
+  /// Following offers arrive without a distance (0), so the distance filter
+  /// and sort had nothing to work with.
+  List<OfferEntity> _withDistance(List<OfferEntity> offers) {
+    final user = appSessionCubit.currentUser;
+    if (user?.latitude == null || user?.longitude == null) return offers;
+    return offers
+        .map(
+          (offer) => offer.copyWith(
+            distance: Geolocator.distanceBetween(
+              user!.latitude!,
+              user.longitude!,
+              offer.latitude,
+              offer.longitude,
+            ),
+          ),
+        )
+        .toList();
+  }
+
+  /// The following list as shown: all followed offers, filtered, then
+  /// sorted. Filter and sort no longer undo each other.
+  List<OfferEntity> _visibleFollowing() {
+    final filtered = _originalFollowing
+        .where(
+          (offer) =>
+              searchState.matchesFilter(offer, distanceKnown: _distanceKnown),
+        )
+        .toList();
+    return _followingSorted ? searchState.sorted(filtered) : filtered;
+  }
+
+  void _emitFollowing() {
+    emit(
+      state.copyWith(
+        followingOffers: _visibleFollowing(),
+        isFollowingFilterActive: searchState.isFilterActive,
+      ),
+    );
+  }
+
   void sortFollowing(SortType type) {
+    _followingSorted = true;
     searchState = searchState.copyWith(selectedSort: type);
-
-    final sorted = [..._originalFollowing];
-
-    switch (type) {
-      case SortType.rating:
-        sorted.sort((a, b) => b.averageRating.compareTo(a.averageRating));
-        break;
-
-      case SortType.experience:
-        sorted.sort(
-          (a, b) => b.yearsOfExperience.compareTo(a.yearsOfExperience),
-        );
-        break;
-
-      case SortType.distance:
-        sorted.sort((a, b) => a.distance.compareTo(b.distance));
-        break;
-    }
-
-    emit(state.copyWith(followingOffers: sorted));
+    _emitFollowing();
   }
 
   void filterFollowing({
@@ -326,22 +344,13 @@ class OffersCubit extends Cubit<OffersState> {
       minDistance: minDistance,
       maxDistance: maxDistance,
     );
+    _emitFollowing();
+  }
 
-    final filtered = _originalFollowing.where((offer) {
-      final rating = offer.averageRating;
-      final exp = offer.yearsOfExperience;
-
-      final distanceKm = offer.distance / 1000;
-
-      return rating >= minRating &&
-          rating <= maxRating &&
-          exp >= minExperience &&
-          exp <= maxExperience &&
-          distanceKm >= minDistance &&
-          distanceKm <= maxDistance;
-    }).toList();
-
-    emit(state.copyWith(followingOffers: filtered));
+  /// Removes the following-list filter (the chosen sort stays).
+  void resetFollowingFilter() {
+    searchState = searchState.withFilterCleared();
+    _emitFollowing();
   }
 
   /// ===================================
@@ -358,53 +367,70 @@ class OffersCubit extends Cubit<OffersState> {
     double? minDistance,
     double? maxDistance,
   }) {
-    final List<OfferEntity> originalOffers = state.allOffers;
+    // Same range rules as the filter sheet: a slider left at its end means
+    // "no limit".
+    const defaults = SearchState();
+    final ranges = defaults.copyWith(
+      minRating: minRating,
+      maxRating: maxRating,
+      minExperience: minExperience,
+      maxExperience: maxExperience,
+      minDistance: minDistance,
+      maxDistance: maxDistance,
+    );
+    final selectedCategory = category ?? '';
+    final selectedService = service ?? '';
+    final hasCategory = selectedCategory.isNotEmpty;
+    final hasService = selectedService.isNotEmpty;
 
-    final filtered = originalOffers.where((offer) {
-      final matchesCategory =
-          category == null ||
-          category.isEmpty ||
-          ServiceCategories.matchesCategory(category, offer.category);
+    bool matches(OfferEntity offer) {
+      if (offer.isSponsored == true) return false; // home lists hide ads
+      if (hasCategory &&
+          !ServiceCategories.matchesCategory(
+            selectedCategory,
+            offer.category,
+          )) {
+        return false;
+      }
+      // By service ID only: matching by profession keyword let e.g. a
+      // painting filter also show finishing offers.
+      if (hasService &&
+          !ServiceCategories.matchesService(
+            selectedService,
+            offer.serviceCategory,
+          )) {
+        return false;
+      }
+      return ranges.matchesFilter(offer, distanceKnown: _distanceKnown);
+    }
 
-      final matchesService =
-          service == null ||
-          service.isEmpty ||
-          ServiceCategories.matchesService(service, offer.serviceCategory) ||
-          SearchHelper.matchesProfession(service, offer.serviceCategory);
-
-      final matchesRating =
-          (minRating == null || offer.averageRating >= minRating) &&
-          (maxRating == null || offer.averageRating <= maxRating);
-
-      final matchesExperience =
-          (minExperience == null || offer.yearsOfExperience >= minExperience) &&
-          (maxExperience == null || offer.yearsOfExperience <= maxExperience);
-
-      final offerDistanceKm = offer.distance / 1000;
-
-      final matchesDistance =
-          (minDistance == null || offerDistanceKm >= minDistance) &&
-          (maxDistance == null || offerDistanceKm <= maxDistance);
-
-      return matchesCategory &&
-          matchesService &&
-          matchesRating &&
-          matchesExperience &&
-          matchesDistance;
-    }).toList();
-
-    emit(state.copyWith(nearbyOffers: filtered, recommendedOffers: filtered));
+    // Filter each home list from its own original, instead of putting the
+    // same filtered "all offers" list into both sections.
+    emit(
+      state.copyWith(
+        nearbyOffers: state.nearbyOffersOriginal.where(matches).toList(),
+        recommendedOffers:
+            state.recommendedOffersOriginal.where(matches).toList(),
+        isHomeFilterActive:
+            hasCategory || hasService || ranges.isFilterActive,
+      ),
+    );
   }
 
   /// ===================================
   /// RESET FILTER
   /// ===================================
 
+  /// Removes the home filter: both sections show their full lists again
+  /// (still without sponsored offers, like after loading).
   void resetFilter() {
+    bool notSponsored(OfferEntity offer) => offer.isSponsored != true;
     emit(
       state.copyWith(
-        nearbyOffers: state.allOffers,
-        recommendedOffers: state.allOffers,
+        nearbyOffers: state.nearbyOffersOriginal.where(notSponsored).toList(),
+        recommendedOffers:
+            state.recommendedOffersOriginal.where(notSponsored).toList(),
+        isHomeFilterActive: false,
       ),
     );
   }
@@ -433,7 +459,7 @@ class OffersCubit extends Cubit<OffersState> {
         offer.userName,
         offer.profession,
         offer.title,
-        offer.serviceCategory,
+        ServiceCategories.searchNamesFor(offer.serviceCategory),
         offer.description,
         offer.location,
       ].whereType<String>().join(' ');

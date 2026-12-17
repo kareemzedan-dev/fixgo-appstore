@@ -15,7 +15,7 @@ class ServiceCategoryDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: ServiceCategories.labelFor(
+        title: ServiceCategories.serviceLabelFor(
           category,
           arabic: Localizations.localeOf(context).languageCode == 'ar',
         ),

@@ -52,7 +52,7 @@ class _ServicesByCategoryViewState extends State<ServicesByCategoryView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: ServiceCategories.labelFor(
+        title: ServiceCategories.serviceLabelFor(
           widget.serviceCategory,
           arabic: Localizations.localeOf(context).languageCode == 'ar',
         ),

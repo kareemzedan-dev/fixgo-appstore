@@ -415,6 +415,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpAndSupportSubtitle => 'FAQs and contact';
 
   @override
+  String get technicalSupport => 'Technical support';
+
+  @override
+  String get supportCall => 'Call';
+
+  @override
+  String get supportWhatsApp => 'WhatsApp';
+
+  @override
+  String get supportUnavailable =>
+      'The support number is not available right now. Please try again later.';
+
+  @override
+  String get supportContactFailed =>
+      'Couldn\'t open the required app on this device.';
+
+  @override
   String get myServices => 'My services';
 
   @override
@@ -654,6 +671,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applyFilter => 'Apply filter';
+
+  @override
+  String get clearFilter => 'Clear filter';
 
   @override
   String get enterYearsOfExperience => 'Enter your years of experience';

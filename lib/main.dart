@@ -21,6 +21,7 @@ import 'package:fixgo/features/offers/presentation/manager/provider_cubit/provid
 import 'package:fixgo/features/offers/presentation/manager/search_cubit/search_cubit.dart';
 import 'package:fixgo/features/offers/presentation/manager/update_offer_cubit/update_offer_cubit.dart';
 import 'package:fixgo/features/stories/presentation/manager/stories_cubit/stories_cubit.dart';
+import 'package:fixgo/features/support/presentation/manager/support_phone_cubit.dart';
 import 'core/session/app_session_cubit.dart';
 import 'core/session/app_session_state.dart';
 import 'core/session/locale_cubit.dart';
@@ -76,6 +77,12 @@ Future<void> main() async {
         BlocProvider(create: (_) => getIt<NotificationsCubit>()),
 
         BlocProvider(create: (_) => getIt<ProviderCubit>()),
+
+        // Not lazy: start listening at launch so the number is ready on first use.
+        BlocProvider(
+          lazy: false,
+          create: (_) => getIt<SupportPhoneCubit>()..listen(),
+        ),
       ],
 
       child: const MyApp(),

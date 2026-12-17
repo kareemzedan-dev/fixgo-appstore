@@ -406,6 +406,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get helpAndSupportSubtitle => 'الأسئلة الشائعة والتواصل';
 
   @override
+  String get technicalSupport => 'الدعم الفني';
+
+  @override
+  String get supportCall => 'اتصال';
+
+  @override
+  String get supportWhatsApp => 'واتساب';
+
+  @override
+  String get supportUnavailable =>
+      'رقم الدعم الفني غير متاح حاليًا، حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get supportContactFailed =>
+      'تعذّر فتح التطبيق المطلوب على هذا الجهاز.';
+
+  @override
   String get myServices => 'خدماتي';
 
   @override
@@ -640,6 +657,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get applyFilter => 'تطبيق الفلترة';
+
+  @override
+  String get clearFilter => 'إزالة الفلتر';
 
   @override
   String get enterYearsOfExperience => 'ادخل سنين خبرتك';
@@ -1269,7 +1289,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get glassFacades => 'واجهات زجاج';
 
   @override
-  String get furnitureMoving => 'نقل عفش';
+  String get furnitureMoving => 'نقل أثاث';
 
   @override
   String get furnitureRelocation => 'تحريك أثاث';
