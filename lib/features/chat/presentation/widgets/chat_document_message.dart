@@ -106,12 +106,16 @@ class ChatDocumentMessage extends StatelessWidget {
                   SizedBox(height: AppSizes.h(8)),
                   Row(
                     children: [
-                      Text(
-                        extension.toUpperCase(),
-                        style: TextStyle(
-                          color: isMe ? Colors.white70 : Colors.grey.shade600,
-                          fontSize: AppSizes.sp(12),
-                          fontWeight: FontWeight.w600,
+                      Flexible(
+                        child: Text(
+                          extension.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: isMe ? Colors.white70 : Colors.grey.shade600,
+                            fontSize: AppSizes.sp(12),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       SizedBox(width: AppSizes.w(8)),
@@ -146,27 +150,28 @@ class ChatDocumentMessage extends StatelessWidget {
                                 ? Colors.white
                                 : ColorsManager.primaryColor,
                             elevation: 0,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSizes.w(8),
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                 AppSizes.r(14),
                               ),
                             ),
                           ),
-                          child: Row(
-                            children: [
-                              Text(
-                                AppLocalizations.of(context)!.download,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: AppSizes.sp(14),
-                                  color: isMe
-                                      ? ColorsManager.primaryColor
-                                      : Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                          // Text directly (no Row) so it is width-bounded and
+                          // ellipsizes instead of overflowing.
+                          child: Text(
+                            AppLocalizations.of(context).download,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppSizes.sp(14),
+                              color: isMe
+                                  ? ColorsManager.primaryColor
+                                  : Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
@@ -175,6 +180,9 @@ class ChatDocumentMessage extends StatelessWidget {
                         child: OutlinedButton(
                           onPressed: openFile,
                           style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSizes.w(8),
+                            ),
                             side: BorderSide(
                               color: isMe
                                   ? Colors.white54

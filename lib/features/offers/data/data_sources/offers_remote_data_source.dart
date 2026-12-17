@@ -40,6 +40,10 @@ abstract class OffersRemoteDataSource {
     required String imageUrl,
     required List<String> images,
     required String location,
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
   });
   Future<List<OfferEntity>> getOffersByCategory(String category);
   Future<void> toggleFollow(String userId);

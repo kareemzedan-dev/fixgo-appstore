@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
+import 'package:fixgo/core/helper/distance_origin.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/session/app_session_cubit.dart';
@@ -105,7 +105,7 @@ class OffersCubit extends Cubit<OffersState> {
   static const int _homeSectionLimit = 10;
 
   /// Offers farther than this are not "nearby".
-  static const double _nearbyRadiusMeters = 50000;
+  static const double _nearbyRadiusMeters = 20000;
 
   /// Loads the home screen with ONE Firestore read.
   ///
@@ -119,6 +119,19 @@ class OffersCubit extends Cubit<OffersState> {
       _buildHomeSections();
     } catch (e) {
       emit(state.copyWith(error: e.toString()));
+    }
+    // Show the lists right away from the saved location, then measure again
+    // from this phone's live position once it arrives.
+    unawaited(_refreshLivePosition());
+  }
+
+  Future<void> _refreshLivePosition() async {
+    final moved = await DistanceOrigin.refreshLive();
+    if (!moved || isClosed) return;
+    _buildHomeSections();
+    if (_originalFollowing.isNotEmpty) {
+      _originalFollowing = _withDistance(_originalFollowing);
+      _emitFollowing();
     }
   }
 
@@ -175,11 +188,20 @@ class OffersCubit extends Cubit<OffersState> {
       // the user's city (or all offers when no city is set either).
       final List<OfferEntity> nearby;
       if (_distanceKnown) {
-        nearby =
+        final byDistance =
             offers
-                .where((offer) => offer.distance <= _nearbyRadiusMeters)
+                .where(
+                  (offer) =>
+                      DistanceOrigin.isValid(offer.latitude, offer.longitude),
+                )
                 .toList()
               ..sort((a, b) => a.distance.compareTo(b.distance));
+        final inRadius = byDistance
+            .where((offer) => offer.distance <= _nearbyRadiusMeters)
+            .toList();
+        // Nothing inside the radius: show the closest offers anyway rather
+        // than an empty section.
+        nearby = inRadius.isNotEmpty ? inRadius : byDistance;
       } else {
         final sameCity = offers.where(inUserCity).toList();
         nearby = city.isEmpty ? offers : sameCity;
@@ -277,29 +299,13 @@ class OffersCubit extends Cubit<OffersState> {
   /// True once the user picked a sort for the following list.
   bool _followingSorted = false;
 
-  bool get _distanceKnown {
-    final user = appSessionCubit.currentUser;
-    return user?.latitude != null && user?.longitude != null;
-  }
+  bool get _distanceKnown =>
+      DistanceOrigin.isKnown(appSessionCubit.currentUser);
 
   /// Following offers arrive without a distance (0), so the distance filter
   /// and sort had nothing to work with.
-  List<OfferEntity> _withDistance(List<OfferEntity> offers) {
-    final user = appSessionCubit.currentUser;
-    if (user?.latitude == null || user?.longitude == null) return offers;
-    return offers
-        .map(
-          (offer) => offer.copyWith(
-            distance: Geolocator.distanceBetween(
-              user!.latitude!,
-              user.longitude!,
-              offer.latitude,
-              offer.longitude,
-            ),
-          ),
-        )
-        .toList();
-  }
+  List<OfferEntity> _withDistance(List<OfferEntity> offers) =>
+      DistanceOrigin.withDistance(offers, appSessionCubit.currentUser);
 
   /// The following list as shown: all followed offers, filtered, then
   /// sorted. Filter and sort no longer undo each other.
@@ -409,10 +415,10 @@ class OffersCubit extends Cubit<OffersState> {
     emit(
       state.copyWith(
         nearbyOffers: state.nearbyOffersOriginal.where(matches).toList(),
-        recommendedOffers:
-            state.recommendedOffersOriginal.where(matches).toList(),
-        isHomeFilterActive:
-            hasCategory || hasService || ranges.isFilterActive,
+        recommendedOffers: state.recommendedOffersOriginal
+            .where(matches)
+            .toList(),
+        isHomeFilterActive: hasCategory || hasService || ranges.isFilterActive,
       ),
     );
   }
@@ -428,8 +434,9 @@ class OffersCubit extends Cubit<OffersState> {
     emit(
       state.copyWith(
         nearbyOffers: state.nearbyOffersOriginal.where(notSponsored).toList(),
-        recommendedOffers:
-            state.recommendedOffersOriginal.where(notSponsored).toList(),
+        recommendedOffers: state.recommendedOffersOriginal
+            .where(notSponsored)
+            .toList(),
         isHomeFilterActive: false,
       ),
     );

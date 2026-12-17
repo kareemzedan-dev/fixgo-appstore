@@ -547,6 +547,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchForService => 'ابحث عن خدمة';
 
   @override
+  String get searchChats => 'ابحث في المحادثات بالاسم';
+
+  @override
   String get addService => 'إضافة خدمة';
 
   @override

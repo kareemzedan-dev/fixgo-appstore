@@ -20,8 +20,11 @@ class ChatRepoImpl implements ChatRepo {
   }
 
   @override
-  Stream<List<MessageEntity>> getMessages({required String chatId}) {
-    return remoteDataSource.getMessages(chatId: chatId);
+  Stream<List<MessageEntity>> getMessages({
+    required String chatId,
+    int limit = 50,
+  }) {
+    return remoteDataSource.getMessages(chatId: chatId, limit: limit);
   }
 
   @override

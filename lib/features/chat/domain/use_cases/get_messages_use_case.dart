@@ -9,7 +9,7 @@ class GetMessagesUseCase {
 
   GetMessagesUseCase(this.repo);
 
-  Stream<List<MessageEntity>> call({required String chatId}) {
-    return repo.getMessages(chatId: chatId);
+  Stream<List<MessageEntity>> call({required String chatId, int limit = 50}) {
+    return repo.getMessages(chatId: chatId, limit: limit);
   }
 }

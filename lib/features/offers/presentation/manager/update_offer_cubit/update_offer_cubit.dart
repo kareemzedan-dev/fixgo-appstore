@@ -16,10 +16,15 @@ class UpdateOfferCubit extends Cubit<UpdateOfferStates> {
   UpdateOfferCubit(this.updateOfferUseCase, this.uploadOfferImageUseCase)
     : super(UpdateOfferInitial());
 
+  static const _folderName = "offers_images";
+
   Future<String> uploadOfferImage(XFile image) {
-    return uploadOfferImageUseCase(image: image, folderName: "offers_images");
+    return uploadOfferImageUseCase(image: image, folderName: _folderName);
   }
 
+  /// Updates the offer. Any [newImages] are uploaded in parallel first and
+  /// appended after the kept [images]. Pass an empty [imageUrl] to make the
+  /// first image of the final list the cover.
   Future<void> updateOffer({
     required String offerId,
     required String title,
@@ -30,10 +35,20 @@ class UpdateOfferCubit extends Cubit<UpdateOfferStates> {
     required String imageUrl,
     required List<String> images,
     required String location,
+    List<XFile> newImages = const [],
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
   }) async {
     emit(UpdateOfferLoading());
 
     try {
+      final uploadedUrls = newImages.isEmpty
+          ? const <String>[]
+          : await Future.wait(newImages.map(uploadOfferImage));
+      final allImages = [...images, ...uploadedUrls];
+
       await updateOfferUseCase.call(
         offerId: offerId,
         title: title,
@@ -41,9 +56,15 @@ class UpdateOfferCubit extends Cubit<UpdateOfferStates> {
         category: category,
         serviceCategory: serviceCategory,
         yearsOfExperience: yearsOfExperience,
-        imageUrl: imageUrl,
-        images: images,
+        imageUrl: imageUrl.isEmpty && allImages.isNotEmpty
+            ? allImages.first
+            : imageUrl,
+        images: allImages,
         location: location,
+        latitude: latitude,
+        longitude: longitude,
+        neighborhood: neighborhood,
+        profession: profession,
       );
 
       emit(UpdateOfferSuccess());

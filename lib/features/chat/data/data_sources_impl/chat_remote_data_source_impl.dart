@@ -33,61 +33,73 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     final myId = currentUserId!;
 
+    // Profiles of the other users, fetched once per subscription instead of
+    // re-reading every profile each time any chat changes.
+    final profiles = <String, Future<Map<String, dynamic>>>{};
+
+    Future<Map<String, dynamic>> profileOf(String userId) {
+      if (userId.isEmpty) return Future.value(const {});
+      return profiles.putIfAbsent(userId, () async {
+        try {
+          final userDoc = await firestore.collection("users").doc(userId).get();
+          return userDoc.data() ?? const {};
+        } catch (_) {
+          // Don't cache failures; try again on the next snapshot.
+          profiles.remove(userId);
+          return const {};
+        }
+      });
+    }
+
     return firestore
         .collection("chats")
         .where("users", arrayContains: myId)
         .orderBy("timestamp", descending: true)
         .snapshots()
-        .asyncMap((snapshot) async {
-          List<ChatModel> chats = [];
+        .asyncMap((snapshot) {
+          return Future.wait(
+            snapshot.docs.map((doc) async {
+              final data = doc.data();
 
-          for (final doc in snapshot.docs) {
-            final data = doc.data();
+              final users = List<String>.from(data["users"] ?? []);
 
-            final users = List<String>.from(data["users"] ?? []);
+              final otherUserId = users.firstWhere(
+                (id) => id != myId,
+                orElse: () => "",
+              );
 
-            final otherUserId = users.firstWhere(
-              (id) => id != myId,
-              orElse: () => "",
-            );
+              final userData = await profileOf(otherUserId);
 
-            final userDoc = await firestore
-                .collection("users")
-                .doc(otherUserId)
-                .get();
+              final unreadMap = Map<String, dynamic>.from(
+                data["unreadCounts"] ?? {},
+              );
 
-            final userData = userDoc.data() ?? {};
-
-            final unreadMap = Map<String, dynamic>.from(
-              data["unreadCounts"] ?? {},
-            );
-
-            final unreadCount = unreadMap[myId] ?? 0;
-
-            chats.add(
-              ChatModel(
+              return ChatModel(
                 chatId: doc.id,
                 otherUserId: otherUserId,
                 userName: userData["name"] ?? "",
                 userImage: userData["imageUrl"] ?? "",
                 lastMessage: data["lastMessage"] ?? "",
                 lastDate: data["timestamp"]?.toDate().toString() ?? "",
-                unreadCount: unreadCount,
-              ),
-            );
-          }
-
-          return chats;
+                unreadCount: unreadMap[myId] ?? 0,
+              );
+            }),
+          );
         });
   }
 
+  /// Newest messages first, at most [limit] of them.
   @override
-  Stream<List<MessageModel>> getMessages({required String chatId}) {
+  Stream<List<MessageModel>> getMessages({
+    required String chatId,
+    int limit = 50,
+  }) {
     return firestore
         .collection("chats")
         .doc(chatId)
         .collection("messages")
-        .orderBy("index")
+        .orderBy("index", descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) {
           return snapshot.docs
@@ -174,6 +186,7 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
   Future<void> sendImage({required String otherUserId}) async {
     final picker = ImagePicker();
 
+    // Sent at original size and quality (no resizing/compression).
     final picked = await picker.pickImage(source: ImageSource.gallery);
 
     if (picked == null) {
@@ -247,34 +260,32 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
 
     final myId = currentUserId!;
 
-    final chatRef = firestore.collection("chats").doc(chatId);
-
-    final chatDoc = await chatRef.get();
-
-    if (!chatDoc.exists) {
-      return;
+    // Single write on the nested field — no need to read the chat first.
+    try {
+      await firestore.collection("chats").doc(chatId).update({
+        FieldPath(["unreadCounts", myId]): 0,
+      });
+    } on FirebaseException catch (e) {
+      // The chat document doesn't exist yet (no message sent so far).
+      if (e.code != "not-found") rethrow;
     }
-
-    final oldData = chatDoc.data() ?? {};
-
-    final oldUnreadMap = Map<String, dynamic>.from(
-      oldData["unreadCounts"] ?? {},
-    );
-
-    oldUnreadMap[myId] = 0;
-
-    await chatRef.update({"unreadCounts": oldUnreadMap});
   }
 
   @override
   Future<void> deleteChat({required String chatId}) async {
     final chatRef = firestore.collection("chats").doc(chatId);
 
-    /// حذف الرسائل
+    /// حذف الرسائل — in batches (max 500 writes per batch) instead of one
+    /// network round trip per message.
     final messagesSnapshot = await chatRef.collection("messages").get();
+    final docs = messagesSnapshot.docs;
 
-    for (final doc in messagesSnapshot.docs) {
-      await doc.reference.delete();
+    for (var i = 0; i < docs.length; i += 450) {
+      final batch = firestore.batch();
+      for (final doc in docs.skip(i).take(450)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
     }
 
     /// حذف الشات نفسه

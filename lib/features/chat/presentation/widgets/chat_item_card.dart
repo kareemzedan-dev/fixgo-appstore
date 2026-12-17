@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
-import 'package:fixgo/features/chat/presentation/manager/chats_cubit/chats_cubit.dart';
 import 'package:fixgo/features/chat/presentation/widgets/chat_avatar.dart';
 import 'package:fixgo/features/chat/presentation/widgets/chat_info_section.dart';
 import 'package:fixgo/features/chat/presentation/widgets/chat_unread_indicator.dart';
@@ -79,12 +77,7 @@ class ChatItemCard extends StatelessWidget {
 
               SizedBox(width: AppSizes.w(12)),
 
-              ChatUnreadIndicator(
-                unreadCount: unreadCount,
-                onDelete: () async {
-                  await context.read<ChatsCubit>().deleteChat(chatId);
-                },
-              ),
+              ChatUnreadIndicator(unreadCount: unreadCount),
             ],
           ),
         ),

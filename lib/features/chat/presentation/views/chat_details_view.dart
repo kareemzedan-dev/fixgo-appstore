@@ -24,89 +24,70 @@ class ChatDetailsViewState extends State<ChatDetailsView> {
 
   final ScrollController scrollController = ScrollController();
 
-  DateTime? currentVisibleDate;
-
-  late String chatId;
+  late final ChatDetailsCubit _cubit;
+  late final String currentUserId;
+  late final String chatId;
 
   @override
   void initState() {
     super.initState();
 
+    _cubit = context.read<ChatDetailsCubit>();
+
     /// توليد chatId داخليًا
-    final currentUserId = context.read<AppSessionCubit>().currentUser!.uid;
+    currentUserId = context.read<AppSessionCubit>().currentUser!.uid;
 
     final ids = [currentUserId, widget.otherUserId]..sort();
 
     chatId = "${ids[0]}_${ids[1]}";
 
-    context.read<ChatDetailsCubit>().getMessages(chatId);
+    // Also marks the chat as read as incoming messages arrive.
+    _cubit.getMessages(chatId, myId: currentUserId);
 
-    context.read<ChatDetailsCubit>().markAsRead(chatId: chatId);
-
-    scrollController.addListener(_handleScrollDate);
+    scrollController.addListener(_handleScroll);
   }
 
   @override
   void dispose() {
+    _cubit.stopListening();
+
     messageController.dispose();
 
-    scrollController.removeListener(_handleScrollDate);
+    scrollController.removeListener(_handleScroll);
 
     scrollController.dispose();
 
     super.dispose();
   }
 
-  void scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scrollController.hasClients) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent + 100,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+  /// The list is reversed, so the end of the scroll extent is the oldest
+  /// message: load the next page when the user gets close to it.
+  void _handleScroll() {
+    final position = scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      _cubit.loadOlder();
+    }
+  }
+
+  void _scrollToLatest() {
+    if (!scrollController.hasClients) return;
+    scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> sendMessage() async {
-    await context.read<ChatDetailsCubit>().sendMessage(
-      otherUserId: widget.otherUserId,
-      text: messageController.text,
-    );
+    final text = messageController.text.trim();
+    if (text.isEmpty) return;
 
+    // Clear right away so a double tap can't send twice and typing isn't
+    // lost while the message is being sent.
     messageController.clear();
-  }
+    _scrollToLatest();
 
-  void _handleScrollDate() {
-    final state = context.read<ChatDetailsCubit>().state;
-
-    if (state is! ChatDetailsLoaded) {
-      return;
-    }
-
-    if (state.messages.isEmpty) {
-      return;
-    }
-
-    const itemHeight = 90.0;
-
-    final index = (scrollController.offset / itemHeight).floor();
-
-    if (index < 0 || index >= state.messages.length) {
-      return;
-    }
-
-    final newDate = state.messages[index].createdAt;
-
-    if (currentVisibleDate == null ||
-        currentVisibleDate!.day != newDate.day ||
-        currentVisibleDate!.month != newDate.month ||
-        currentVisibleDate!.year != newDate.year) {
-      setState(() {
-        currentVisibleDate = newDate;
-      });
-    }
+    await _cubit.sendMessage(otherUserId: widget.otherUserId, text: text);
   }
 
   @override
@@ -118,7 +99,7 @@ class ChatDetailsViewState extends State<ChatDetailsView> {
             SizedBox(height: AppSizes.h(16)),
 
             CustomChatHeader(
-              title: AppLocalizations.of(context)!.chatTitle,
+              title: AppLocalizations.of(context).chatTitle,
               showEditButton: false,
             ),
 
@@ -128,38 +109,36 @@ class ChatDetailsViewState extends State<ChatDetailsView> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSizes.p20),
                 child: BlocConsumer<ChatDetailsCubit, ChatDetailsState>(
+                  listenWhen: (_, state) =>
+                      state is ChatDetailsSendFailure ||
+                      state is ChatDetailsFailure,
                   listener: (context, state) {
-                    if (state is ChatDetailsLoaded) {
-                      scrollToBottom();
-                    }
-
-                    if (state is ChatDetailsFailure) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(state.message)));
-                    }
+                    final message = state is ChatDetailsSendFailure
+                        ? state.message
+                        : (state as ChatDetailsFailure).message;
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(message)));
                   },
-
+                  buildWhen: (_, state) => state is! ChatDetailsSendFailure,
                   builder: (context, state) {
-                    if (state is ChatDetailsLoading) {
+                    if (state is ChatDetailsLoading ||
+                        state is ChatDetailsInitial) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
                     if (state is ChatDetailsLoaded) {
                       if (state.messages.isEmpty) {
                         return Center(
-                          child: Text(AppLocalizations.of(context)!.noMessages),
+                          child: Text(AppLocalizations.of(context).noMessages),
                         );
                       }
 
                       return ChatMessagesList(
                         scrollController: scrollController,
-
                         messages: state.messages,
-
-                        currentVisibleDate:
-                            currentVisibleDate ??
-                            state.messages.first.createdAt,
+                        currentUserId: currentUserId,
+                        hasMore: state.hasMore,
                       );
                     }
 
@@ -175,15 +154,11 @@ class ChatDetailsViewState extends State<ChatDetailsView> {
               onSend: sendMessage,
 
               onImage: () {
-                context.read<ChatDetailsCubit>().sendImage(
-                  otherUserId: widget.otherUserId,
-                );
+                _cubit.sendImage(otherUserId: widget.otherUserId);
               },
 
               onDocument: () {
-                context.read<ChatDetailsCubit>().sendDocument(
-                  otherUserId: widget.otherUserId,
-                );
+                _cubit.sendDocument(otherUserId: widget.otherUserId);
               },
             ),
           ],

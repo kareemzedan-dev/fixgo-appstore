@@ -1,3 +1,4 @@
+import 'package:fixgo/core/helper/calculate_distance.dart';
 import 'package:flutter/material.dart';
 import 'package:fixgo/core/utils/app_sizes.dart';
 import 'package:fixgo/core/utils/colors_manager.dart';
@@ -147,7 +148,7 @@ class HomeOffersSection extends StatelessWidget {
                       // show the offer's area instead of "0.0 km".
                       distance: offer.distance > 0
                           ? AppLocalizations.of(context).distanceKilometers(
-                              (offer.distance / 1000).toStringAsFixed(1),
+                              formatKm(offer.distance),
                             )
                           : offer.location,
                       description: offer.description,

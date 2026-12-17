@@ -855,8 +855,9 @@ exports.checkExpiredSubscriptions = onSchedule(
 const THAWANI_API_KEY = defineSecret("THAWANI_API_KEY");
 const THAWANI_PUBLIC_KEY = defineSecret("THAWANI_PUBLIC_KEY");
 const THAWANI_WEBHOOK_SECRET = defineSecret("THAWANI_WEBHOOK_SECRET");
-const THAWANI_API_BASE_URL = "https://uatcheckout.thawani.om/api/v1";
-const THAWANI_CHECKOUT_BASE_URL = "https://uatcheckout.thawani.om/pay";
+// Production. For testing, use https://uatcheckout.thawani.om with UAT keys.
+const THAWANI_API_BASE_URL = "https://checkout.thawani.om/api/v1";
+const THAWANI_CHECKOUT_BASE_URL = "https://checkout.thawani.om/pay";
 
 async function getThawaniPaymentSession(sessionId) {
   const paymentSessions = admin.firestore().collection("payment_sessions");
@@ -876,6 +877,25 @@ async function getThawaniPaymentSession(sessionId) {
 function startOfNextUtcDay(date) {
   return new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1),
+  );
+}
+
+// Adds months in UTC, clamping to the last day of a shorter month
+// (Jan 31 + 1 month = Feb 28/29).
+function addUtcMonths(date, months) {
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth() + months;
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(
+    Date.UTC(
+      year,
+      month,
+      Math.min(date.getUTCDate(), lastDay),
+      date.getUTCHours(),
+      date.getUTCMinutes(),
+      date.getUTCSeconds(),
+      date.getUTCMilliseconds(),
+    ),
   );
 }
 
@@ -1016,11 +1036,11 @@ async function verifyAndActivateThawaniPayment(sessionId) {
     }
 
     const periodStart = new Date();
+    // One month, counted from the end of today (UTC).
+    const periodEnd = addUtcMonths(startOfNextUtcDay(periodStart), 1);
     transaction.update(subscriptionRef, {
       startDate: admin.firestore.Timestamp.fromDate(periodStart),
-      endDate: admin.firestore.Timestamp.fromDate(
-        startOfNextUtcDay(periodStart),
-      ),
+      endDate: admin.firestore.Timestamp.fromDate(periodEnd),
       status: "active",
       price: paidAmountBaisa / 1000,
       totalPaid: (previousTotalBaisa + paidAmountBaisa) / 1000,

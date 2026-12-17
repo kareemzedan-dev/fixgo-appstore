@@ -1,7 +1,7 @@
 /// SearchCubit — search offers and count sponsorship views via use cases.
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:fixgo/core/helper/distance_origin.dart';
 import 'package:injectable/injectable.dart';
 import 'package:fixgo/core/constants/service_categories.dart';
 import 'package:fixgo/core/helper/search_helper.dart';
@@ -195,29 +195,13 @@ class SearchCubit extends Cubit<SearchState> {
   /// sponsored-first order from the search.
   bool _userSorted = false;
 
-  bool get _distanceKnown {
-    final user = appSessionCubit.currentUser;
-    return user?.latitude != null && user?.longitude != null;
-  }
+  bool get _distanceKnown =>
+      DistanceOrigin.isKnown(appSessionCubit.currentUser);
 
   /// Search results come from Firestore without a distance (it stays 0),
   /// so the distance filter and sort had nothing to work with.
-  List<OfferEntity> _withDistance(List<OfferEntity> offers) {
-    final user = appSessionCubit.currentUser;
-    if (user?.latitude == null || user?.longitude == null) return offers;
-    return offers
-        .map(
-          (offer) => offer.copyWith(
-            distance: Geolocator.distanceBetween(
-              user!.latitude!,
-              user.longitude!,
-              offer.latitude,
-              offer.longitude,
-            ),
-          ),
-        )
-        .toList();
-  }
+  List<OfferEntity> _withDistance(List<OfferEntity> offers) =>
+      DistanceOrigin.withDistance(offers, appSessionCubit.currentUser);
 
   /// What the list shows: the full results, filtered, then sorted. Always
   /// starts from the full results, so filter and sort never undo each other

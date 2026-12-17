@@ -1,4 +1,3 @@
-
 import '../models/chat_model.dart';
 import '../models/message_model.dart';
 
@@ -7,6 +6,7 @@ abstract class ChatRemoteDataSource {
 
   Stream<List<MessageModel>> getMessages({
     required String chatId,
+    int limit = 50,
   });
 
   Future<void> sendMessage({
@@ -15,19 +15,11 @@ abstract class ChatRemoteDataSource {
     required String type,
   });
 
-  Future<void> sendImage({
-    required String otherUserId,
-  });
+  Future<void> sendImage({required String otherUserId});
 
-  Future<void> sendDocument({
-    required String otherUserId,
-  });
+  Future<void> sendDocument({required String otherUserId});
 
-  Future<void> markAsRead({
-    required String chatId,
-  });
+  Future<void> markAsRead({required String chatId});
 
-  Future<void> deleteChat({
-    required String chatId,
-  });
+  Future<void> deleteChat({required String chatId});
 }

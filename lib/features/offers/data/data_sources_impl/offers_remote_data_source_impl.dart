@@ -83,7 +83,7 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
         offer.longitude,
       );
 
-      if (distance <= 50000) {
+      if (distance <= 100000) {
         nearby.add(offer.copyWith(distance: distance));
       }
     }
@@ -288,15 +288,29 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
     required String imageUrl,
     required List<String> images,
     required String location,
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
   }) async {
     try {
-      final existingOffer = await firestore
-          .collection("offers")
-          .doc(offerId)
-          .get();
-      final existingData = existingOffer.data() ?? const <String, dynamic>{};
+      // Only read the existing document when the caller didn't pass the
+      // fields needed for search tokens — saves a Firestore read per update.
+      if (neighborhood == null || profession == null) {
+        final existingOffer = await firestore
+            .collection("offers")
+            .doc(offerId)
+            .get();
+        final existingData = existingOffer.data() ?? const <String, dynamic>{};
+        neighborhood ??= existingData["neighborhood"]?.toString();
+        profession ??= existingData["profession"]?.toString();
+      }
 
       await firestore.collection("offers").doc(offerId).update({
+        if (latitude != null && longitude != null) ...{
+          "latitude": latitude,
+          "longitude": longitude,
+        },
         /// ✅ صح
         "title": title,
 
@@ -325,8 +339,8 @@ class OffersRemoteDataSourceImpl implements OffersRemoteDataSource {
           location,
           category,
           serviceCategory,
-          existingData["neighborhood"]?.toString(),
-          existingData["profession"]?.toString(),
+          neighborhood,
+          profession,
         ]),
 
         "updatedAt": FieldValue.serverTimestamp(),

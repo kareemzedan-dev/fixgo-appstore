@@ -195,6 +195,7 @@
   "recommendedServices": "خدمات مقترحة",
   "noRecommendedServices": "لا توجد خدمات مقترحة حالياً",
   "searchForService": "ابحث عن خدمة",
+  "searchChats": "ابحث في المحادثات بالاسم",
   "addService": "إضافة خدمة",
   "providerAccountRequiredTitle": "سجل حسابك كمقدم خدمة",
   "providerAccountRequiredMessage": "من فضلك قم بتحويل حسابك لحساب مقدم خدمات\nللوصول لهذه الصفحة",

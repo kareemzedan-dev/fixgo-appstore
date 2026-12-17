@@ -21,21 +21,27 @@ class UpdateOfferUseCase {
     required String serviceCategory,
     required int yearsOfExperience,
     required String imageUrl,
-      required List<String> images,
-  required String location,
-  }) async {
-    await repo.updateOffer(
+    required List<String> images,
+    required String location,
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
+  }) {
+    return repo.updateOffer(
       offerId: offerId,
       title: title,
       description: description,
       category: category,
-      serviceCategory:
-          serviceCategory,
-      yearsOfExperience:
-          yearsOfExperience,
+      serviceCategory: serviceCategory,
+      yearsOfExperience: yearsOfExperience,
       imageUrl: imageUrl,
       images: images,
-      location: location
+      location: location,
+      latitude: latitude,
+      longitude: longitude,
+      neighborhood: neighborhood,
+      profession: profession,
     );
   }
 }

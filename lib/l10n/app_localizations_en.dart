@@ -560,6 +560,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchForService => 'Search for a service';
 
   @override
+  String get searchChats => 'Search chats by name';
+
+  @override
   String get addService => 'Add service';
 
   @override

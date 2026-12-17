@@ -1,3 +1,4 @@
+import 'package:fixgo/core/helper/calculate_distance.dart';
 import 'package:flutter/material.dart';
 import 'package:fixgo/features/home/presentation/tabs/home/presentation/widgets/worker_card.dart';
 import 'package:fixgo/l10n/app_localizations.dart';
@@ -39,7 +40,7 @@ class AllServicesList extends StatelessWidget {
           isSponsored: offer.isSponsored || offer.sp,
           distance: AppLocalizations.of(
             context,
-          ).distanceKilometers((offer.distance / 1000).toStringAsFixed(1)),
+          ).distanceKilometers(formatKm(offer.distance)),
         );
       },
     );

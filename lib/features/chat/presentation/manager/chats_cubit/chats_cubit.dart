@@ -24,6 +24,7 @@ class ChatsCubit extends Cubit<ChatsState> {
   StreamSubscription? _chatsSubscription;
 
   List<ChatEntity> _allChats = [];
+  String _query = "";
 
   void getChats() {
     emit(ChatsLoading());
@@ -34,7 +35,8 @@ class ChatsCubit extends Cubit<ChatsState> {
       (chats) {
         _allChats = chats;
 
-        emit(ChatsLoaded(chats));
+        // Keep the active search applied when a new message arrives.
+        _emitFiltered();
       },
       onError: (e) {
         emit(ChatsFailure(e.toString()));
@@ -48,23 +50,28 @@ class ChatsCubit extends Cubit<ChatsState> {
 
       _allChats.removeWhere((chat) => chat.chatId == chatId);
 
-      emit(ChatsLoaded(List.from(_allChats)));
+      _emitFiltered();
     } catch (e) {
       emit(ChatsFailure(e.toString()));
     }
   }
 
   void searchChats(String query) {
-    if (query.trim().isEmpty) {
-      emit(ChatsLoaded(_allChats));
+    _query = query.trim().toLowerCase();
+    _emitFiltered();
+  }
+
+  void _emitFiltered() {
+    if (_query.isEmpty) {
+      emit(ChatsLoaded(List.of(_allChats), allChats: _allChats));
       return;
     }
 
-    final filtered = _allChats.where((chat) {
-      return chat.userName.toLowerCase().contains(query.toLowerCase());
-    }).toList();
+    final filtered = _allChats
+        .where((chat) => chat.userName.toLowerCase().contains(_query))
+        .toList();
 
-    emit(ChatsLoaded(filtered));
+    emit(ChatsLoaded(filtered, allChats: _allChats));
   }
 
   void refreshChats() {
@@ -76,6 +83,7 @@ class ChatsCubit extends Cubit<ChatsState> {
     _chatsSubscription?.cancel();
 
     _allChats = [];
+    _query = "";
 
     emit(ChatsInitial());
   }

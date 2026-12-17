@@ -22,7 +22,7 @@ class HomeHeader extends StatelessWidget {
 
   int _getUnreadChatsCount(ChatsState state) {
     if (state is ChatsLoaded) {
-      return state.chats.fold(0, (total, chat) => total + chat.unreadCount);
+      return state.allChats.fold(0, (total, chat) => total + chat.unreadCount);
     }
 
     return 0;

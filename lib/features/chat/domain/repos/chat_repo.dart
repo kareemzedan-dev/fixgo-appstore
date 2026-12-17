@@ -1,4 +1,3 @@
-
 import '../entities/chat_entity.dart';
 import '../entities/message_entity.dart';
 
@@ -7,6 +6,7 @@ abstract class ChatRepo {
 
   Stream<List<MessageEntity>> getMessages({
     required String chatId,
+    int limit = 50,
   });
 
   Future<void> sendMessage({
@@ -15,20 +15,11 @@ abstract class ChatRepo {
     String type = "text",
   });
 
-  Future<void> sendImage({
-    required String otherUserId,
-  });
- 
+  Future<void> sendImage({required String otherUserId});
 
-  Future<void> sendDocument({
-    required String otherUserId,
-  });
+  Future<void> sendDocument({required String otherUserId});
 
-  Future<void> markAsRead({
-    required String chatId,
-  });
+  Future<void> markAsRead({required String chatId});
 
-  Future<void> deleteChat({
-    required String chatId,
-  });
+  Future<void> deleteChat({required String chatId});
 }

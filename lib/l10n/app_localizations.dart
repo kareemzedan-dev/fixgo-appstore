@@ -1142,6 +1142,12 @@ abstract class AppLocalizations {
   /// **'ابحث عن خدمة'**
   String get searchForService;
 
+  /// No description provided for @searchChats.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في المحادثات بالاسم'**
+  String get searchChats;
+
   /// No description provided for @addService.
   ///
   /// In ar, this message translates to:

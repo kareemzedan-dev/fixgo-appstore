@@ -1,3 +1,4 @@
+import 'package:fixgo/core/helper/calculate_distance.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fixgo/core/components/show_sort_bottom_sheet.dart';
@@ -60,7 +61,7 @@ class FollowingView extends StatelessWidget {
                         experience: offer.yearsOfExperience.toString(),
                         distance: offer.distance != null
                             ? AppLocalizations.of(context).distanceKilometers(
-                                (offer.distance / 1000).toStringAsFixed(1),
+                                formatKm(offer.distance),
                               )
                             : AppLocalizations.of(context).unknown,
                         offerId: offer.id,

@@ -195,6 +195,7 @@
   "recommendedServices": "Recommended services",
   "noRecommendedServices": "There are no recommended services currently",
   "searchForService": "Search for a service",
+  "searchChats": "Search chats by name",
   "addService": "Add service",
   "providerAccountRequiredTitle": "Register as a service provider",
   "providerAccountRequiredMessage": "Please convert your account to a service provider account\nto access this page",

@@ -33,6 +33,10 @@ abstract class OffersRepo {
     required String imageUrl,
     required List<String> images,
     required String location,
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
   });
   Future<List<OfferEntity>> getSimilarOffers({
     required String offerId,

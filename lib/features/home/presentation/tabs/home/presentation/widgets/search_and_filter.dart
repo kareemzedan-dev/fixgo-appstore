@@ -16,6 +16,9 @@ class SearchAndFilter extends StatefulWidget {
   final bool? showfiler;
   final bool onBrandBackground;
 
+  /// Placeholder text; defaults to "Search for a service".
+  final String? hintText;
+
   const SearchAndFilter({
     super.key,
     required this.onSearch,
@@ -23,6 +26,7 @@ class SearchAndFilter extends StatefulWidget {
     this.showfiler = true,
     this.openSearchPageOnly = true,
     this.onBrandBackground = false,
+    this.hintText,
   });
 
   @override
@@ -99,7 +103,8 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
                             SizedBox(width: AppSizes.w(12)),
 
                             Text(
-                              AppLocalizations.of(context).searchForService,
+                              widget.hintText ??
+                                  AppLocalizations.of(context).searchForService,
                               style: TextStyle(
                                 fontSize: AppSizes.sp(14),
                                 color: ColorsManager.darkGrey.withValues(
@@ -135,7 +140,9 @@ class _SearchAndFilterState extends State<SearchAndFilter> {
 
                       decoration: InputDecoration(
                         fillColor: fieldColor,
-                        hintText: AppLocalizations.of(context).searchForService,
+                        hintText:
+                            widget.hintText ??
+                            AppLocalizations.of(context).searchForService,
                         hintStyle: TextStyle(
                           fontSize: AppSizes.sp(14),
                           color: ColorsManager.darkGrey,

@@ -123,6 +123,10 @@ class OffersRepoImpl implements OffersRepo {
     required String imageUrl,
     required List<String> images,
     required String location,
+    double? latitude,
+    double? longitude,
+    String? neighborhood,
+    String? profession,
   }) async {
     await remote.updateOffer(
       offerId: offerId,
@@ -134,6 +138,10 @@ class OffersRepoImpl implements OffersRepo {
       imageUrl: imageUrl,
       images: images,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
+      neighborhood: neighborhood,
+      profession: profession,
     );
   }
 

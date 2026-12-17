@@ -32,6 +32,7 @@ class ChatsViewState extends State<ChatsView> {
             SizedBox(height: AppSizes.h(20)),
             SearchAndFilter(
               openSearchPageOnly: false,
+              hintText: AppLocalizations.of(context).searchChats,
               onSearch: (value) {
                 context.read<ChatsCubit>().searchChats(value);
               },
