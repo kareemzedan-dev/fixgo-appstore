@@ -70,18 +70,14 @@
 <!-- صلاحية الوصول إلى الصور -->
 <key>NSPhotoLibraryUsageDescription</key>
 <string>نحتاج إلى الوصول إلى صورك لاختيار الصور التي تريد استخدامها داخل التطبيق.</string>
+<!-- صلاحية الكاميرا: مطلوبة لأن مكتبات اختيار الصور تشير إلى واجهات الكاميرا -->
+<key>NSCameraUsageDescription</key>
+<string>نحتاج الوصول إلى الكاميرا لالتقاط صور الخدمات وصور التحقق داخل التطبيق.</string>
 <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 <string>نحتاج الوصول إلى موقعك لتحديد عنوانك الحالي للوصول لأقرب مقدمي الخدمات لك</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
